@@ -95,7 +95,7 @@ Call this from a server component. Do not ship the Google client to the browser.
 
 ## Step 6: Turnstile
 
-Install `@marsidev/react-turnstile` (pinned in `versions.json`). The widget prop is `siteKey`. Pass `options.action` of `lead_submit` (letters, digits, underscore). Verify on the server with `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` and JSON `{ secret, response, remoteip }`. Tokens last 300 seconds and are single-use. Check `hostname` and `action` in production. Test keys omit `action` and return hostname `example.com`, so skip those two checks when the secret is a documented test secret.
+Install `@marsidev/react-turnstile` (pinned in `versions.json`). The widget prop is `siteKey`. Pass `options.action` of `lead_submit` for the lead form (letters, digits, underscore); other forms use their own action, for example `booking_hold` in `payload-bookings-payments`, and the server passes that same value as `expectedAction`. Verify on the server with `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` and JSON `{ secret, response, remoteip }`. Tokens last 300 seconds and are single-use. Check `hostname` and `action` in production. Test keys omit `action` and return hostname `example.com`, so skip those two checks when the secret is a documented test secret.
 
 Local keys, from https://developers.cloudflare.com/turnstile/troubleshooting/testing/ :
 

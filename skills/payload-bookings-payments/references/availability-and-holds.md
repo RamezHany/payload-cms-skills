@@ -99,6 +99,29 @@ The client query key is `bookingKeys.slots(serviceId, date)`. Set `staleTime: 0`
 
 Guard this public route before any hold or gateway session is created. Reuse `verifyTurnstile` from the `payload-integrations` skill and the `clientIp`, `hashIp`, and per-IP limiter pattern from the `payload-forms-crm` skill. Hash the IP with SHA-256 and `LEAD_IP_HASH_SALT`; never store or log the raw IP. If the salt or the Turnstile secret is missing, refuse the request.
 
+Define one action in `src/features/booking/schema.ts`: `export const BOOKING_TURNSTILE_ACTION = 'booking_hold'`. Import it in both the route and the widget. Do not use the lead form's `lead_submit` action. In `src/features/booking/components/BookingForm.tsx`, render the widget with that action:
+
+```tsx
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
+import { useRef } from 'react'
+
+import { BOOKING_TURNSTILE_ACTION } from '../schema'
+
+const turnstile = useRef<TurnstileInstance>(null)
+const turnstileToken = useRef('')
+
+<Turnstile
+  ref={turnstile}
+  siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''}
+  options={{ action: BOOKING_TURNSTILE_ACTION, theme: 'auto' }}
+  onSuccess={(token) => { turnstileToken.current = token }}
+  onExpire={() => { turnstileToken.current = '' }}
+  onError={() => { turnstileToken.current = '' }}
+/>
+```
+
+Call `turnstile.current?.reset()` and clear `turnstileToken.current` after every submit so the next hold gets a new token. The action is part of the token: a lead-form token must never verify on the booking route.
+
 ```ts
 import { PAYMENT_PROVIDERS } from '@/features/payments/provider-names'
 
@@ -118,7 +141,7 @@ const bookingRequestSchema = z.object({
 
 1. Read the client IP with `clientIp` and hash it with `hashIp`. If either returns null, return 503 `{ error: 'unavailable' }`.
 2. Apply a per-IP rate limit: count bookings with the same salted hash created inside a short window through the Local API (`overrideAccess: true`). When the count reaches the limit, return 429 `{ error: 'rate_limited' }` with a translated error, and do not create a booking or a checkout session.
-3. Verify the token with `verifyTurnstile(turnstileToken, ip)`. On failure return 400 `{ error: 'verification_failed' }` with a translated message. Do not create a booking or a checkout session.
+3. Verify the token with `verifyTurnstile(turnstileToken, ip, BOOKING_TURNSTILE_ACTION)`. The third argument must equal the widget's `options.action`; omitting it defaults to `lead_submit` and rejects real booking tokens. On failure return 400 `{ error: 'verification_failed' }` with a translated message. Do not create a booking or a checkout session.
 4. Require the `Idempotency-Key` header. Look up a booking with `payload.find({ collection: 'bookings', where: { idempotencyKey: { equals: key } }, depth: 0 })` (Local API, `overrideAccess: true`). When one exists, return its stored `redirectUrl` instead of creating a second hold or gateway session. Reject a missing key with 400. The `idempotencyKey` field must exist and be unique, or this query fails and the replay creates a second booking.
 5. Re-run the slot check for `startsAt`. If it is not available, return 409 `{ error: 'slot_taken' }`.
 6. Require `provider` to be in `enabledProviders`.
