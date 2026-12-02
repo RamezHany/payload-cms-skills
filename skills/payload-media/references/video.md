@@ -63,7 +63,24 @@ The `lazy` entry point loads the player code only when the element nears the vie
 
 ## Vimeo or unlisted YouTube
 
-Store the URL in a text field with Zod-backed validation on any frontend form (`z.url()`), and render a facade that loads the provider iframe only on click.
+Store the URL in a text field with Zod-backed validation on any frontend form (`z.url()`), and render a facade that loads the provider iframe only on click. Add a `validate` on the Payload text field itself so bad URLs never save; a plain text field accepts editor typos and legacy values like `/embed/<id>` that the parser must still handle at render time:
+
+```ts
+{
+  name: 'videoUrl',
+  type: 'text',
+  validate: (value) => {
+    if (typeof value !== 'string' || value === '') return true // optional
+    try {
+      const url = new URL(value)
+      const host = url.hostname.startsWith('www.') ? url.hostname.slice(4) : url.hostname
+      return ['youtu.be', 'youtube.com', 'm.youtube.com', 'vimeo.com'].includes(host) || 'Enter a YouTube or Vimeo URL'
+    } catch {
+      return 'Enter a full https URL'
+    }
+  },
+}
+```
 
 YouTube: use `react-lite-youtube-embed` (it uses `youtube-nocookie.com`):
 
@@ -74,9 +91,21 @@ import LiteYouTubeEmbed from 'react-lite-youtube-embed'
 import 'react-lite-youtube-embed/dist/LiteYouTubeEmbed.css'
 
 function youtubeId(url: string): string | null {
-  const parsed = new URL(url)
-  if (parsed.hostname === 'youtu.be') return parsed.pathname.slice(1) || null
-  return parsed.searchParams.get('v')
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null // a bare id, a typo, or any non-absolute value
+  }
+  const host = parsed.hostname.startsWith('www.') ? parsed.hostname.slice(4) : parsed.hostname
+  if (host === 'youtu.be') return parsed.pathname.split('/')[1] || null
+  if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+    const v = parsed.searchParams.get('v')
+    if (v) return v
+    const [kind, id] = parsed.pathname.split('/').filter(Boolean)
+    if ((kind === 'embed' || kind === 'shorts' || kind === 'live') && id) return id
+  }
+  return null
 }
 
 export function YouTubeVideo({ url, title }: { url: string; title: string }) {
