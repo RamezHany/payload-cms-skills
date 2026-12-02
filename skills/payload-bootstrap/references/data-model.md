@@ -13,7 +13,7 @@ Standard collections and globals for the sites these skills target. Add only wha
 | `categories` | Blog categories | No | `title` | template |
 | `legal-pages` | Privacy, terms, cookies, refunds, and other policies | Yes | Content fields | `payload-legal-trust` |
 | `leads` | Form submissions with CRM status | No | No | `payload-forms-crm` |
-| `services` | Bookable consultation types with price and duration | No | `title`, `description` | `payload-bookings-payments` |
+| `services` | Bookable consultation types with price and duration | Yes | `title`, `description` | `payload-bookings-payments` |
 | `bookings` | Appointments with payment status | No | No | `payload-bookings-payments` |
 | `payment-events` | Webhook log for idempotency | No | No | `payload-bookings-payments` |
 | `mux-video` | Videos (created by the Mux plugin) | No | No | `payload-media` |
