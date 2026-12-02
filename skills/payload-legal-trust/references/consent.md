@@ -197,5 +197,5 @@ Advanced mode (tag present on first paint, cookieless pings while denied) is a c
 1. Hard-reload, touch nothing. Network filter `google`. There should be no tag request. Console: `dataLayer` includes the default command with four `denied` values.
 2. Accept analytics only. `analytics_storage` becomes `granted`. The three `ad_*` values stay `denied`. The tag request appears after that.
 3. Reject all. No tag request. A later reload stays rejected (`revision` unchanged).
-4. Firefox with "Tell websites not to sell or share my data", or Brave with Global Privacy Control. Accept all. The three `ad_*` values stay `denied`.
+4. Firefox with "Tell websites not to sell or share my data", or Brave with Global Privacy Control. `respectGpc: true` suppresses the first-load banner for these visitors, so open preferences through the footer button (`data-cc="show-preferencesModal"`) and accept all there. The three `ad_*` values stay `denied`.
 5. Open `/ar/`. The banner follows the document direction. `language.rtl` is what turns the dialog RTL; the page `dir` attribute alone does not restyle the dialog.
