@@ -60,13 +60,14 @@ Payload publishes its own `payload` skill for the CMS API: collections, fields, 
 
 On the 3.x line of `create-payload-app`, `--agent` downloads `tools/claude-plugin/skills/payload` from the `3.x` branch unless `--branch` is set. The accepted values are `claude`, `codex`, and `cursor`. `claude` writes `.claude/skills/payload` and `CLAUDE.md`. `codex` and `cursor` write `.agents/skills/payload` and `AGENTS.md`. `payload-bootstrap` runs this for a new site.
 
-For an existing project, `payload-project-kickoff` installs the same skill with:
+For an existing project, `payload-project-kickoff` installs the same skill into the folder the current agent reads (Claude Code reads `.claude/skills/`, other agents read `.agents/skills/`). When the agent is unknown it installs to both:
 
 ```bash
 npx degit payloadcms/payload/tools/claude-plugin/skills/payload#3.x .agents/skills/payload
+npx degit payloadcms/payload/tools/claude-plugin/skills/payload#3.x .claude/skills/payload
 ```
 
-The `3.x` branch matches Payload 3. The default branch documents Payload 4. The kickoff skill treats the skill as installed when either `.agents/skills/payload/SKILL.md` or `.claude/skills/payload/SKILL.md` exists. Claude Code reads `.claude/skills/`, so a Claude Code project needs the folder there.
+The `3.x` branch matches Payload 3. The default branch documents Payload 4. The kickoff skill's Done-when check verifies `SKILL.md` in the folder the current agent reads, not merely that either path exists. Claude Code reads `.claude/skills/`, so a Claude Code project needs the folder there.
 
 ## Skill anatomy
 

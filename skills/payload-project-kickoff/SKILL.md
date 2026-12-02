@@ -36,10 +36,10 @@ Record the scenario in `PROJECT.md` under `## Scenario`.
 
 Payload maintains an official skill that documents the full API (collections, fields, hooks, access control, queries). These skills cover stack decisions and flows on top of it. Read the official skill whenever you need API details; do not guess field options or hook signatures.
 
-1. Check for `.agents/skills/payload/SKILL.md` or `.claude/skills/payload/SKILL.md`.
-2. If missing:
-   - Scenario A: `payload-bootstrap` installs it through `create-payload-app --agent`.
-   - Scenarios B, C, D: run `npx degit payloadcms/payload/tools/claude-plugin/skills/payload#3.x .agents/skills/payload`
+1. Detect the folder the current agent reads. Claude Code reads `.claude/skills/` (a `.claude/` folder or `CLAUDE.md` is present); Codex, Cursor, and other agents read `.agents/skills/`. When the agent is unknown, target both folders.
+2. Verify that `SKILL.md` exists in the folder the current agent reads. If it is missing, install the official skill into that folder, and into the other folder too so any host can read it:
+   - Scenario A: `payload-bootstrap` runs `create-payload-app --agent`, which writes the folder for the chosen `--agent` value. Copy it into the other folder as well.
+   - Scenarios B, C, D: run `npx degit payloadcms/payload/tools/claude-plugin/skills/payload#3.x .agents/skills/payload` and `npx degit payloadcms/payload/tools/claude-plugin/skills/payload#3.x .claude/skills/payload`.
 3. The `3.x` branch matches Payload 3. Never install the skill from the default branch; it documents Payload 4.
 
 ## Step 4: Write the phased plan
@@ -115,5 +115,5 @@ When several models share a project, assign roles as described in [references/mo
 
 - [ ] `PROJECT.md` exists, with the scenario and phases filled in
 - [ ] `AGENTS.md` exists at the root
-- [ ] The official Payload skill is installed from the `3.x` branch
+- [ ] The official Payload skill is installed from the `3.x` branch in the folder the current agent reads (`.claude/skills/payload/SKILL.md` for Claude Code, `.agents/skills/payload/SKILL.md` otherwise)
 - [ ] The current phase and its skill are named in `PROJECT.md`
