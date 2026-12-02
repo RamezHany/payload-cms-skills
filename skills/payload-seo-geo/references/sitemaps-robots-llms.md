@@ -48,7 +48,7 @@ export function localizedSitemapFields(args: {
 
 `path` is `''` for home, `'/posts/hello'`, `'/legal/privacy'`, `'/services/consult'`. Because `localePrefix` is `always`, do not emit the unprefixed URL.
 
-Query once, without a locale (slugs are shared). Select `slug` and `updatedAt`. Page with `pagination: false` only when `totalDocs` is at most 1000. When it is higher, loop `page` until every published document is included. The template's single `limit: 1000` drops the rest.
+Query once, without a locale (slugs are shared). Select `slug` and `updatedAt`. Use `where: { _status: { equals: 'published' } }`, `draft: false`, `overrideAccess: false`, and `depth: 0` — the same filters as the llms.txt query — so a draft-only page never lands in the sitemap. In Payload 3 a draft save writes `_status: 'draft'` on the same row, so an unfiltered query submits unpublished slugs to Search Console. Page with `pagination: false` only when `totalDocs` is at most 1000. When it is higher, loop `page` until every published document is included. The template's single `limit: 1000` drops the rest.
 
 Map slugs with `publicPath` from [metadata.md](metadata.md). Static entries on the pages sitemap, each expanded per locale: `''` (home), `'/posts'`, `'/search'`, and `'/trust'` when the trust route exists. Use the document `updatedAt` for `lastmod`. The same timestamp is correct for every locale; Payload stores one `updatedAt` per document.
 
