@@ -127,7 +127,9 @@ export async function appendLeadRow(leadId: number | string): Promise<void> {
   if (!spreadsheetId || !googleCredentialsReady()) return
 
   const payload = await getPayloadClient()
-  const lead = await payload.findByID({ collection: 'leads', id: leadId, depth: 0, overrideAccess: true })
+  // Payload 3 findByID throws NotFound by default. disableErrors returns null,
+  // so the guard below quietly skips a lead deleted before the after() callback.
+  const lead = await payload.findByID({ collection: 'leads', id: leadId, depth: 0, overrideAccess: true, disableErrors: true })
   if (!lead) return
 
   const row = [

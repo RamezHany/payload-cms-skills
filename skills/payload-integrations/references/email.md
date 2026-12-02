@@ -105,6 +105,7 @@ export async function sendLeadNotification(leadId: number | string): Promise<voi
     id: leadId,
     depth: 0,
     overrideAccess: true,
+    disableErrors: true, // Payload 3 findByID throws NotFound by default; return null instead
   })
   if (!lead) return
 
