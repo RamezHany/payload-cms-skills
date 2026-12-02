@@ -22,6 +22,7 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `NEXT_PUBLIC_SERVER_URL` | yes | `https://<production-domain>` | unset | `http://localhost:3000` |
 | `PREVIEW_SECRET` | no | random | can match production | local random |
 | `CRON_SECRET` | no | random, header-safe | unset unless you invoke the route there | local random |
+| `PAYLOAD_MCP_ENABLED` | no | `true` only when the client approved AI write access, else unset | unset | `true` when testing the endpoint locally |
 | `CLOUDINARY_CLOUD_NAME` | no | set | set if preview uploads | set |
 | `CLOUDINARY_API_KEY` | no | set | same rule | set |
 | `CLOUDINARY_API_SECRET` | no | set | same rule | set |

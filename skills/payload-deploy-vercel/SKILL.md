@@ -61,13 +61,15 @@ On Preview, leave `NEXT_PUBLIC_SERVER_URL` unset. Server code derives the origin
 
 ## Step 5: Region file and cron
 
+Omit the `crons` key entirely when there is nothing to run; do not deploy a cron that returns 200 and does nothing while `PROJECT.md` claims it cleans holds.
+
 Copy [assets/vercel.json](assets/vercel.json) to the project root. Replace `fra1` with the region from Step 2. `fra1` is a real Vercel region code used in the region docs; it is not the right choice for every audience.
 
 The copied route exports `maxDuration = 60`. Hobby's maximum function duration is 300 seconds (see the limits reference). Do not set `maxDuration` higher than the plan maximum.
 
 The cron schedule `0 3 * * *` runs once a day. On Hobby, Vercel runs it sometime during that hour, not at 03:00 exactly, and a schedule that fires more than once a day fails the deployment. Verify the current Hobby row at https://vercel.com/docs/cron-jobs/usage-and-pricing before changing the expression. That page also says Cron Jobs are a legacy feature being moved to Schedules. If the project has already been migrated, follow the Schedules page linked from there and keep the same guarantees: authenticated, at most daily on Hobby, safe to run twice.
 
-Copy [assets/expire-holds-route.ts](assets/expire-holds-route.ts) to `src/app/api/cron/expire-holds/route.ts` only when the project expires booking holds. Vercel sends `Authorization: Bearer <CRON_SECRET>` on the production deployment. The route returns 401 when the header is missing or wrong, and 200 when it matches. Wire the hold-expiry function the bookings feature exports. The asset inlines its own constant-time `timingSafeEqualString` (the same helper the `payload-bookings-payments` skill documents), so copying it never depends on a payment gateway or on `src/features/payments/verify.ts` existing first. Omit the `crons` key entirely when there is nothing to run; do not deploy a cron that returns 200 and does nothing while `PROJECT.md` claims it cleans holds.
+Copy [assets/expire-holds-route.ts](assets/expire-holds-route.ts) to `src/app/api/cron/expire-holds/route.ts` only when the project expires booking holds. Vercel sends `Authorization: Bearer <CRON_SECRET>` on the production deployment. The route returns 401 when the header is missing or wrong, and 200 when it matches. Wire the hold-expiry function the bookings feature exports. The asset inlines its own constant-time `timingSafeEqualString` (the same helper the `payload-bookings-payments` skill documents), so copying it never depends on a payment gateway or on `src/features/payments/verify.ts` existing first.
 
 `CRON_SECRET` is captured when the deployment builds. Changing it in the dashboard does nothing until the next production deployment. Rollback restores the secret of the deployment you roll back to.
 
@@ -142,3 +144,4 @@ Check the Usage page weekly for the first month. If ISR usage climbs faster than
 - [ ] `curl -sI` on the production origin shows the headers in Step 9.4 and does not show `X-Frame-Options: DENY`
 - [ ] Live preview updates a title on the production domain
 - [ ] `PROJECT.md` has the Usage baseline, the invalidation map, and the Lighthouse scores
+- [ ] A fresh checkout with no `.data` folder runs the migration proof block (starting with `mkdir -p .data`), and both `payload migrate` and `payload migrate:status` succeed

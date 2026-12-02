@@ -115,3 +115,4 @@ Fixes follow the owning skill's spec exactly. If a fix needs a value only the us
 - [ ] `.github/workflows/ci.yml` is the copied workflow, and the GitHub Actions run is green
 - [ ] No test file contains a `libsql://` URL or a `DATABASE_AUTH_TOKEN` value
 - [ ] The 11-item final presence checklist passes: every item is present or marked N/A with a reason, and each missing item was fixed to its owning skill's spec before sign-off
+- [ ] The pushed CI workflow resolves pnpm from the project's `packageManager`, not a pinned `version:` in `pnpm/action-setup`

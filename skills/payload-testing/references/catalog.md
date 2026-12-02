@@ -103,11 +103,11 @@ Copy only vectors that a provider reference actually publishes. Do not invent a 
 
 | Provider | What the spec asserts | Where the vector is |
 | --- | --- | --- |
-| Kashier | The session path `/?payment=mid-0-1.99.20.EGP` with key `11111` digests to the hex in `references/kashier.md`, and the webhook canonical string on that page digests to the other hex. Call the project's digest function. Then call `verifyWebhook` with one character changed in `x-kashier-signature` and expect `null`. | `references/kashier.md` |
-| Paymob | The concatenation of the published processed-callback sample equals the string in `references/paymob.md`. Do not assert an HMAC hex. That page does not include the secret. A `verifyWebhook` call whose `hmac` query value has one flipped character returns `null`. | `references/paymob.md` |
-| Fawry, Tap | No numeric vector is published in those references. Assert only the tamper case: `verifyWebhook` returns `null`. | `references/fawry.md`, `references/tap.md` |
-| PayPal | That reference says there is no published numeric vector. Assert only the tamper case. | `references/paypal.md` |
-| Stripe | Assert the tamper case through `verifyWebhook` (a header that is not a Stripe signature yields `null`). Do not hand-roll the Stripe HMAC. | `references/stripe.md` |
+| Kashier | The session path `/?payment=mid-0-1.99.20.EGP` with key `11111` digests to the hex in `payload-bookings-payments` references/kashier.md, and the webhook canonical string on that page digests to the other hex. Call the project's digest function. Then call `verifyWebhook` with one character changed in `x-kashier-signature` and expect `null`. | `payload-bookings-payments` references/kashier.md |
+| Paymob | The concatenation of the published processed-callback sample equals the string in `payload-bookings-payments` references/paymob.md. Do not assert an HMAC hex. That page does not include the secret. A `verifyWebhook` call whose `hmac` query value has one flipped character returns `null`. | `payload-bookings-payments` references/paymob.md |
+| Fawry, Tap | No numeric vector is published in those references. Assert only the tamper case: `verifyWebhook` returns `null`. | `payload-bookings-payments` references/fawry.md, `payload-bookings-payments` references/tap.md |
+| PayPal | That reference says there is no published numeric vector. Assert only the tamper case. | `payload-bookings-payments` references/paypal.md |
+| Stripe | Assert the tamper case through `verifyWebhook` (a header that is not a Stripe signature yields `null`). Do not hand-roll the Stripe HMAC. | `payload-bookings-payments` references/stripe.md |
 
 Run a row only for providers the project enabled. A missing digest function for Kashier or a missing concatenation function for Paymob is a failure: export the function the provider file already uses, and call that. Do not copy the algorithm into the test.
 

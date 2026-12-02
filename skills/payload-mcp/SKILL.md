@@ -124,3 +124,4 @@ PAYLOAD_MCP_ENABLED=
 - [ ] A delete call is refused (tool missing, or 403 from the hook)
 - [ ] Setting `PAYLOAD_MCP_ENABLED` to empty and restarting makes `POST /api/mcp` 404
 - [ ] The key is not in the website repository
+- [ ] Loading `.vscode/mcp.json` in VS Code shows the Payload MCP server

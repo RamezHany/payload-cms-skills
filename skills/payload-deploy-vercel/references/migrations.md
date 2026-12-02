@@ -27,6 +27,7 @@ The dev database was built by push. Do not apply the new migration to it.
 `cross-env` is already a dependency of the website template.
 
 ```bash
+mkdir -p .data
 pnpm exec cross-env DATABASE_URL=file:./.data/migrate-check.db NODE_OPTIONS=--no-deprecation payload migrate
 pnpm exec cross-env DATABASE_URL=file:./.data/migrate-check.db NODE_OPTIONS=--no-deprecation payload migrate:status
 ```

@@ -31,10 +31,13 @@ Replace the placeholder. If Cursor's current docs accept a remote server with `u
 
 ## VS Code
 
+`.vscode/mcp.json`:
+
 ```json
 {
-  "mcp.servers": {
+  "servers": {
     "Payload": {
+      "type": "stdio",
       "command": "npx",
       "args": [
         "-y",
