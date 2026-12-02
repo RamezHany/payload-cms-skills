@@ -49,7 +49,7 @@ Check what the client needs.
 
 ## Services and accounts
 
-Record which accounts exist. Never write secret values here; secrets go in `.env.local` and the hosting dashboard.
+Record which accounts exist. Never write secret values here; secrets go in `.env` and the hosting dashboard.
 
 | Service | Account owner | Status |
 | --- | --- | --- |
