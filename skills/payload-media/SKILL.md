@@ -61,6 +61,34 @@ Start from the template's `src/collections/Media.ts` and apply these rules:
 6. `folders: true` helps editors organize large libraries.
 7. Revalidation: a new upload revalidates nothing, because no published page references it yet. An edit to an existing file revalidates only the published documents that reference it through known fields (for example `heroImage`, `meta.image`). Never revalidate the layout or a site-wide tag from a media hook: a production site that did so spent most of its Vercel ISR write allowance on uploads. Use the `revalidateMediaReferences` hook from the `payload-performance` skill.
 
+The `upload` keys (rules 2-4) and the top-level keys (rules 5-6) sit in different places. Keep this shape:
+
+```ts
+// src/collections/Media.ts
+import type { CollectionConfig } from 'payload'
+
+import { hasRole } from '@/access/hasRole'
+
+export const Media: CollectionConfig = {
+  slug: 'media',
+  fields: [{ name: 'alt', type: 'text', required: true, localized: true }],
+  // Top-level keys
+  access: {
+    read: () => true,
+    create: hasRole('editor'),
+    update: hasRole('editor'),
+    delete: hasRole('editor'),
+  },
+  folders: true,
+  // `upload` keys (no `imageSizes`: responsive sizes come from the CDN / loader in Step 5)
+  upload: {
+    crop: false,
+    focalPoint: true,
+    mimeTypes: ['image/*', 'application/pdf'],
+  },
+}
+```
+
 ## Step 4: Compress images in the browser before upload
 
 1. Copy [assets/optimizeImage.ts](assets/optimizeImage.ts) and [assets/OptimizedUpload.tsx](assets/OptimizedUpload.tsx) into `src/components/admin/OptimizedUpload/`.
@@ -84,6 +112,7 @@ Limits:
 
 - Bulk upload uses a separate form and skips this step. Cloudinary still serves optimized sizes; for R2, ask editors to upload large photos one at a time.
 - An editor who saves within a second of selecting a very large image may upload the original. That is safe, just larger.
+- Re-encoding through a canvas drops EXIF metadata and the ICC colour profile, so a Display-P3 JPEG loses its wide-gamut colour. For photography-led sites, raise `MAX_EDGE` or use the server-side transform (Cloudinary URL transformations in Step 5) instead of this browser step.
 
 ## Step 5: Render images on the frontend
 
@@ -163,3 +192,5 @@ R2 variables are listed in the R2 reference.
 - [ ] Uploading a new file produces no `revalidate` log line
 - [ ] Frontend images use `next/image` with `sizes` and the configured loader
 - [ ] Video plays through the chosen provider without loading the player before interaction
+- [ ] A fresh `Media.ts` with these rules passes `pnpm generate:types`; the crop tool is gone and a `.zip` upload is rejected by `mimeTypes`
+- [ ] Uploading a Display-P3 JPEG confirms the ICC profile is dropped by the browser step (`exiftool -icc_profile:all` before and after), matching the documented limits

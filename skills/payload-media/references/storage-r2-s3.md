@@ -20,12 +20,15 @@ Direct uploads send a `PUT` from the admin's browser. Add this CORS policy (R2: 
     "AllowedOrigins": ["http://localhost:3000", "https://example.com"],
     "AllowedMethods": ["GET", "PUT"],
     "AllowedHeaders": ["Content-Type", "If-None-Match"],
+    "ExposeHeaders": ["ETag"],
     "MaxAgeSeconds": 3600
   }
 ]
 ```
 
 Add every origin where the admin runs (production domain and any preview domain the client uses).
+
+`ExposeHeaders: ["ETag"]` lets the browser read the `ETag` from the direct-upload response; multipart uploads need it to complete. Also add a bucket lifecycle rule on both R2 and S3 that aborts incomplete multipart uploads after 7 days (`AbortIncompleteMultipartUpload`, `DaysAfterInitiation: 7`), so an interrupted upload does not leave billed parts behind.
 
 ## 3. Plugin config
 
