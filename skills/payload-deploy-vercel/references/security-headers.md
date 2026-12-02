@@ -83,7 +83,7 @@ After the first production deploy, load `/`, `/admin`, and a page that uses each
 ## Check
 
 ```bash
-curl.exe -sI https://<production-domain>
+curl -sI https://<production-domain>
 ```
 
 The status is 200. The headers include the five names in the deploy skill's launch checklist. `content-security-policy` contains `frame-ancestors 'self'`. `x-frame-options`, if some other layer adds it, is not `DENY`.
