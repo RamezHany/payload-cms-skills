@@ -1,6 +1,7 @@
 name: Skill bug
 description: An agent followed a skill and produced broken or wrong code.
 title: "Skill bug: <skill-name> - <short summary>"
+labels: ["bug"]
 body:
   - type: input
     id: skill

@@ -100,6 +100,8 @@ The client query key is `bookingKeys.slots(serviceId, date)`. Set `staleTime: 0`
 Guard this public route before any hold or gateway session is created. Reuse `verifyTurnstile` from the `payload-integrations` skill and the `clientIp`, `hashIp`, and per-IP limiter pattern from the `payload-forms-crm` skill. Hash the IP with SHA-256 and `LEAD_IP_HASH_SALT`; never store or log the raw IP. If the salt or the Turnstile secret is missing, refuse the request.
 
 ```ts
+import { PAYMENT_PROVIDERS } from '@/features/payments/provider-names'
+
 const bookingRequestSchema = z.object({
   serviceId: z.number().int().positive(),
   startsAt: z.iso.datetime(),
@@ -107,7 +109,7 @@ const bookingRequestSchema = z.object({
   email: z.email(),
   phone: z.e164(),
   locale: z.enum(locales),
-  provider: z.enum(['paymob', 'kashier', 'fawry', 'stripe', 'paypal', 'tap']),
+  provider: z.enum(PAYMENT_PROVIDERS),
   turnstileToken: z.string().min(1).max(2048),
 })
 ```

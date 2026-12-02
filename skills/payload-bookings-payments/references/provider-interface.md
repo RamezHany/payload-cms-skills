@@ -1,7 +1,8 @@
 # Payment provider interface
 
-Files, all starting with `import 'server-only'` except the type-only module if it is imported by a client schema (keep the schema free of this module):
+Files, all starting with `import 'server-only'` except `provider-names.ts`, which is client-safe: the booking Zod schema and the settings select import the one provider list from it, so neither duplicates the names or imports server code:
 
+- `src/features/payments/provider-names.ts` (client-safe: no `server-only`)
 - `src/features/payments/types.ts`
 - `src/features/payments/verify.ts` (the string compare)
 - `src/features/payments/get-provider.ts`
@@ -11,13 +12,21 @@ Files, all starting with `import 'server-only'` except the type-only module if i
 
 ## Types
 
+`src/features/payments/provider-names.ts` holds the one client-safe list. The Zod enum in the hold reference and the `enabledProviders` select options in the booking model both derive from it:
+
+```ts
+// src/features/payments/provider-names.ts (client-safe, no server-only)
+export const PAYMENT_PROVIDERS = ['paymob', 'kashier', 'fawry', 'stripe', 'paypal', 'tap'] as const
+export type PaymentProviderName = (typeof PAYMENT_PROVIDERS)[number]
+```
+
+`src/features/payments/types.ts`:
+
 ```ts
 import 'server-only'
 
 import type { Booking, Service } from '@/payload-types'
-
-export const PAYMENT_PROVIDERS = ['paymob', 'kashier', 'fawry', 'stripe', 'paypal', 'tap'] as const
-export type PaymentProviderName = (typeof PAYMENT_PROVIDERS)[number]
+import type { PaymentProviderName } from './provider-names'
 
 export type CheckoutBooking = Booking & { service: Service | number }
 

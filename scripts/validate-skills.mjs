@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SKILLS_DIR = join(ROOT, 'skills')
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
+// Keep in sync with read_reference in scripts/library-mcp.mjs.
+const REFERENCE_BASENAME_PATTERN = /^[a-z0-9-]+\.md$/
 const MAX_NAME = 64
 const MAX_DESCRIPTION = 1024
 const MAX_SKILL_LINES = 500
@@ -154,6 +156,8 @@ function checkSkill(dir, skillNames) {
     for (const entry of readdirSync(referencesDir)) {
       if (statSync(join(referencesDir, entry)).isDirectory()) {
         errors.push(`skills/${name}/references/${entry}: references must be one level deep`)
+      } else if (!REFERENCE_BASENAME_PATTERN.test(entry)) {
+        errors.push(`skills/${name}/references/${entry}: reference basename must use lowercase letters, digits, hyphens, and .md (read_reference accepts only these)`)
       }
     }
   }

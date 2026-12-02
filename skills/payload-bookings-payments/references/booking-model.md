@@ -35,7 +35,7 @@ Slug `booking-settings`. Group `Settings`.
 | maxDaysAhead | number, required | Last bookable date in the business timezone. Default 30. Min 1 |
 | blackoutDates | array of text | `YYYY-MM-DD` in the business timezone, parsed with `z.iso.date()` |
 | defaultCurrency | select | Same options as services |
-| enabledProviders | select, hasMany | `paymob`, `kashier`, `fawry`, `stripe`, `paypal`, `tap` |
+| enabledProviders | select, hasMany | Derive the options from the client-safe `PAYMENT_PROVIDERS` array: `PAYMENT_PROVIDERS.map((value) => ({ label: value, value }))` (see `provider-interface.md`) |
 | holdMinutes | number, required | Default 30. See the hold reference for per-provider limits |
 | resource | text, required | Default `primary`. One consultant uses one resource. `slotKey` is `${resource}:${startsAt ISO}` |
 
