@@ -61,7 +61,16 @@ function parseFrontmatter(text) {
 
 function skillNames() {
   return readdirSync(SKILLS_DIR)
-    .filter((entry) => statSync(join(SKILLS_DIR, entry)).isDirectory())
+    .filter((entry) => {
+      const dir = join(SKILLS_DIR, entry)
+      try {
+        // statSync throws on a dangling symlink, and a work-in-progress folder
+        // may not have a SKILL.md yet. Keep only real skill directories.
+        return statSync(dir).isDirectory() && existsSync(join(dir, 'SKILL.md'))
+      } catch {
+        return false
+      }
+    })
     .sort()
 }
 
@@ -77,9 +86,16 @@ function assertSkill(name) {
 function listSkills() {
   return skillNames()
     .map((name) => {
-      const text = readFileSync(join(SKILLS_DIR, name, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n')
-      return `${name}: ${parseFrontmatter(text)}`
+      try {
+        const text = readFileSync(join(SKILLS_DIR, name, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n')
+        return `${name}: ${parseFrontmatter(text)}`
+      } catch {
+        // A folder can vanish or lose SKILL.md between skillNames() and here.
+        // Skip that one skill instead of failing the whole list.
+        return null
+      }
     })
+    .filter((line) => line !== null)
     .join('\n')
 }
 
