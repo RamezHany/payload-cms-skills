@@ -19,12 +19,21 @@ Verified against the website template on the Payload `3.x` branch:
 `vitest.config.mts`, keep the existing plugins and `include`. Add the worker and setup keys:
 
 ```ts
+import { fileURLToPath } from 'node:url'
+
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
+  resolve: {
+    alias: {
+      // The jsdom environment does not use the react-server export condition,
+      // so `import 'server-only'` throws. Map it to an empty module in tests.
+      'server-only': fileURLToPath(new URL('./tests/helpers/empty.ts', import.meta.url)),
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
@@ -34,6 +43,12 @@ export default defineConfig({
     maxWorkers: 1,
   },
 })
+```
+
+The `resolve.alias` for `server-only` is required: `@/utilities/revalidation` starts with `import 'server-only'` (the `payload-performance` skill's invalidation design), and Vitest's `jsdom` environment does not use the `react-server` export condition, so importing that module throws before any assertion runs. `tests/helpers/empty.ts` is the empty module the alias points at:
+
+```ts
+export {}
 ```
 
 `tests/helpers/globalSetup.ts`:
