@@ -132,6 +132,13 @@ export function currencyExponent(currency: Currency): number {
   }
 }
 
+export function assertCurrency(code: string): Currency {
+  const upper = code.toUpperCase()
+  const match = CURRENCIES.find((c) => c === upper)
+  if (!match) throw new Error(`Unsupported currency: ${code}`)
+  return match
+}
+
 function isDigits(value: string): boolean {
   if (value.length === 0) return false
   for (const char of value) {
@@ -171,6 +178,10 @@ export function toMajor(minor: number, currency: Currency): string {
 `isDigits` rejects signs, spaces, and extra dots. Email, URL, and phone stay on `z.email()`, `z.url()`, and `z.e164()`.
 
 `toMinor('10.5', 'EGP')` is `1050`. `toMinor('1.5', 'KWD')` is `1500`. `toMajor(1500, 'KWD')` is `1.500`.
+
+Webhook amounts arrive as JSON numbers or plain strings, and the currency as a plain string, not the `Currency` union. Wrap both before comparing: `toMinor(String(value), assertCurrency(code))`. `toMinor` takes a string; passing a number directly does not typecheck, and casting the number would throw inside signature verification so a verified payment is rejected. `assertCurrency` uppercases the code, narrows it to `Currency`, and throws on an unknown code.
+
+Unit check: `toMinor(String(20.5), 'EGP')` must equal `2050`, and `assertCurrency` must narrow an uppercase string to the `Currency` union.
 
 ## How each gateway wants the amount
 
