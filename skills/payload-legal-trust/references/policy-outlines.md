@@ -61,7 +61,7 @@ export const LegalPages: CollectionConfig = {
     { name: 'version', type: 'text', required: true },
   ],
   versions: {
-    drafts: { autosave: { interval: 100 }, schedulePublish: true },
+    drafts: { autosave: { interval: 100 } },
     maxPerDoc: 50,
   },
   hooks: {
@@ -72,6 +72,8 @@ export const LegalPages: CollectionConfig = {
 ```
 
 Use the same Lexical editor the `pages` collection uses. `slugField()` is the Payload 3 helper. Run `pnpm generate:types`, then type the hooks with the generated `LegalPage` type and the `revalidateOnPublish` / `revalidateOnDelete` factories.
+
+Do not enable `schedulePublish` on legal pages. It is a jobs-queue task, and Vercel Hobby has no long-running worker while Payload's `jobs.autoRun` does not run between serverless invocations (as `payload-forms-crm` Step 4 states), so a publish date would silently never fire on legal copy with an effective date. If a client requires scheduled publishing, add the daily cron from the `payload-deploy-vercel` skill to call `payload.jobs.run()` and tell the client publication can be up to a day late on Hobby.
 
 `src/collections/LegalPages/hooks/legalPageTargets.ts`:
 
