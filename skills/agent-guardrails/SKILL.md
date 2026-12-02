@@ -52,7 +52,7 @@ A script is allowed only when a skill ships it in `assets/` or `scripts/` and te
 ## 4. Dependencies
 
 1. Install only packages named in a skill or in `PROJECT.md`.
-2. Check the latest stable version with `pnpm view <package> version` and install that version.
+2. Install the version recorded in `versions.json` for that package, never a major above the pinned one. The `latest` dist-tag can move to a new major (Payload 4) and break every Payload 3 snippet; do not override the pin with `pnpm view <package> version`.
 3. Do not add a package that duplicates one already installed (a second date library, a second form library, a second icon set).
 4. Never install a package with no release in the last 12 months unless a skill names it.
 
