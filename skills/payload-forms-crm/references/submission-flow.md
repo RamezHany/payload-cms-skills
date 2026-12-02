@@ -87,11 +87,16 @@ export function hashIp(ip: string): string | null {
 }
 
 export function clientIp(headerList: Headers): string | null {
-  const forwarded = headerList.get('x-forwarded-for')
-  const first = forwarded?.split(',')[0]?.trim()
-  if (first) return first
+  // Vercel sets x-vercel-forwarded-for and x-real-ip, and x-vercel-forwarded-for
+  // is not overwritten by a proxy in front of Vercel.
+  const vercel = headerList.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
+  if (vercel) return vercel
   const real = headerList.get('x-real-ip')?.trim()
-  return real || null
+  if (real) return real
+  // Last fallback only. This header is client-controlled unless every hop in
+  // front of the app is a trusted proxy, so an attacker can set the first entry.
+  const forwarded = headerList.get('x-forwarded-for')?.split(',')[0]?.trim()
+  return forwarded || null
 }
 
 export async function isRateLimited(payload: Payload, ipHash: string): Promise<boolean> {
@@ -110,6 +115,10 @@ export async function isRateLimited(payload: Payload, ipHash: string): Promise<b
 Two requests in the same instant can both pass the count. That is acceptable for this limiter. Do not add Redis. Do not log `ip` or `ipHash` together with the name or email.
 
 The count uses `overrideAccess: true` because collection read is closed to the public. It does not return documents.
+
+`clientIp` reads `x-vercel-forwarded-for` first, then `x-real-ip`, and uses the first `x-forwarded-for` entry only as a fallback for a deployment behind a trusted proxy. A CDN or self-hosted proxy in front of Vercel can overwrite `x-forwarded-for`, so the first entry is not a trustworthy client address on its own.
+
+The limiter counts created `leads` rows, so run it before `verifyTurnstile`. Otherwise a rejected submission never increments the count and a flood costs one outbound `siteverify` request each. The server action calls `isRateLimited` right after `ipHash` is computed and before any `siteverify` request.
 
 ## Server action
 
@@ -145,11 +154,11 @@ export async function submitLead(input: LeadInput): Promise<ActionResult> {
   const ipHash = hashIp(ip)
   if (!ipHash) return { ok: false, error: 'unavailable' }
 
-  const turnstile = await verifyTurnstile(parsed.data.turnstileToken, ip)
-  if (!turnstile) return { ok: false, error: 'verification_failed' }
-
   const payload = await getPayloadClient()
   if (await isRateLimited(payload, ipHash)) return { ok: false, error: 'rate_limited' }
+
+  const turnstile = await verifyTurnstile(parsed.data.turnstileToken, ip)
+  if (!turnstile) return { ok: false, error: 'verification_failed' }
 
   const { companyWebsite: _honeypot, turnstileToken: _token, phone: _rawPhone, ...lead } = parsed.data
   const created = await payload.create({
