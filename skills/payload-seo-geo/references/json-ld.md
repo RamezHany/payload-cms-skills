@@ -61,12 +61,24 @@ import { locales } from '@/i18n/locales'
 type SocialProfile = { url?: string | null }
 type MediaUpload = { url?: string | null }
 
+type SiteSettingsAddress = {
+  streetAddress?: string | null
+  addressLocality?: string | null
+  addressRegion?: string | null
+  postalCode?: string | null
+  addressCountry?: string | null
+}
+
 type SiteSettingsJsonLd = {
   siteName?: string | null
   siteDescription?: string | null
   legalName?: string | null
-  logo?: MediaUpload | string | null
+  logo?: MediaUpload | string | number | null
   socialProfiles?: SocialProfile[] | null
+  organizationKind?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  address?: SiteSettingsAddress | null
 }
 
 export function organizationNode(settings: SiteSettingsJsonLd, siteUrl: string) {
@@ -88,6 +100,42 @@ export function organizationNode(settings: SiteSettingsJsonLd, siteUrl: string) 
     ...(settings.siteDescription ? { description: settings.siteDescription } : {}),
     ...(logo ? { logo } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
+    ...(settings.contactPhone ? { telephone: settings.contactPhone } : {}),
+  }
+}
+
+export function localBusinessNode(settings: SiteSettingsJsonLd, siteUrl: string) {
+  const name = settings.legalName || settings.siteName
+  if (!name || !siteUrl) return null
+  const address = settings.address
+  if (!address?.streetAddress || !address?.addressLocality || !address?.addressCountry) return null
+
+  const sameAs = (settings.socialProfiles ?? [])
+    .map((profile) => profile.url ?? '')
+    .filter((url) => z.url().safeParse(url).success)
+
+  const rawLogo = settings.logo && typeof settings.logo === 'object' ? settings.logo.url : undefined
+  const logo = rawLogo ? absoluteMediaUrl(rawLogo, siteUrl) : undefined
+
+  return {
+    '@type': 'LocalBusiness',
+    '@id': `${siteUrl}/#organization`,
+    name,
+    url: siteUrl,
+    ...(settings.siteDescription ? { description: settings.siteDescription } : {}),
+    ...(logo ? { logo } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
+    ...(settings.contactPhone ? { telephone: settings.contactPhone } : {}),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: address.streetAddress,
+      addressLocality: address.addressLocality,
+      addressCountry: address.addressCountry,
+      ...(address.addressRegion ? { addressRegion: address.addressRegion } : {}),
+      ...(address.postalCode ? { postalCode: address.postalCode } : {}),
+    },
   }
 }
 
@@ -109,10 +157,14 @@ In `src/app/(frontend)/[locale]/layout.tsx`, after `getSiteSettings(locale)`:
 
 ```tsx
 const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL ?? ''
-const graph = [organizationNode(settings, siteUrl), websiteNode(settings, siteUrl)].filter((node) => node !== null)
+const organization =
+  settings.organizationKind === 'local-business'
+    ? (localBusinessNode(settings, siteUrl) ?? organizationNode(settings, siteUrl))
+    : organizationNode(settings, siteUrl)
+const graph = [organization, websiteNode(settings, siteUrl)].filter((node) => node !== null)
 ```
 
-Render `<JsonLd data={graph} />` only when `graph.length > 0`. `getSiteSettings` uses `depth: 1`, so `logo` is the media document. If it is still an id, omit `logo` instead of guessing a path.
+Render `<JsonLd data={graph} />` only when `graph.length > 0`. Import `localBusinessNode` alongside `organizationNode` and `websiteNode`; it returns `null` when street, city (`addressLocality`), or country (`addressCountry`) is missing, so the `??` falls back to `organizationNode`. `getSiteSettings` uses `depth: 1`, so `logo` is the media document. If it is still an id (a `number`), omit `logo` instead of guessing a path.
 
 `absoluteMediaUrl` is the helper in the metadata reference. A Cloudinary or R2 URL is already absolute. Do not prefix the site host onto it.
 
