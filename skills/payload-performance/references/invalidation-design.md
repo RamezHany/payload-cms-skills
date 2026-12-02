@@ -200,14 +200,17 @@ export function revalidateOnPublish<T extends Publishable>(
       // touch the main row, but afterChange still runs, and on the first autosave of a
       // published document previousDoc is that published version. Only an unpublish
       // (draft: false, _status: 'draft') changes the main row. Read it to tell them apart.
-      const live = await req.payload.findByID({
+      // `collection` is a CollectionSlug, so findByID returns a union of every
+      // generated document type. Drop `select` and cast to the single field we
+      // read; media, leads, and bookings have no `_status`, which otherwise makes
+      // both `select` and `live._status` fail tsc --noEmit.
+      const live = (await req.payload.findByID({
         collection,
         id: doc.id,
         draft: false,
         depth: 0,
-        select: { _status: true },
         req,
-      })
+      })) as { _status?: string | null }
       leftOldRoutes = live._status !== 'published'
     }
 
