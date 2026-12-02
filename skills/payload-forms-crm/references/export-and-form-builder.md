@@ -32,7 +32,7 @@ Use this only after Step 1 of `SKILL.md` says editors build forms. Install `@pay
 ```ts
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 
-import { hasRole } from '@/access/hasRole'
+import { hasRole, hasRoleField } from '@/access/hasRole'
 
 formBuilderPlugin({
   fields: {
@@ -58,6 +58,12 @@ formBuilderPlugin({
       update: hasRole('admin', 'editor'),
       delete: hasRole('admin'),
     },
+    fields: ({ defaultFields }) =>
+      defaultFields.map((field) =>
+        'name' in field && field.name === 'emails'
+          ? { ...field, access: { read: hasRoleField('admin', 'editor') } }
+          : field,
+      ),
   },
   formSubmissionOverrides: {
     access: {
@@ -69,6 +75,8 @@ formBuilderPlugin({
   },
 }),
 ```
+
+The collection-level `read: () => true` lets the public page render every form. The `emails` field holds the internal recipients, subject, and notification body, so its field-level `read` is limited to `admin` and `editor`. The plugin protects `emails` for any authenticated admin user, but `payload-auth-rbac` puts every role in that collection, so set the field access explicitly. Do not widen it to `sales`: they read leads, not the notification templates. Check with `curl -s "$SITE/api/forms?limit=1"` while logged out: the response must not contain `emails`, `emailTo`, or `message`.
 
 `payment` stays off. Payments belong to the `payload-bookings-payments` skill. `upload` stays off because a serverless function rejects bodies over 4.5 MB (the `payload-media` skill). The plugin's default `create` on `form-submissions` is public. The override closes it. The page posts through a server action that repeats the honeypot, Turnstile, and rate-limit checks, then `payload.create` with `overrideAccess: true`. A builder form's Turnstile widget renders `options.action: 'form_submit'`, so that server action calls `verifyTurnstile(token, ip, 'form_submit')` with the matching expected action. Do not reuse the lead form's `lead_submit` action here, and do not drop the action check.
 
