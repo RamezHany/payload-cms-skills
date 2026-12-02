@@ -32,6 +32,8 @@ Access matrix:
 | `header`, `footer`, `site-settings`, `consent-settings` | update | update | read | read |
 | `booking-settings` | update | none | read | read (through server code) |
 
+`services` has drafts (`versions.drafts`), so its public column is `read published`: `authenticatedOrPublished` filters on `_status`. Keep drafts on; do not widen public read to `anyone`, or every anonymous read fails with a "cannot be queried" error and the public services page is empty.
+
 ## Step 2: Access helpers
 
 `src/access/hasRole.ts`:
