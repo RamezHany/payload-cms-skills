@@ -25,8 +25,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="Upstream drift: re-verify pinned versions"
-          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          # Search all states: a maintainer may close the issue without bumping
+          # versions.json, and drift can stay unresolved for weeks. Reopen and
+          # comment on the most recent match instead of opening a duplicate.
+          existing=$(gh issue list --state all --search "\"$title\" in:title" --json number --jq 'sort_by(.number) | last | .number // empty')
           if [ -n "$existing" ]; then
+            gh issue reopen "$existing" >/dev/null 2>&1 || true
             gh issue comment "$existing" --body-file upstream-report.md
           else
             gh issue create --title "$title" --body-file upstream-report.md
