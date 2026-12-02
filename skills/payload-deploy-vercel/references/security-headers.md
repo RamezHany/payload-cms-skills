@@ -14,6 +14,7 @@ const isProduction = process.env.VERCEL_ENV === 'production'
 // Leading space when non-empty. Empty string when that feature is off.
 const scriptSources = ''
 const imageSources = ''
+const mediaSources = ''
 const frameSources = ''
 const connectSources = ''
 const formActionSources = ''
@@ -23,6 +24,7 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${scriptSources}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob:${imageSources}`,
+  `media-src 'self' blob:${mediaSources}`,
   `frame-src 'self'${frameSources}`,
   "frame-ancestors 'self'",
   `connect-src 'self'${connectSources}`,
@@ -67,7 +69,7 @@ Add the host only when that feature is in `PROJECT.md`.
 | Cloudinary images | `img-src` | `https://res.cloudinary.com` |
 | Cloudinary direct upload from the admin | `connect-src` | `https://api.cloudinary.com` |
 | R2 | `img-src` and `connect-src` | the exact host of `R2_PUBLIC_URL`, and the bucket endpoint host (`https://<accountid>.r2.cloudflarestorage.com`) |
-| Mux | `img-src` and `frame-src` | `https://image.mux.com` and `https://stream.mux.com`. Add any further host the browser blocks when a video plays. |
+| Mux | `img-src`, `connect-src`, and `media-src` | `https://image.mux.com` in `img-src`; `https://stream.mux.com` in both `connect-src` and `media-src`. Mux Player fetches HLS segments through `connect-src` and attaches them as `blob:` URLs under `media-src`. Add any further host the browser blocks when a video plays. |
 | YouTube facade | `frame-src` and `img-src` | `https://www.youtube-nocookie.com` and `https://i.ytimg.com` |
 | Turnstile | `script-src`, `frame-src`, and `connect-src` | `https://challenges.cloudflare.com` |
 | Google Analytics or Tag Manager, after consent | `script-src` and `connect-src` | `https://www.googletagmanager.com` and `https://www.google-analytics.com` |
