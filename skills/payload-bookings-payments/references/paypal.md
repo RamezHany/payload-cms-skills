@@ -81,7 +81,7 @@ Amount check: `toMinor(capture.amount.value, currency)` against `amountMinor`, a
 
 ## Verify the webhook
 
-Read `rawBody` with `request.text()`. Parse it only to prove it is one JSON value. Send the original string as `webhook_event`.
+Use the `rawBody` string passed to `verifyWebhook`. Do not read `request.text()` again; the shared handler has already consumed the body. Parse `rawBody` only to prove it is one JSON value. Send the original string as `webhook_event`.
 
 Headers (Fetch lowercases them): `paypal-auth-algo`, `paypal-cert-url`, `paypal-transmission-id`, `paypal-transmission-sig`, `paypal-transmission-time`.
 
