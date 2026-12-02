@@ -79,6 +79,7 @@ import type { Metadata } from 'next'
 
 import { getSiteSettings } from '@/globals/SiteSettings/getSiteSettings'
 import { isAppLocale } from '@/i18n/locales'
+import { resolveServerURL } from '@/utilities/getURL'
 
 export async function generateMetadata({
   params,
@@ -87,8 +88,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: requested } = await params
   if (!isAppLocale(requested)) return {}
-  const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL
-  if (!serverUrl) throw new Error('NEXT_PUBLIC_SERVER_URL is required')
+  const serverUrl = resolveServerURL()
 
   const settings = await getSiteSettings(requested)
   const token = settings.searchConsoleVerification?.trim()
