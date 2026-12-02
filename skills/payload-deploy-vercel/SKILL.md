@@ -109,12 +109,12 @@ To restore data, create a new database from a point in time (Turso reference). P
 
 ## Step 9: Launch checklist
 
-Do these in order. Record each result in `PROJECT.md`.
+Do these in order. Record each result in `PROJECT.md`. The commands use `curl` and `/dev/null` (Linux and macOS). On Windows, use `curl.exe` and `NUL` instead, for example `curl.exe -s -o NUL -w "%{http_code}" https://<domain>`.
 
 1. The Vercel build log shows `payload migrate` and then `next build`. The migrate step connected to `<project>-prod`, not the preview database.
 2. The Preview environment's `DATABASE_URL` host is the preview database. A preview deployment's build log shows that host.
-3. `curl.exe -s -o NUL -w "%{http_code}" https://<domain>/api/cron/expire-holds` prints `401`. The same request with `Authorization: Bearer` and the production `CRON_SECRET` prints `200`. Do not echo the secret. Skip this item when the project has no cron, and write that down.
-4. `curl.exe -sI https://<domain>` shows `content-security-policy` containing `frame-ancestors 'self'`, `x-content-type-options: nosniff`, `referrer-policy`, `permissions-policy`, and `strict-transport-security`. It does not show `x-frame-options: DENY`.
+3. `curl -s -o /dev/null -w "%{http_code}" https://<domain>/api/cron/expire-holds` prints `401`. The same request with `Authorization: Bearer` and the production `CRON_SECRET` prints `200`. Do not echo the secret. Skip this item when the project has no cron, and write that down.
+4. `curl -sI https://<domain>` shows `content-security-policy` containing `frame-ancestors 'self'`, `x-content-type-options: nosniff`, `referrer-policy`, `permissions-policy`, and `strict-transport-security`. It does not show `x-frame-options: DENY`.
 5. On the production domain, edit a title in the admin and watch the live preview iframe update. Then publish and load the public URL; the new title is there.
 6. Sitemap and robots URLs that the project actually serves return 200. The website template's `postbuild` runs `next-sitemap`. If the project also has route handlers under `src/app/(frontend)/(sitemaps)/`, check those paths too.
 7. Search Console: stop and ask for access to the property. Do not invent a verification token.
@@ -139,6 +139,6 @@ Check the Usage page weekly for the first month. If ISR usage climbs faster than
 - [ ] Preview's database host is `<project>-preview`, and no preview env var points at production
 - [ ] `vercel.json` `regions` has one region, the one nearest the Turso group
 - [ ] Cron returns 401 without `CRON_SECRET` and 200 with it, or `PROJECT.md` says there is no cron
-- [ ] `curl.exe -sI` on the production origin shows the headers in Step 9.4 and does not show `X-Frame-Options: DENY`
+- [ ] `curl -sI` on the production origin shows the headers in Step 9.4 and does not show `X-Frame-Options: DENY`
 - [ ] Live preview updates a title on the production domain
 - [ ] `PROJECT.md` has the Usage baseline, the invalidation map, and the Lighthouse scores

@@ -134,13 +134,15 @@ Detail queries keep `<collection>:<docSlug>` only. Listing queries keep `collect
 
 ## Done when
 
+The `curl` commands below use Linux and macOS syntax. On Windows, use `curl.exe` instead.
+
 - [ ] [Rich Results Test](https://search.google.com/test/rich-results) and [Schema Markup Validator](https://validator.schema.org/) accept the home page and a post
 - [ ] View source on the home page shows one `application/ld+json` script whose `@graph` includes `WebSite` and `Organization`, using the site name from Site settings
 - [ ] An admin, signed in, opens Settings then Site settings, changes the site name, logo, or a social URL, saves, and the next view-source shows that change. Sales cannot open the save action
 - [ ] View source on a post shows `rel="canonical"`, one `hreflang` per locale, and `hreflang="x-default"`
-- [ ] `curl.exe -s http://localhost:3000/llms.txt` prints markdown with one H2 per locale, and `/llm.txt`, `/llms`, and `/llm` return that same body with status 200
-- [ ] `curl.exe -s http://localhost:3000/robots.txt` matches the chosen policy and disallows `/admin` in every group
-- [ ] `curl.exe -s http://localhost:3000/pages-sitemap.xml` contains both `/en/` and `/ar/` URLs and `xhtml:link` alternates
+- [ ] `curl -s http://localhost:3000/llms.txt` prints markdown with one H2 per locale, and `/llm.txt`, `/llms`, and `/llm` return that same body with status 200
+- [ ] `curl -s http://localhost:3000/robots.txt` matches the chosen policy and disallows `/admin` in every group
+- [ ] `curl -s http://localhost:3000/pages-sitemap.xml` contains both `/en/` and `/ar/` URLs and `xhtml:link` alternates
 - [ ] Publishing a post logs that post's paths plus `/llms.txt` (and `/llms-full.txt` when present). A site-settings save logs `global_site-settings` and does not call `revalidatePath` with `'layout'`
 
 ## Diagnosis
