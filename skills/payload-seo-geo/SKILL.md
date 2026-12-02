@@ -131,6 +131,7 @@ Detail queries keep `<collection>:<docSlug>` only. Listing queries keep `collect
 - The Search Console token is not available yet, or the client created a domain property (which needs a DNS TXT record, not a meta tag). Ship metadata without the verification tag; for this field ask for a URL-prefix property token and add it when they paste it.
 - They have not agreed to `/llms-full.txt`.
 - An assistant URL failed the click test.
+- The project's Crunchbase or Trustpilot profile URLs are missing and no N/A reason is recorded. Ask the user at setup; never invent or guess a profile URL.
 
 ## Done when
 
