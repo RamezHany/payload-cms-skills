@@ -76,7 +76,15 @@ function checkLinks(file, text) {
   for (const match of stripCode(text).matchAll(linkPattern)) {
     const target = match[1]
     if (/^(https?:|mailto:|#)/.test(target)) continue
-    const path = decodeURI(target.split('#')[0])
+    let path
+    try {
+      path = decodeURI(target.split('#')[0])
+    } catch {
+      // decodeURI throws URIError on a malformed percent escape (for example %zz).
+      // Report that target as a broken link instead of crashing the whole run.
+      errors.push(`${toPosix(file)}: broken link "${target}"`)
+      continue
+    }
     if (!path) continue
     if (!existsSync(resolve(dirname(file), path))) {
       errors.push(`${toPosix(file)}: broken link "${target}"`)
