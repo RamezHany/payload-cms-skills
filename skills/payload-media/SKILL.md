@@ -95,19 +95,26 @@ Use `next/image` everywhere with `sizes` set. Configure a loader so resizing hap
 type LoaderArgs = { src: string; width: number; quality?: number }
 
 const CLOUDINARY_UPLOAD = '/image/upload/'
+// Set only when the storage host can actually resize. For R2 with Cloudflare
+// Image Transformations, use the bucket's custom domain + /cdn-cgi/image.
+// Leave it empty for plain S3/R2 public domains: they ignore a ?w= query.
+const TRANSFORM_BASE = (process.env.NEXT_PUBLIC_IMAGE_TRANSFORM_BASE ?? '').replace(/\/$/, '')
 
 export default function imageLoader({ src, width }: LoaderArgs): string {
   if (src.startsWith('https://res.cloudinary.com/') && src.includes(CLOUDINARY_UPLOAD)) {
     return src.replace(CLOUDINARY_UPLOAD, `${CLOUDINARY_UPLOAD}f_auto,q_auto,c_limit,w_${width}/`)
   }
-  const separator = src.includes('?') ? '&' : '?'
-  return `${src}${separator}w=${width}`
+  if (TRANSFORM_BASE && src.startsWith('https://')) {
+    const path = new URL(src).pathname.replace(/^\//, '')
+    return `${TRANSFORM_BASE}/width=${width},quality=80,format=auto/${path}`
+  }
+  return src
 }
 ```
 
-In `next.config.ts`: `images: { loader: 'custom', loaderFile: './src/utilities/imageLoader.ts' }`.
+In `next.config.ts`, set `images: { loader: 'custom', loaderFile: './src/utilities/imageLoader.ts' }` only when a transformation base URL is configured (Cloudinary, or R2 with Cloudflare Image Transformations). For plain S3 or a plain R2 public domain without CloudFront, omit `loaderFile` entirely and keep `images.remotePatterns` so Next.js uses its own optimizer. A custom loader whose host cannot transform returns the same full-size file for every `srcset` candidate, which is the bug Step 5 exists to avoid.
 
-For R2, add a branch that uses Cloudflare Image Transformations on the bucket's custom domain (`https://<domain>/cdn-cgi/image/width=<w>,quality=80,format=auto/<path>`), which has a free monthly allowance, or omit the custom loader and accept Vercel's image optimization quota. Record the choice in `PROJECT.md`.
+For R2, set `NEXT_PUBLIC_IMAGE_TRANSFORM_BASE` to `https://<domain>/cdn-cgi/image` on the bucket's custom domain; the loader then emits `https://<domain>/cdn-cgi/image/width=<w>,quality=80,format=auto/<path>`, which has a free monthly allowance. Without Cloudflare Image Transformations, omit `loaderFile` and accept Vercel's image optimization quota. Record the choice in `PROJECT.md`.
 
 Rules:
 

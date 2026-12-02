@@ -81,6 +81,8 @@ images: {
 },
 ```
 
+Keep `remotePatterns` when you omit `loaderFile` (plain S3, or R2 without CloudFront): Next.js then optimizes through its own optimizer. It is dead config under `loader: 'custom'`. When you enable Cloudflare Image Transformations instead, set `NEXT_PUBLIC_IMAGE_TRANSFORM_BASE` to `https://media.example.com/cdn-cgi/image` and configure the custom loader; the loader builds the `/cdn-cgi/image/width=...` URL and `remotePatterns` is no longer used.
+
 ## 6. Verify
 
 1. Upload an image larger than 5 MB in the admin on a deployed environment.
