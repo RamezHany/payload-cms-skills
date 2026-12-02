@@ -55,8 +55,9 @@ Currency must be enabled on the Stripe account. A Gulf or Egyptian account often
 
 ## Webhook
 
+Use the `rawBody` string passed to `verifyWebhook`. Do not read `request.text()` again; the shared handler has already consumed the body.
+
 ```ts
-const rawBody = await request.text()
 const signature = request.headers.get('stripe-signature')
 if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) return null
 
