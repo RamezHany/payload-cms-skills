@@ -46,6 +46,13 @@ export const leadSchema = z.object({
 
 export type LeadInput = z.infer<typeof leadSchema>
 
+// pageUrl is computed on submit and the Turnstile token comes from the widget,
+// so neither is an editable browser field. The browser validates only the fields
+// below; the server action re-validates with the full leadSchema.
+export const browserLeadSchema = leadSchema.omit({ pageUrl: true, turnstileToken: true })
+
+export type BrowserLeadInput = z.infer<typeof browserLeadSchema>
+
 export function normalizePhone(input: string | undefined): string | null | undefined {
   const trimmed = input?.trim()
   if (!trimmed) return undefined
@@ -196,7 +203,7 @@ import { useForm } from 'react-hook-form'
 import { locales, type AppLocale } from '@/i18n/locales'
 
 import { submitLead } from '../actions'
-import { leadSchema, type LeadErrorCode, type LeadInput } from '../schema'
+import { browserLeadSchema, type BrowserLeadInput, type LeadErrorCode } from '../schema'
 
 function isLocale(value: string): value is AppLocale {
   for (const locale of locales) {
@@ -231,8 +238,9 @@ export function LeadForm({ source }: { source: string }) {
   const currentLocale = useLocale()
   const locale = isLocale(currentLocale) ? currentLocale : locales[0]
   const turnstile = useRef<TurnstileInstance>(null)
-  const form = useForm<LeadInput>({
-    resolver: zodResolver(leadSchema),
+  const turnstileToken = useRef('')
+  const form = useForm<BrowserLeadInput>({
+    resolver: zodResolver(browserLeadSchema),
     defaultValues: { source, locale, companyWebsite: '' },
   })
   const mutation = useMutation({
@@ -256,6 +264,7 @@ export function LeadForm({ source }: { source: string }) {
           source,
           locale,
           pageUrl: window.location.href,
+          turnstileToken: turnstileToken.current,
           utmSource: params.get('utm_source') ?? undefined,
           utmMedium: params.get('utm_medium') ?? undefined,
           utmCampaign: params.get('utm_campaign') ?? undefined,
@@ -295,11 +304,10 @@ export function LeadForm({ source }: { source: string }) {
         ref={turnstile}
         siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''}
         options={{ action: 'lead_submit', theme: 'auto' }}
-        onSuccess={(token) => form.setValue('turnstileToken', token, { shouldValidate: true })}
-        onExpire={() => form.setValue('turnstileToken', '')}
-        onError={() => form.setValue('turnstileToken', '')}
+        onSuccess={(token) => { turnstileToken.current = token }}
+        onExpire={() => { turnstileToken.current = '' }}
+        onError={() => { turnstileToken.current = '' }}
       />
-      {form.formState.errors.turnstileToken && <p role="alert">{t('verificationFailed')}</p>}
 
       <button type="submit" disabled={mutation.isPending}>{t('submit')}</button>
       {mutation.data && !mutation.data.ok && <p role="alert">{messageFor(mutation.data.error, t)}</p>}
@@ -309,7 +317,7 @@ export function LeadForm({ source }: { source: string }) {
 }
 ```
 
-Read `pageUrl` and the UTM params inside the submit handler, not during render. `useSearchParams` would require a Suspense boundary and is unnecessary here.
+The browser resolver uses `browserLeadSchema` (the full `leadSchema` minus `pageUrl` and `turnstileToken`); `submitLead` re-validates with the full `leadSchema` on the server. Because `pageUrl` is no longer validated against form state, the submit callback now runs and sets it. Read `pageUrl` and the UTM params inside the submit handler, not during render, and take the token from the widget ref. `useSearchParams` would require a Suspense boundary and is unnecessary here.
 
 Add the same keys to every file in `src/i18n/messages/`. The Arabic file uses the same keys. Write the Arabic values in the client project. This skills repo cannot contain that script. Do not leave the Arabic locale in English.
 
