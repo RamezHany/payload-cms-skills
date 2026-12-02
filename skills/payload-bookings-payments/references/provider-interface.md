@@ -12,11 +12,11 @@ Files, all starting with `import 'server-only'` except `provider-names.ts`, whic
 
 ## Types
 
-`src/features/payments/provider-names.ts` holds the one client-safe list. The Zod enum in the hold reference and the `enabledProviders` select options in the booking model both derive from it:
+`src/features/payments/provider-names.ts` holds the one client-safe list. The Zod enum in the hold reference and the `enabledProviders` select options in the booking model both derive from it. Kashier and Fawry are not in this list: their reference files describe unverified signature details, and the resolver has no case for them. Do not add either name until its signature is confirmed, a vector is published, and its provider file is verified.
 
 ```ts
 // src/features/payments/provider-names.ts (client-safe, no server-only)
-export const PAYMENT_PROVIDERS = ['paymob', 'kashier', 'fawry', 'stripe', 'paypal', 'tap'] as const
+export const PAYMENT_PROVIDERS = ['paymob', 'stripe', 'paypal', 'tap'] as const
 export type PaymentProviderName = (typeof PAYMENT_PROVIDERS)[number]
 ```
 
@@ -59,8 +59,6 @@ export type PaymentProvider = {
 Every provider sets `merchantReference` to the `providerReference` (the merchant order reference) it receives. `findBooking(payload, event)` matches on `merchantReference` first and falls back to `providerRef` second, so a provider that later changes `providerRef` (for example PayPal storing a capture id) still resolves the booking. Keep the gateway order id in `orderRef`; do not overwrite `providerRef` to store it. The provider references name the field that carries the `providerReference` for each gateway.
 
 ```ts
-import { fawry } from './providers/fawry'
-import { kashier } from './providers/kashier'
 import { paymob } from './providers/paymob'
 import { paypal } from './providers/paypal'
 import { stripe } from './providers/stripe'
@@ -70,10 +68,6 @@ export function getProvider(name: PaymentProviderName): PaymentProvider {
   switch (name) {
     case 'paymob':
       return paymob
-    case 'kashier':
-      return kashier
-    case 'fawry':
-      return fawry
     case 'stripe':
       return stripe
     case 'paypal':

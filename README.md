@@ -87,7 +87,7 @@ The same checklist is what the [project pack](project-pack/index.html) writes in
 | [payload-seo-geo](skills/payload-seo-geo/SKILL.md) | SEO, AEO, GEO: metadata, JSON-LD, sitemap, `/llms.txt`, Summarize with AI links |
 | [payload-legal-trust](skills/payload-legal-trust/SKILL.md) | Admin-editable policy pages, trust center, cookie consent, GDPR badge |
 | [payload-forms-crm](skills/payload-forms-crm/SKILL.md) | Frontend forms (React Hook Form + Zod), leads collection, simple CRM, CSV export |
-| [payload-bookings-payments](skills/payload-bookings-payments/SKILL.md) | Consultation booking with Paymob, Kashier, Fawry, Stripe, PayPal, or Tap, plus Google Calendar |
+| [payload-bookings-payments](skills/payload-bookings-payments/SKILL.md) | Consultation booking with Paymob, Stripe, PayPal, or Tap, plus Google Calendar. Kashier and Fawry are documented but not verified |
 | [payload-integrations](skills/payload-integrations/SKILL.md) | Resend, Mailgun, Google Sheets, Drive, Search Console, Turnstile |
 | [payload-mcp](skills/payload-mcp/SKILL.md) | Optional MCP endpoint tuned for Vercel limits |
 | [payload-auth-rbac](skills/payload-auth-rbac/SKILL.md) | Multiple admins, roles, field-level access, safe defaults |
@@ -109,7 +109,7 @@ These skills sit on top of the **official Payload skill**, which covers the full
 | Email | Resend, or Mailgun over SMTP |
 | Client data | TanStack Query |
 | Forms | React Hook Form + Zod |
-| Payments | Paymob, Kashier, Fawry, Stripe, PayPal, Tap |
+| Payments | Paymob, Stripe, PayPal, Tap (Kashier and Fawry are not verified) |
 
 Exact verified versions live in [versions.json](versions.json). A weekly workflow opens an issue when upstream versions drift.
 

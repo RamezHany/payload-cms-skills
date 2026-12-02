@@ -70,7 +70,7 @@ Slug `bookings`. Group `Leads & Bookings`. No versions. No drafts.
 | meetUrl | text | |
 | notes | textarea | Sales may edit this |
 
-`GET /api/bookings/status?token=` authenticates with `publicToken` alone, so keep it secret. Never send it to a gateway or to Google: use `providerReference` for Stripe `client_reference_id`, PayPal `custom_id`/`invoice_id`, the Kashier `order`, Fawry `merchantRefNum`/`customerProfileId`, Paymob `special_reference`, Tap `reference.transaction`, and the Google conference `requestId`. In the generated project, `publicToken` appears only in the return-URL builder and the status handler.
+`GET /api/bookings/status?token=` authenticates with `publicToken` alone, so keep it secret. Never send it to a gateway or to Google: use `providerReference` for Stripe `client_reference_id`, PayPal `custom_id`/`invoice_id`, Paymob `special_reference`, Tap `reference.transaction`, and the Google conference `requestId`. Kashier and Fawry are not verified and cannot be enabled; their field names are recorded in their reference files for a future verification only. In the generated project, `publicToken` appears only in the return-URL builder and the status handler.
 
 Access:
 
@@ -191,8 +191,8 @@ Unit check: `toMinor(String(20.5), 'EGP')` must equal `2050`, and `assertCurrenc
 | Gateway | Create-checkout amount | Webhook amount to compare |
 | --- | --- | --- |
 | Paymob | Integer minor units (`10000` for 100.00 EGP) | `obj.amount_cents` is already minor units |
-| Kashier | JSON string from `toMajor` (`"100.00"`). Hash uses the numeric coercion (`100` for a whole amount) | Webhook `data.amount` converted with `toMinor` |
-| Fawry | Two-decimal string inside the SHA-256 input (`10.00`). EGP only unless the client confirms another currency | `paymentAmount` formatted to two decimals, then `toMinor` |
+| Kashier (not verified) | JSON string from `toMajor` (`"100.00"`). Hash uses the numeric coercion (`100` for a whole amount) | Webhook `data.amount` converted with `toMinor` |
+| Fawry (not verified) | Two-decimal string inside the SHA-256 input (`10.00`). EGP only unless the client confirms another currency | `paymentAmount` formatted to two decimals, then `toMinor` |
 | Stripe | `unit_amount` integer minor units, currency lowercase | `amount_total` integer minor units |
 | PayPal | `amount.value` from `toMajor` | Capture `amount.value` via `toMinor` |
 | Tap | Major-unit decimal in the charge JSON, written from `toMajor` so it is not a binary float | Hash uses `toMajor`. Compare the charge amount with `toMinor` |
