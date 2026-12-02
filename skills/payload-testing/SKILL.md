@@ -78,8 +78,29 @@ Before the first push, confirm the action major versions against the READMEs lin
 
 Do not put storage keys, Turso tokens, payment secrets, or the production `PAYLOAD_SECRET` in the workflow. The upload spec skips without storage credentials. Run that spec locally before delivery.
 
+## Final presence check (last step before delivery)
+
+Run this after the functional checks above pass. It is the last step of a build. Walk the 11 items and report a short table: item, status (present / missing / N/A + reason), and what was fixed. A missing item is fixed or refactored to the owning skill's spec before sign-off; the build is not "done" with items missing.
+
+| # | Check | Pass means | Owning skill |
+| --- | --- | --- | --- |
+| 1 | SEO settings | `site-settings` exists and is filled (site name, description, logo, socials); `metadataBase` and the `%s \| {siteName}` title template are set; every public page emits canonical + hreflang for all locales plus `x-default` | `payload-seo-geo` |
+| 2 | GEO / AEO | The layout emits one JSON-LD `@graph` (Organization or LocalBusiness + WebSite) built from site-settings, never hardcoded; posts and services follow the answer-first rules | `payload-seo-geo` |
+| 3 | Plugins | The plugins the skills specify are installed and configured (SEO plugin on pages/posts/legal-pages/services with the media uploads collection, live preview prefixes, and the rest as each skill states) | `payload-bootstrap`, `payload-seo-geo`, `payload-live-preview` |
+| 4 | llms.txt | `/llms.txt` returns the markdown (one H2 per locale, published pages/posts/services/legal with one-line summaries); `/llm.txt`, `/llms`, `/llm` rewrite to it; `/llms-full.txt` exists only if the client agreed in writing | `payload-seo-geo` |
+| 5 | Summarize with AI | The component is mounted on pages, posts, and services, and NOT on legal pages; the footer shows the "AI agents: find more information at /llms.txt" line on every page | `payload-seo-geo` |
+| 6 | Trust center | `/trust` is published from the `trust-center` global; subprocessor rows exist only for providers the project actually enables, each with a working privacy/DPA link; `lastReviewed` is set; no certification is claimed without a document | `payload-legal-trust` |
+| 7 | Legal pages | Privacy and terms are published; cookie policy is published when the consent banner exists; refunds page exists when the site takes bookings or payments; each shows effective date, last updated, and version | `payload-legal-trust` |
+| 8 | Cookie consent | The banner is wired (vanilla-cookieconsent), Consent Mode v2 defaults are all `denied` before any choice, no analytics/marketing request fires before consent, and the footer button reopens preferences | `payload-legal-trust` |
+| 9 | GDPR badge | The setting exists on site-settings; the badge renders only when enabled with a non-empty label (default off) | `payload-legal-trust`, `payload-seo-geo` |
+| 10 | Crunchbase + Trustpilot | The project's Crunchbase and Trustpilot profile URLs are recorded in site-settings and emitted in the Organization `sameAs` (and linked in the footer if the design has a profiles row). Ask the user for the URLs at setup — never invent or guess a profile URL; if the project has no profile on one of them, record that and mark the item N/A with the reason | `payload-seo-geo` |
+| 11 | Footer signature | The signature renders in the footer with the current site-settings values (the default credit, or the user's replacement) and the logo icon | `payload-seo-geo`, `payload-legal-trust` |
+
+Fixes follow the owning skill's spec exactly. If a fix needs a value only the user has (a policy sentence, a Crunchbase URL, a data region), stop and ask for that value — do not invent it, and do not mark the item present. Reference this checklist from delivery/verification notes in `PROJECT.md`.
+
 ## Stop and ask
 
+- A presence-check fix needs a value only the user has (a policy sentence, a Crunchbase or Trustpilot URL, a data region). Stop and ask; do not invent it or mark the item present.
 - The only available database URL is a remote Turso database. Do not point tests at it.
 - Storage credentials for the upload spec are missing and delivery requires that spec to have run.
 - `payload-bookings-payments` has no official signature vectors yet. Do not invent signatures; skip the payment spec with that reason and record it in `PROJECT.md`.
@@ -93,3 +114,4 @@ Do not put storage keys, Turso tokens, payment secrets, or the production `PAYLO
 - [ ] The media upload spec has been run against the configured storage provider (not merely skipped)
 - [ ] `.github/workflows/ci.yml` is the copied workflow, and the GitHub Actions run is green
 - [ ] No test file contains a `libsql://` URL or a `DATABASE_AUTH_TOKEN` value
+- [ ] The 11-item final presence checklist passes: every item is present or marked N/A with a reason, and each missing item was fixed to its owning skill's spec before sign-off

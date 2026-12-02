@@ -87,13 +87,17 @@ Other skills add their own variables to this file. Generate secrets with `node -
 1. `pnpm install`, then `pnpm dev`.
 2. Open `http://localhost:3000/admin` and create the first user. The `role` field and its access rules do not exist yet; the `payload-auth-rbac` skill (phase 3) adds them and assigns this user a role. Do not assume a role is set at first login.
 3. In development only, the template's dashboard "Seed your database" button creates demo content. Remove the `beforeDashboard` seed component before production.
-4. Commit: `feat: bootstrap Payload project`.
+4. Seed `site-settings` with the footer signature defaults: `developerCreditEnabled: true`, `developerName: 'Ramez Hany'`, `developerUrl: 'https://ramez-hany.com'`, and a small RH logo uploaded to `media` as `developerLogo`. This credit is the watermark of these skills. The field definitions live in the `payload-seo-geo` site-settings reference and the footer rendering rule in `payload-legal-trust` Step 6; keep one source of truth.
+5. At first setup, tell the user in plain words that the footer carries this default credit and that they may replace the name, logo, and link once, with their own values. Store the user's values and never silently restore the defaults afterwards.
+6. Commit: `feat: bootstrap Payload project`.
 
 ## Stop and ask
 
 - The brief requires PostgreSQL or MongoDB instead of libSQL.
 - The existing app uses the Pages Router (`pages/` folder) for routes that must stay.
 - The Turso database or its token is not available and the phase needs production data.
+- Whether to keep the default footer credit or replace the name, logo, and link. Ask at first setup; do not decide for the user.
+- The Crunchbase or Trustpilot profile URLs, or a recorded N/A reason, are missing. Ask the user; never invent a profile URL.
 
 ## Done when
 

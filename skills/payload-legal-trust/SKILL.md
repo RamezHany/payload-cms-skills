@@ -72,6 +72,8 @@ Add footer links to each published legal page and to `/trust` as entries on the 
 
 The cookie-settings button and the badge sit in the footer component. The badge reads site-settings through `getSiteSettings`.
 
+The footer's bottom row also carries one quiet signature line next to the copyright text: a 16-20px logo icon and the credit, linking to the developer URL, at the same visual weight as the copyright text. It is not a banner or a badge wall. Render it only when `site-settings.developerCreditEnabled` is true and `developerName` is non-empty for that locale — the same enabled-plus-non-empty rule as the GDPR badge in Step 5. The name, URL, and logo come from `site-settings` (fields defined once in the `payload-seo-geo` site-settings reference), never as a hardcoded "Developed by Ramez Hany" string in the footer component. `payload-bootstrap` seeds the defaults and gives the first-setup notice; the user may replace them once. Cross-reference the field definitions; do not duplicate them here.
+
 ## Invalidation map
 
 Use the `PROJECT.md` cell form from the `payload-testing` skill, under the single line `Locales: en, ar`. `/llms.txt` is included because the `payload-seo-geo` skill lists published legal pages there. Add `/llms-full.txt` only when that route exists. The legal-pages fixture slug is `trace-legal`.
