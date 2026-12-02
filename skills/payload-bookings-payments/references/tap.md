@@ -57,15 +57,31 @@ Decimal places Tap lists on the webhook page: AED, QAR, SAR, USD, EUR, GBP, EGP 
 
 ```ts
 function amountTokenFromRawBody(rawBody: string): string {
-  const key = '"amount":'
-  const start = rawBody.indexOf(key)
-  if (start < 0) throw new Error('Missing amount')
-  let index = start + key.length
-  while (rawBody[index] === ' ') index += 1
-  let end = index
-  while (end < rawBody.length && '0123456789.'.includes(rawBody[end] ?? '')) end += 1
-  const token = rawBody.slice(index, end)
-  if (!token) throw new Error('Missing amount')
+  const candidates = [...rawBody.matchAll(/"amount"\s*:\s*([0-9.eE+-]+)/g)]
+
+  // Brace depth at a match, ignoring braces that sit inside string values.
+  const depthAt = (index: number): number => {
+    let depth = 0
+    let inString = false
+    let escaped = false
+    for (let i = 0; i < index; i += 1) {
+      const char = rawBody[i] ?? ''
+      if (inString) {
+        if (escaped) escaped = false
+        else if (char === '\\') escaped = true
+        else if (char === '"') inString = false
+      } else if (char === '"') inString = true
+      else if (char === '{' || char === '[') depth += 1
+      else if (char === '}' || char === ']') depth -= 1
+    }
+    return inString ? -1 : depth // a match inside a string is not a key
+  }
+
+  // Only depth 1 belongs to the charge object; nested objects are deeper.
+  const topLevel = candidates.filter((match) => depthAt(match.index ?? 0) === 1)
+  if (topLevel.length !== 1) throw new Error(`Expected one top-level amount, found ${topLevel.length}`)
+  const token = topLevel[0][1]
+  if (!/^\d+(\.\d+)?$/.test(token)) throw new Error(`Invalid top-level amount: ${token}`)
   return token
 }
 
@@ -80,7 +96,7 @@ const toSign =
   `x_created${charge.transaction?.created ?? ''}`
 ```
 
-Take the `amount` number token from `rawBody` before `JSON.parse` turns it into a JavaScript number, then pad with `toMajor(toMinor(token))`. That accepts `3`, `3.0`, and `3.000` and writes `3.000` for a three-decimal currency. Do not hash `String(parsedNumber)`, which can turn `3.000` into `3` or add binary noise. Compare the hex digest to the `hashstring` header with `timingSafeEqualString`.
+Take the `amount` number token from `rawBody` before `JSON.parse` turns it into a JavaScript number, then pad with `toMajor(toMinor(token))`. `amountTokenFromRawBody` accepts only an `amount` at brace depth 1 (the top-level charge object) and rejects the body when there is not exactly one such candidate, so a nested `amount` serialized first cannot be hashed by mistake. It also rejects exponents, signs, and truncated tokens instead of silently hashing a partial number. That accepts `3`, `3.0`, and `3.000` and writes `3.000` for a three-decimal currency. Do not hash `String(parsedNumber)`, which can turn `3.000` into `3` or add binary noise. Compare the hex digest to the `hashstring` header with `timingSafeEqualString`.
 
 Tap's docs include a sample secret and a sample header value tied to a live-looking charge. Do not copy that secret into `.env`. Build the signed string from a sandbox charge you received, and compare against that delivery.
 
