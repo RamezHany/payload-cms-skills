@@ -1,6 +1,6 @@
 # PayPal
 
-Use `fetch` against the Orders v2 and Webhooks v1 REST APIs. Do not install a second client, and do not use `@paypal/paypal-server-sdk` for this flow even though `versions.json` pins it.
+Use `fetch` against the Orders v2 and Webhooks v1 REST APIs. Do not install a second client and do not use `@paypal/paypal-server-sdk` for this flow: no skill imports it, so `versions.json` does not pin it. Add that pin back only when code imports the SDK.
 
 The SDK exposes Orders and Payments controllers. PayPal's webhook check is `POST /v1/notifications/verify-webhook-signature`, and `webhook_event` must be the original JSON text. Parsing and stringifying it again changes key order and whitespace, and verification returns `FAILURE`. One `fetch` client keeps that raw body intact. The SDK does not remove the need for that call.
 
