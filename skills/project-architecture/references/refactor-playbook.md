@@ -70,7 +70,7 @@ This makes the later switch to Payload a one-line change in the page: replace th
 
 These are client-side single-page apps. Move them to the Next.js App Router before Phase 3.
 
-1. Create a new Next.js app in a sibling folder with `pnpm create next-app@latest --ts --tailwind --app --src-dir --import-alias "@/*"`, then move it into place on a new branch. Do not edit the old app in place.
+1. Create a new Next.js app in a sibling folder with `pnpm create next-app@latest <project-slug>-next --ts --tailwind --app --src-dir --import-alias "@/*" --eslint --yes`, then move it into place on a new branch. Do not edit the old app in place. The name argument and `--yes` make the command non-interactive; without them create-next-app prompts for a project name and for the ESLint and Turbopack choices, and an unattended agent waits on stdin forever (the same failure `payload-bootstrap` warns about for `create-payload-app`).
 2. Copy `src/components`, `src/assets`, and styles. Keep Tailwind config values (colors, fonts, spacing) identical.
 3. Convert routes: each React Router route becomes `src/app/(frontend)/<path>/page.tsx`. Replace `<Link to>` with `next/link` `<Link href>` and `useNavigate` with `useRouter` from `next/navigation`.
 4. Mark components that use state, effects, or browser APIs with `'use client'`. Leave the rest as Server Components.
