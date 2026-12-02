@@ -50,7 +50,7 @@ export function localizedSitemapFields(args: {
 
 Query once, without a locale (slugs are shared). Select `slug` and `updatedAt`. Use `where: { _status: { equals: 'published' } }`, `draft: false`, `overrideAccess: false`, and `depth: 0` — the same filters as the llms.txt query — so a draft-only page never lands in the sitemap. In Payload 3 a draft save writes `_status: 'draft'` on the same row, so an unfiltered query submits unpublished slugs to Search Console. Page with `pagination: false` only when `totalDocs` is at most 1000. When it is higher, loop `page` until every published document is included. The template's single `limit: 1000` drops the rest.
 
-Map slugs with `publicPath` from [metadata.md](metadata.md). Static entries on the pages sitemap, each expanded per locale: `''` (home), `'/posts'`, `'/search'`, and `'/trust'` when the trust route exists. Use the document `updatedAt` for `lastmod`. The same timestamp is correct for every locale; Payload stores one `updatedAt` per document.
+Import `publicPath` from `@/utilities/publicPath` (the same utility the plugin uses) and map each slug with it. Static entries on the pages sitemap, each expanded per locale: `''` (home), `'/posts'`, `'/search'` when the search route exists, and `'/trust'` when the trust route exists. Use the document `updatedAt` for `lastmod`. The same timestamp is correct for every locale; Payload stores one `updatedAt` per document.
 
 Copy the pages handler for `legal-pages-sitemap.xml` and `services-sitemap.xml`. Tags are `sitemapTag('legal-pages')` and `sitemapTag('services')`, which resolve to `legal-pages-sitemap` and `services-sitemap`.
 
@@ -72,10 +72,6 @@ The spec prefers links to markdown copies of pages. This project lists the canon
 `src/app/llms.txt/route.ts`:
 
 ```ts
-import { defaultLocale, locales, localeLabels, type AppLocale } from '@/i18n/locales'
-import { getPayloadClient } from '@/lib/payload'
-import { getServerSideURL } from '@/utilities/getURL'
-
 export const dynamic = 'force-static'
 
 export async function GET() {
@@ -86,7 +82,7 @@ export async function GET() {
 }
 ```
 
-`renderLlmsTxt` is the function in this file that runs the queries below and returns the markdown. For body text, import `convertLexicalToPlaintext` from `@payloadcms/richtext-lexical/plaintext` and call `convertLexicalToPlaintext({ data })`. That export and argument shape are from version 3.94.0. Use it for the one-line description when the document has no `meta.description` and no summary: take the first line, cap it near 160 characters. For `/llms-full.txt`, print the plaintext under the link, capped at 8000 characters per document, and say in the file when a body was cut.
+`renderLlmsTxt` is the function in this file that runs the queries below and returns the markdown. It declares the imports it needs from `@/i18n/locales`, `@/lib/payload`, and `@/utilities/getURL`; import only what the helper uses, so the route passes the project lint with no unused imports. For body text, import `convertLexicalToPlaintext` from `@payloadcms/richtext-lexical/plaintext` and call `convertLexicalToPlaintext({ data })`. That export and argument shape are from version 3.94.0. Use it for the one-line description when the document has no `meta.description` and no summary: take the first line, cap it near 160 characters. For `/llms-full.txt`, print the plaintext under the link, capped at 8000 characters per document, and say in the file when a body was cut.
 
 Do not call `draftMode`, `cookies`, or `headers` in this route. Loop `locales` and pass `locale` to `payload.find`. `draft: false`, `_status: published`, `overrideAccess: false`, `depth: 0`. Paginate. Cap each collection at 500 links and end that section with the collection index URL when the cap hits, so the file stays a curated overview.
 
@@ -100,7 +96,7 @@ function oneLine(value: string): string {
 
 H2 text is the English language name from `localeLabels` (`English`, `Arabic`), so the file structure stays stable. The link title is the localized CMS title.
 
-Home (`slug === 'home'`) links to `/${locale}`. Other paths use `publicPath`.
+Home (`slug === 'home'`) links to `/${locale}`. Other paths use `publicPath` from `@/utilities/publicPath`.
 
 The build must reach the database, the same requirement static pages already have.
 
