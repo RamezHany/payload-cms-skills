@@ -57,6 +57,15 @@ Data comes from the Payload Local API with `overrideAccess: false` and the curre
 - `.table`: `border-collapse: separate`, 12px radius, uppercase `thead th`, zebra `tbody tr`, hover `--theme-elevation-100`.
 - Optional client-facing chrome: hide `.doc-controls__meta-api-url`, `.payload__api-url`, `[class*='api-url']`, and `[data-tab='api']`.
 
+## Accessible interactive primitives (React Aria)
+
+When a custom admin dashboard, collapsible sidebar, or custom `ui` field needs an interactive control beyond stock Payload fields, use `react-aria-components` (Apache-2.0, https://react-aria.adobe.com/) as the recommended accessible primitive layer. It complements the collapsible sidebar and clean card dashboard above: style its `data-*` states with the `--theme-elevation-*`, `--brand-primary`, and `--sidebar-*` tokens so Light and Dark stay consistent.
+
+- Collapsed 72px sidebar: `TooltipTrigger` + `Tooltip` on icon-only nav items.
+- Dashboard forms and filters: `ComboBox` / `Select` for search, `DatePicker` / `Calendar` for scheduling, `ToggleButtonGroup` for mode switches, `Tabs` for dashboard views.
+- Overlays and confirmations: `Dialog` / `Modal` / `Menu`.
+- Keep primitives in `'use client'` leaf components; wire `RouterProvider` with Next.js navigation where needed and `I18nProvider` for RTL/localized projects. Install in the target website project only with `pnpm add react-aria-components`.
+
 ## Customization tiers
 
 | Tier | What | Risk | Use |

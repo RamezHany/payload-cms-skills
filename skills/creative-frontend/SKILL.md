@@ -58,6 +58,19 @@ Record the version you installed in the Design line. Do not add these packages t
 
 Copy a registry component into `src/components/ui/<Name>.tsx` or `src/components/sections/<Name>.tsx`. Keep the copyright notice the license requires. One component per command.
 
+## Recommended UI primitives (React Aria)
+
+For landing pages and interactive sections, `react-aria-components` (Apache-2.0, https://react-aria.adobe.com/) is the approved, recommended starter primitives foundation. It is unstyled and design-system neutral, so style its `data-*` states (`data-hovered`, `data-focus-visible`, `data-selected`, `data-disabled`) with the project's Tailwind theme tokens from `PROJECT.md`; do not run `shadcn init` or install an opinionated design system on top of it.
+
+Useful starters: `Dialog`, `Modal`, `Popover`, `Menu`, `Tooltip` for navigation and overlays; `Tabs`, `Disclosure` for FAQs; `Select`, `ComboBox`, `DatePicker`, `Calendar`, `RangeCalendar`, `Checkbox`, `RadioGroup`, `Switch`, `TextField`, `NumberField` for booking and contact forms. License row: [references/licenses.md](references/licenses.md).
+
+Next.js App Router rules:
+
+1. Keep interactive primitives inside `'use client'` leaf islands; pages and Payload dashboards stay Server Components.
+2. Wrap client-side links (`MenuItem`, `Link`, `Tab`) with `<RouterProvider navigate={router.push}>` where React Aria handles navigation.
+3. For bilingual or RTL projects, configure `I18nProvider` (the `payload-localization` skill) so locale and direction propagate.
+4. Install in the target website project only: `pnpm add react-aria-components`. Record it as a Design line with the Apache-2.0 license and source URL; do not add it to this skills repository's `versions.json`.
+
 ## Stop and ask
 
 - The license page did not load, or the component is marked Pro, premium, or All-access.
