@@ -105,21 +105,21 @@ CookieConsent.run({
     translations: {
       [locale]: {
         consentModal: {
-          title: settings.title,
-          description: settings.description,
-          acceptAllBtn: settings.acceptAllLabel,
-          acceptNecessaryBtn: settings.rejectAllLabel,
-          showPreferencesBtn: settings.manageLabel,
+          title: escapeHtml(settings.title),
+          description: escapeHtml(settings.description),
+          acceptAllBtn: escapeHtml(settings.acceptAllLabel),
+          acceptNecessaryBtn: escapeHtml(settings.rejectAllLabel),
+          showPreferencesBtn: escapeHtml(settings.manageLabel),
         },
         preferencesModal: {
-          title: settings.title,
-          acceptAllBtn: settings.acceptAllLabel,
-          acceptNecessaryBtn: settings.rejectAllLabel,
-          savePreferencesBtn: settings.saveLabel,
+          title: escapeHtml(settings.title),
+          acceptAllBtn: escapeHtml(settings.acceptAllLabel),
+          acceptNecessaryBtn: escapeHtml(settings.rejectAllLabel),
+          savePreferencesBtn: escapeHtml(settings.saveLabel),
           sections: [
-            { title: settings.necessaryTitle, description: settings.necessaryDescription, linkedCategory: 'necessary' },
-            { title: settings.analyticsTitle, description: settings.analyticsDescription, linkedCategory: 'analytics' },
-            { title: settings.marketingTitle, description: settings.marketingDescription, linkedCategory: 'marketing' },
+            { title: escapeHtml(settings.necessaryTitle), description: escapeHtml(settings.necessaryDescription), linkedCategory: 'necessary' },
+            { title: escapeHtml(settings.analyticsTitle), description: escapeHtml(settings.analyticsDescription), linkedCategory: 'analytics' },
+            { title: escapeHtml(settings.marketingTitle), description: escapeHtml(settings.marketingDescription), linkedCategory: 'marketing' },
           ],
         },
       },
@@ -131,13 +131,15 @@ CookieConsent.run({
 })
 ```
 
-Build the translations object for every locale the layout passes in, not only the active one, so `autoDetect` can find a match. Escape label text before it is placed in an HTML string. The library treats `description` as HTML. A label from the CMS is text:
+Build the translations object for every locale the layout passes in, not only the active one, so `autoDetect` can find a match. The library treats `description` as HTML, so a CMS value can inject markup or script. Wrap every CMS string in the translations object (titles, descriptions, and button labels) with `escapeHtml` before assigning it, as shown above. The helper is a hoisted function declaration, so placing it below the `CookieConsent.run` example is fine. A label from the CMS is text:
 
 ```ts
 function escapeHtml(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 ```
+
+Done when: put `<b>test</b>` in a banner field. The banner must show the literal text, not bold markup.
 
 `respectGpc` keeps categories that were marked `enabled` from running before a choice, and the library then lets an explicit choice override the signal. The `ad_*` signals still have to stay denied, which is the next function's job.
 
