@@ -1,6 +1,6 @@
 {
   "name": "payload-cms-skills",
-  "version": "1.1.0",
+  "version": "1.2.2",
   "private": true,
   "description": "Agent Skills for building Payload CMS + Next.js websites on a free-tier-first stack.",
   "license": "MIT",
