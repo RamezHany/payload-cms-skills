@@ -125,6 +125,12 @@ export async function POST(request: Request) {
   const booking = await findBooking(payload, event)
   if (!booking) return new Response('ok', { status: 200 })
 
+  // A verified event for a different gateway must not confirm this booking.
+  if (booking.provider !== event.provider) {
+    await markNeedsRefund(payload, booking.id)
+    return new Response('ok', { status: 200 })
+  }
+
   if (booking.amountMinor !== event.amountMinor || booking.currency !== event.currency.toUpperCase()) {
     await markNeedsRefund(payload, booking.id)
     return new Response('ok', { status: 200 })
@@ -146,6 +152,8 @@ export async function POST(request: Request) {
 `fulfillBooking` creates the calendar event and sends the email. It returns immediately when `calendarEventId` is already set, so a recovery retry cannot send a second email.
 
 Log the booking id, provider, `providerEventId`, and whether the compare-and-set changed a row. Do not log `rawBody`, the signature header, or the provider secret.
+
+Reject a cross-provider match before confirming: when `booking.provider !== event.provider`, the verified event belongs to a different gateway. Move that booking to `needs_refund` and return 200 without confirming it, exactly as an amount mismatch does. A Tap-signed event must not confirm a Stripe booking.
 
 ### Idempotency
 

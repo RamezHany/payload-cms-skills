@@ -61,7 +61,7 @@ Webhook route: `src/app/api/webhooks/<provider>/route.ts`.
 1. `await request.text()` before any JSON parse.
 2. Verify the signature. Compare with `timingSafeEqual`. A failed check returns 401 and writes nothing.
 3. A `failed` or `expired` event returns 200 and writes nothing. A `refunded` event is stored, then compare-and-sets `confirmed` to `refunded`. A `paid` event is stored in `payment-events`. A duplicate `providerEventId` returns 200 with no side effects, except the recovery case in the provider reference.
-4. Require the amount and currency to match the booking. A mismatch moves the booking to `needs_refund` and does not confirm it.
+4. Require the provider, amount, and currency to match the booking. A booking whose `provider` differs from the event's `provider`, or an amount/currency mismatch, moves the booking to `needs_refund` and does not confirm it.
 5. Compare-and-set `pending_payment` to `confirmed`. Schedule calendar and email only when that update changed one document.
 6. A payment for an expired hold confirms only if the slot is still free. Otherwise set `needs_refund` and email admins once.
 7. `after()` from `next/server` runs the side effects so the handler can return 200 first.
