@@ -94,7 +94,7 @@ Editors follow [references/aeo.md](references/aeo.md) on posts and services: a s
 
 ## Step 9: Search Console
 
-1. The client creates a domain property and pastes the token into `searchConsoleVerification`.
+1. The meta tag in `searchConsoleVerification` verifies a **URL-prefix property** only. Ask the client to create a URL-prefix property and paste its token into the field. A **domain property** is verified with a DNS TXT record instead, not a meta tag; do not paste a domain-property token into this field.
 2. Submit `pages-sitemap.xml`, `posts-sitemap.xml`, and the legal and services sitemaps when those routes exist.
 3. Ongoing Search Console data access is configured in `payload-integrations`.
 
@@ -128,7 +128,7 @@ Detail queries keep `<collection>:<docSlug>` only. Listing queries keep `collect
 - The client has not chosen an AI crawler policy (leave `allow-all` only as a recorded assumption).
 - They want LocalBusiness and the address, phone, or legal name is incomplete.
 - The Arabic Open Graph region (`ar_EG`, `ar_SA`, `ar_AE`) is not in `PROJECT.md`.
-- The Search Console token is not available yet. Ship metadata without the verification tag and add it when they paste it.
+- The Search Console token is not available yet, or the client created a domain property (which needs a DNS TXT record, not a meta tag). Ship metadata without the verification tag; for this field ask for a URL-prefix property token and add it when they paste it.
 - They have not agreed to `/llms-full.txt`.
 - An assistant URL failed the click test.
 

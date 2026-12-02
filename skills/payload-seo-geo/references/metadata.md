@@ -113,7 +113,7 @@ export function isAppLocale(value: string): value is AppLocale {
 }
 ```
 
-`metadata.verification.google` renders `<meta name="google-site-verification">`. Checked against the Next.js Metadata API.
+`metadata.verification.google` renders `<meta name="google-site-verification">`. Checked against the Next.js Metadata API. This meta tag verifies a URL-prefix property only; a domain property is verified with a DNS TXT record and must not use this value.
 
 ## Page metadata
 

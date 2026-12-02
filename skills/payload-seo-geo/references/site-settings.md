@@ -111,7 +111,7 @@ export const SiteSettings: GlobalConfig = {
     {
       name: 'searchConsoleVerification',
       type: 'text',
-      admin: { description: 'The token only, not the full meta tag. It is published in the page head.' },
+      admin: { description: 'The token from a URL-prefix property only, not the full meta tag. A domain property is verified with a DNS TXT record, not this field. It is published in the page head.' },
     },
     {
       name: 'gdprBadgeEnabled',
