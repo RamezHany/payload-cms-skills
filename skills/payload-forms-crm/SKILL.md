@@ -146,3 +146,4 @@ Turnstile, email, and Sheets variables are defined in the `payload-integrations`
 - [ ] An editor has no leads nav item
 - [ ] Export downloads a CSV, a cell that started with `=` is prefixed, and `ipHash` is absent
 - [ ] The server log for that create has no `revalidate (` line
+- [ ] A 2 MB file posted through the lead server action is rejected, confirming the 1 MB server-action body limit is the binding one for this path

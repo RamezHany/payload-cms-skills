@@ -110,7 +110,7 @@ Optional. When it is empty, the analytics category grants nothing and loads no s
 
 - [ ] Before any consent click, the Network panel shows no request to `googletagmanager.com`, `google-analytics.com`, or `googleadservices.com`
 - [ ] `dataLayer` contains `consent` / `default` with all four signals `denied` before the click, and `consent` / `update` after a choice
-- [ ] With Global Privacy Control on, accept-all still leaves `ad_storage`, `ad_user_data`, and `ad_personalization` denied
+- [ ] With Global Privacy Control on, open preferences through the footer button and accept all; `ad_storage`, `ad_user_data`, and `ad_personalization` stay denied
 - [ ] The footer button reopens preferences
 - [ ] On `/ar/...`, the banner layout is RTL
 - [ ] `/en/legal/privacy` and `/ar/legal/privacy` render the matching locale, and the effective date, updated date, and version are visible
