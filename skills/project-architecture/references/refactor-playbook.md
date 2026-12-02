@@ -25,7 +25,7 @@ for (const route of routes) {
   for (const width of widths) {
     test(`visual ${route} @${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      await page.goto(route)
+      await page.goto(`http://localhost:3000${route}`) // absolute URL; the template config sets no baseURL
       await page.waitForLoadState('networkidle')
       await expect(page).toHaveScreenshot({ fullPage: true, maxDiffPixelRatio: 0.01 })
     })
