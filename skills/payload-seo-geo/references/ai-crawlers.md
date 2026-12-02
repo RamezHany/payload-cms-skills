@@ -74,17 +74,18 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const settings = await getSiteSettings(defaultLocale).catch(() => null)
   const raw = settings?.aiCrawlerPolicy
   const policy = isPolicy(raw) ? raw : 'allow-all'
-  const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL ?? ''
+  const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL
+  if (!siteUrl) throw new Error('NEXT_PUBLIC_SERVER_URL is required to build sitemap URLs')
   const sitemapPaths = ['/pages-sitemap.xml', '/posts-sitemap.xml']
   // Push '/legal-pages-sitemap.xml' and '/services-sitemap.xml' when those routes exist.
 
   return {
     rules: [{ userAgent: '*', allow: '/', disallow: '/admin' }, ...aiRules(policy)],
-    sitemap: sitemapPaths.map((path) => `${siteUrl}${path}`).filter((url) => url.startsWith('https://')),
+    sitemap: sitemapPaths.map((path) => new URL(path, siteUrl).toString()),
   }
 }
 ```
 
-List a sitemap URL only when that route exists. `getSiteSettings` is cached with `global_site-settings`, so a policy change refreshes robots.txt without a path-wide layout revalidation.
+List a sitemap URL only when that route exists. Do not filter the built URLs by scheme: `new URL(path, siteUrl)` keeps every sitemap line, and a missing `NEXT_PUBLIC_SERVER_URL` throws a clear error instead of silently shipping robots.txt with no sitemaps. `getSiteSettings` is cached with `global_site-settings`, so a policy change refreshes robots.txt without a path-wide layout revalidation.
 
 RFC 9309 uses the most specific user-agent group and does not merge it with `*`. That is why an allow group repeats `Disallow: /admin`.
