@@ -4,15 +4,13 @@ Plugin types checked against `@payloadcms/plugin-seo` on the Payload 3.x line: `
 
 ## Plugin
 
+`generateURL`, the sitemap handlers, and the llms.txt route all map a collection and slug to a locale-free path. Keep that mapping in one utility so every caller shares one definition:
+
 ```ts
-import type { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
+// src/utilities/publicPath.ts
+export type PublicCollection = 'pages' | 'posts' | 'legal-pages' | 'services'
 
-import type { Page, Post } from '@/payload-types'
-import { getServerSideURL } from '@/utilities/getURL'
-
-type PublicCollection = 'pages' | 'posts' | 'legal-pages' | 'services'
-
-function isPublicCollection(slug: string | null | undefined): slug is PublicCollection {
+export function isPublicCollection(slug: string | null | undefined): slug is PublicCollection {
   return slug === 'pages' || slug === 'posts' || slug === 'legal-pages' || slug === 'services'
 }
 
@@ -32,6 +30,16 @@ export function publicPath(collection: PublicCollection, slug: string): string {
     }
   }
 }
+```
+
+In `src/plugins/index.ts`, import both helpers from that utility:
+
+```ts
+import type { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
+
+import type { Page, Post } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
+import { isPublicCollection, publicPath } from '@/utilities/publicPath'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => doc?.title ?? ''
 

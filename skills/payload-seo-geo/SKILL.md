@@ -32,12 +32,12 @@ Follow [references/metadata.md](references/metadata.md).
 1. In `src/plugins/index.ts`, set `seoPlugin` `collections` to `pages`, `posts`, `legal-pages`, and `services`, and `uploadsCollection` to `media`. `generateURL` includes the locale and the collection prefix. `generateTitle` returns the document title only.
 2. Extend `src/utilities/generateMeta.ts`. Keep an already-absolute media URL absolute.
 3. In `src/app/(frontend)/[locale]/layout.tsx`, set `metadataBase` from `NEXT_PUBLIC_SERVER_URL` and `title.template` to `%s | {siteName}` for the active locale.
-4. Each public page sets `alternates.canonical` and `alternates.languages` for every code in `src/i18n/locales.ts`, plus `x-default` on the default locale. Open Graph and Twitter use `summary_large_image` and the same title, description, and image.
+4. Each public page sets `alternates.canonical` and `alternates.languages` for every code in `src/i18n/locales.ts`; every page also emits `x-default` pointing at the default-locale URL. Open Graph and Twitter use `summary_large_image` and the same title, description, and image.
 5. When `searchConsoleVerification` is non-empty, the layout metadata includes `verification.google`.
 
 ## Step 3: JSON-LD
 
-Add `src/components/JsonLd.tsx` and `src/utilities/jsonLd.ts` from [references/json-ld.md](references/json-ld.md). Serialize with `JSON.stringify(data).replaceAll('<', '\\u003c')`.
+Add `src/components/JsonLd.tsx` and `src/utilities/jsonLd.ts` from [references/json-ld.md](references/json-ld.md). The `JsonLd` component there adds `@context` and `@graph`; serialize that wrapped `json` object with `JSON.stringify(json).replaceAll('<', '\\u003c')`.
 
 Builders: Organization or LocalBusiness, WebSite, BreadcrumbList, BlogPosting, Service, FAQPage, Person. Emit a node only when its required values exist. The locale layout puts Organization and WebSite in one `JsonLd`, which is the `@graph` script. Site name, description, logo, and social profile URLs are the fields an admin edits under Settings, Site settings. Do not hardcode them. Name, address, and phone come from that same global.
 
@@ -80,7 +80,7 @@ Optional `src/app/llms-full.txt/route.ts` inlines plaintext of those bodies. Add
 
 In each of those collections' targets functions, append the literal paths `/llms.txt` and, when the full route exists, `/llms-full.txt`. Do not pass them through `localizedPaths`. That costs one or two ISR writes per publish.
 
-In `next.config.ts`, rewrite `/llm.txt`, `/llms`, and `/llm` to `/llms.txt`. Leave `llms` and `llm` in the `src/proxy.ts` matcher.
+In `next.config.ts`, rewrite `/llm.txt`, `/llms`, and `/llm` to `/llms.txt`. Keep `llms` and `llm` in the `src/proxy.ts` exclusion list.
 
 ## Step 7: Summarize with AI
 
@@ -138,12 +138,13 @@ Detail queries keep `<collection>:<docSlug>` only. Listing queries keep `collect
 The `curl` commands below use Linux and macOS syntax. On Windows, use `curl.exe` instead.
 
 - [ ] [Rich Results Test](https://search.google.com/test/rich-results) and [Schema Markup Validator](https://validator.schema.org/) accept the home page and a post
-- [ ] View source on the home page shows one `application/ld+json` script whose `@graph` includes `WebSite` and `Organization`, using the site name from Site settings
+- [ ] View source on the home page shows the layout `application/ld+json` script whose `@graph` includes `WebSite` and `Organization`, using the site name from Site settings (a separate page-level script is also valid)
 - [ ] An admin, signed in, opens Settings then Site settings, changes the site name, logo, or a social URL, saves, and the next view-source shows that change. Sales cannot open the save action
 - [ ] View source on a post shows `rel="canonical"`, one `hreflang` per locale, and `hreflang="x-default"`
 - [ ] `curl -s http://localhost:3000/llms.txt` prints markdown with one H2 per locale, and `/llm.txt`, `/llms`, and `/llm` return that same body with status 200
-- [ ] `curl -s http://localhost:3000/robots.txt` matches the chosen policy and disallows `/admin` in every group
-- [ ] `curl -s http://localhost:3000/pages-sitemap.xml` contains both `/en/` and `/ar/` URLs and `xhtml:link` alternates
+- [ ] The `src/app/llms.txt/route.ts` you add passes the project lint with no unused imports
+- [ ] `curl -s http://localhost:3000/robots.txt` matches the chosen policy and disallows `/admin` or `/` in every group
+- [ ] `curl -s http://localhost:3000/pages-sitemap.xml` contains both `/en/` and `/ar/` URLs and `xhtml:link` alternates, and omits `/search` when the project has no search route
 - [ ] Publishing a post logs that post's paths plus `/llms.txt` (and `/llms-full.txt` when present). A site-settings save logs `global_site-settings` and does not call `revalidatePath` with `'layout'`
 
 ## Diagnosis
