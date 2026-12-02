@@ -124,8 +124,18 @@ export const Users: CollectionConfig<'users'> = {
 
 - `saveToJWT: true` puts the role in the token, so access checks do not query the database.
 - Field-level access on `role` prevents editors from promoting themselves.
-- The first-user registration screen bypasses collection access, and the hook makes that user an admin.
+- When the Users collection is created together with this hook (a project with no users yet), the first-user registration screen bypasses collection access and the hook makes that user an admin. A project that already has users must follow "Projects that already have users" below.
 - Run `pnpm generate:types` so `User['role']` becomes a typed union.
+
+### Projects that already have users
+
+`firstUserIsAdmin` runs only when `operation === 'create'`. A project that already has user rows (for example, one bootstrapped in phase 2 before this skill ran) never triggers the hook for those rows, so their `role` is empty. Field-level access on `role` then stops anyone from setting it, which locks every user out of admin-only collections. For such a project, apply the field in three ordered steps:
+
+1. Add the `role` field to `Users` with `defaultValue: 'editor'` but WITHOUT the field `access` block. Run `pnpm generate:types`.
+2. Backfill every existing user through the Local API with `overrideAccess: true`. Give the chosen owner `role: 'admin'` and the other users `role: 'editor'`. Confirm no row has an empty role.
+3. Add the field `access` block back (`create` and `update` with `hasRoleField('admin')`) and run `pnpm generate:types` again.
+
+Keep this order. Adding the access block before the backfill leaves no user able to set a role.
 
 ## Step 4: Apply access to every collection
 
