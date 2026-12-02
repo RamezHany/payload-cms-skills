@@ -282,8 +282,13 @@ Newest entry first. Each entry: date, model, what was done, what is not done, ne
       const link = document.createElement('a')
       link.href = url
       link.download = filename
+      // Firefox ignores a click on a detached anchor, and revoking the blob URL
+      // in the same tick can cancel the transfer. Append first, remove after,
+      // and revoke on a timer.
+      document.body.appendChild(link)
       link.click()
-      URL.revokeObjectURL(url)
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
 
     form.addEventListener('submit', (event) => {
@@ -294,9 +299,16 @@ Newest entry first. Each entry: date, model, what was done, what is not done, ne
     document.querySelector('#download').addEventListener('click', () => {
       if (!form.reportValidity()) return
       build()
-      download('PROJECT.md', project)
-      download('AGENTS.md', AGENTS)
-      download('skills-install.txt', command + '\n')
+      // Chrome treats several immediate downloads as a multiple-download attempt
+      // and blocks everything after the first. Space the three files apart.
+      const files = [
+        ['PROJECT.md', project],
+        ['AGENTS.md', AGENTS],
+        ['skills-install.txt', command + '\n'],
+      ]
+      files.forEach(([name, text], index) => {
+        setTimeout(() => download(name, text), index * 300)
+      })
     })
 
     build()
