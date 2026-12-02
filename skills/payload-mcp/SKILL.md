@@ -78,7 +78,7 @@ The generated collection slug is `payload-mcp-api-keys`. The plugin hides it fro
 
 1. An admin creates one key per client (one for Cursor, another for Claude). Do not share a key between people.
 2. On that key, allow find, create, and update only for the collections in Step 1. Leave delete off. Leave every custom tool off.
-3. The key acts as its owner. Owners are admins, so collection access still allows the write, and Step 2 keeps it a draft.
+3. The key acts as its owner. Give that owner a dedicated non-admin `mcp-agent` role (add the role in the `payload-auth-rbac` skill) whose collection access is limited to the Step 1 collections. Collection access is the real boundary: `useAPIKey` authenticates the key against the whole REST API, so an admin owner would let a leaked key read and write `users`, `leads`, `bookings`, and `payment-events`. Step 2 still keeps each write a draft.
 4. Copy the key into the AI client's local config. It does not go in the website repo, `.env` of the site, or a screenshot.
 
 Requests without `Authorization: Bearer <key>` are rejected. Production `serverURL` is `https` (the `payload-auth-rbac` skill). Clients must use that `https` origin. An `http://` production URL would send the bearer token in clear text. `http://127.0.0.1:3000` is fine for local development.

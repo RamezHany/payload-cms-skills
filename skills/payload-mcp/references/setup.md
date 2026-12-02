@@ -27,7 +27,7 @@ overrideApiKeyCollection: (collection) => {
 },
 ```
 
-`hasRole('admin')` matches the users collection from the `payload-auth-rbac` skill. The key's `user` is the admin who created it. Requests run as that user with `overrideAccess: false`.
+`hasRole('admin')` matches the users collection from the `payload-auth-rbac` skill. The plugin registers `payload-mcp-api-keys` with `useAPIKey`, so a key authenticates against the whole REST API, not only `/api/mcp`. Tool allow-lists and the draft hook guard MCP tools only. The real boundary is collection access: give each key's `user` a dedicated non-admin `mcp-agent` role (define that role in the `payload-auth-rbac` skill) and grant it access only to the collections listed in Step 1. Requests run as that user with `overrideAccess: false`, so a leaked key cannot read or write `users`, `leads`, `bookings`, or `payment-events`.
 
 Descriptions on each collection help the model pick a tool. One sentence, factual, for example `posts`: "Published and draft articles. Creating or updating through MCP always saves a draft."
 
