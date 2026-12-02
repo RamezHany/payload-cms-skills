@@ -35,7 +35,7 @@ Register `AdminSidebar.tsx` as `admin.components.Nav` and run `pnpm generate:imp
 The Client Component:
 
 - Desktop (at least 1025px): `.template-default` becomes CSS Grid `var(--nav-width, 260px) minmax(0, 1fr)`, transitioning to `72px minmax(0, 1fr)` when `body[data-sidebar-collapsed='true']`; `aside.nav` is `position: sticky; top: 0; height: 100vh; z-index: 100`. Persist collapse in `localStorage`, sync `--nav-width`, call `useNav().setNavOpen(true)` on desktop mount, and hide Payload's `#nav-toggler`, `.nav__header`, `.nav__mobile-close`, and `.nav__wrap`.
-- Mobile (at most 1024px): a fixed off-canvas drawer (260px, max-width 85vw, z-index 1000, `translateX(-100%)` to `translateX(0)` on `.nav--nav-open`, shadow `0 0 24px rgba(8, 45, 82, 0.25)`), restore `.template-default__nav-toggler-wrapper`, and auto-close on route click.
+- Mobile (at most 1024px): a fixed off-canvas drawer (260px, max-width 85vw, z-index 1000, `translateX(-100%)` to `translateX(0)` on `.nav--nav-open`, shadow `0 0 24px rgba(8, 45, 82, 0.25)`). Drive `.nav--nav-open` from `useNav().navOpen`, so Payload's restored `.template-default__nav-toggler-wrapper` hamburger opens the drawer. Call `setNavOpen(false)` on a link click and on a route change at this width; do not keep a second local open state.
 - Anatomy (`.tabeby-sidebar` BEM): `__header` (32x32 icon, uppercase title and subtitle, 30x30 collapse toggle with `ChevronsLeft`/`ChevronsRight` from `lucide-react`), `__nav` (4px scrollbar, uppercase group titles swapped for a 1px divider when collapsed), `__item` (40px expanded with 18x18 slug-mapped Lucide icons and a `Layers` fallback; 44x44 centered collapsed; `.is-active` uses `--sidebar-active-bg` / `--sidebar-active-color` plus a 3px inline-start accent bar), `__footer` (user card with a gradient avatar and role label, logout link with a red hover).
 
 ## Unified clean card dashboard
@@ -102,5 +102,5 @@ Payload 3 wraps its own styles in the `payload-default` cascade layer, so unlaye
 - [ ] `AdminSidebar.tsx` / `AdminSidebarClient.tsx` are registered as `admin.components.Nav` and `pnpm generate:importmap` passes
 - [ ] Dashboard KPI/section/sub-card/chip patterns are registered as `admin.components.views.dashboard.Component`
 - [ ] Every admin screen (login, dashboard, list, edit, live preview, account) is readable in Light and Dark with contrast of at least 4.5:1
-- [ ] Desktop grid collapse (at least 1025px) and mobile off-canvas drawer (at most 1024px) both work, with collapse state persisted
+- [ ] Desktop grid collapse (at least 1025px) works with the state persisted; on a viewport at most 1024px, Payload's hamburger opens the drawer, a nav link closes it, and a route change closes it
 - [ ] No list or edit view is replaced unless `PROJECT.md` requires it

@@ -44,9 +44,8 @@ const COLLAPSE_KEY = 'admin-sidebar-collapsed'
 
 export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
   const pathname = usePathname()
-  const { setNavOpen } = useNav()
+  const { navOpen, setNavOpen } = useNav()
   const [collapsed, setCollapsed] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
     setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === 'true')
@@ -59,8 +58,11 @@ export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
     window.localStorage.setItem(COLLAPSE_KEY, String(collapsed))
   }, [collapsed])
 
-  // Auto-close the mobile drawer on route change.
-  useEffect(() => setMobileOpen(false), [pathname])
+  // Auto-close the mobile drawer on route change. Leave the desktop nav alone:
+  // the desktop mount effect above keeps it open.
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 1024px)').matches) setNavOpen(false)
+  }, [pathname, setNavOpen])
 
   const toggle = useCallback(() => setCollapsed((value) => !value), [])
 
@@ -74,7 +76,7 @@ export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
         className={`tabeby-sidebar__item${active ? ' is-active' : ''}`}
         aria-current={active ? 'page' : undefined}
         title={item.label}
-        onClick={() => setMobileOpen(false)}
+        onClick={() => setNavOpen(false)}
       >
         <Icon aria-hidden />
         <span className="tabeby-sidebar__item-label">{item.label}</span>
@@ -83,7 +85,7 @@ export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
   }
 
   return (
-    <aside className={`nav${mobileOpen ? ' nav--nav-open' : ''}`} aria-label="Admin navigation">
+    <aside className={`nav${navOpen ? ' nav--nav-open' : ''}`} aria-label="Admin navigation">
       <div className="tabeby-sidebar">
         <div className="tabeby-sidebar__header">
           <span className="tabeby-sidebar__avatar" aria-hidden />
