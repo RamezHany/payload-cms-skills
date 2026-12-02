@@ -30,7 +30,6 @@
     "google-auth-library": "11.3.4",
     "vanilla-cookieconsent": "3.3.0",
     "stripe": "23.2.0",
-    "@paypal/paypal-server-sdk": "2.5.0",
     "@marsidev/react-turnstile": "1.6.3",
     "ics": "3.12.1"
   },
