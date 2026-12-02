@@ -89,10 +89,14 @@ if (!process.env.DATABASE_URL.startsWith('file:')) {
 }
 ```
 
-Pass the same URL to the dev server. Build the env object without `DATABASE_AUTH_TOKEN`:
+Pass the same URL to the dev server. `process.env` has `string | undefined` values but Playwright types `webServer.env` as `{ [key: string]: string }`, so filter to defined string values before assigning the object, then drop `DATABASE_AUTH_TOKEN`:
 
 ```ts
-const serverEnv = { ...process.env, DATABASE_URL: e2eDatabaseUrl }
+// process.env values are string | undefined; webServer.env accepts strings only.
+const definedEnv: Record<string, string> = Object.fromEntries(
+  Object.entries(process.env).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+)
+const serverEnv = { ...definedEnv, DATABASE_URL: e2eDatabaseUrl }
 delete serverEnv.DATABASE_AUTH_TOKEN
 
 // inside defineConfig, keep every other webServer field from the template
