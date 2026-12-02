@@ -27,12 +27,29 @@ The studio import lives in `src/components/motion/studio.ts` and is loaded only 
 
 ## React Three Fiber
 
-The page file stays a server component. The canvas file starts with `'use client'` and is loaded like this:
+The page file stays a Server Component. Next.js only allows `next/dynamic` with `ssr: false` inside a Client Component, so keep the dynamic import in a `'use client'` wrapper and render that wrapper from the page. Never call `dynamic(..., { ssr: false })` in the Server Component page itself.
 
-```ts
+`src/components/three/SceneClient.tsx`:
+
+```tsx
+'use client'
+
 import dynamic from 'next/dynamic'
 
-export const Scene = dynamic(() => import('@/components/three/Scene'), { ssr: false })
+const Scene = dynamic(() => import('@/components/three/Scene'), { ssr: false })
+
+export function SceneClient() {
+  return <Scene />
+}
+```
+
+The canvas file (`src/components/three/Scene.tsx`) also starts with `'use client'`. From the Server Component page, import and render the wrapper:
+
+```tsx
+import { SceneClient } from '@/components/three/SceneClient'
+
+// inside the page JSX:
+<SceneClient />
 ```
 
 `@react-three/drei` is allowed only when the scene uses a helper that package exports. Do not add it "just in case".
