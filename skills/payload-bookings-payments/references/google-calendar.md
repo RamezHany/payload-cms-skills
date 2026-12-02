@@ -73,7 +73,7 @@ Run this inside `after()`, and only after a compare-and-set changed one booking.
 | requestBody.summary | Service title plus the site name |
 | requestBody.start / end | `dateTime` as UTC ISO (`...Z`) and `timeZone: 'UTC'`. Do not pair a Zulu `dateTime` with the business zone. Google reads `dateTime` in `timeZone` and will shift the meeting |
 | requestBody.attendees | `[{ email: booking.email }]` when the auth mode can invite |
-| requestBody.conferenceData.createRequest.requestId | `publicToken`. Reusing a request id makes Google ignore the new request. One booking, one id |
+| requestBody.conferenceData.createRequest.requestId | `providerReference`. Reusing a request id makes Google ignore the new request. One booking, one id |
 | requestBody.conferenceData.createRequest.conferenceSolutionKey.type | `hangoutsMeet` |
 
 Meet data is created asynchronously. If the insert response has no video entry point, call `events.get` once for that event id. Read `conferenceData.entryPoints` where `entryPointType` is `video`, and store `uri` in `meetUrl`. If it is still pending, store `calendarEventId` and send the email without a Meet link rather than looping.

@@ -42,8 +42,8 @@ JSON body:
 | Field | Value |
 | --- | --- |
 | merchantCode | From the client |
-| merchantRefNum | `publicToken` |
-| customerProfileId | `publicToken`, and the same value inside the signature |
+| merchantRefNum | `providerReference` |
+| customerProfileId | `providerReference`, and the same value inside the signature |
 | customerName, customerMobile, customerEmail | From the booking. Mobile is the national number Fawry expects; keep `phone` in E.164 in Payload and ask the client for the Fawry mobile format if staging rejects it |
 | paymentMethod | `CARD` |
 | amount | Number matching the two-decimal string, for example `150.00` written into the JSON from `toMajor` so it is not a binary float |
@@ -64,7 +64,7 @@ Fawry POSTs the V2 notification to the URL registered on the merchant account. T
 
 `providerEventId` is `requestId` when it is present, otherwise `` `${fawryRefNumber}:${orderStatus}` ``. Confirm only when `orderStatus` is `PAID`. `NEW`, `CANCELED`, `EXPIRED`, `FAILED`, `REFUNDED`, and `PARTIAL_REFUNDED` do not confirm. A `REFUNDED` notification moves a confirmed booking to `refunded` only after an admin refund, and it must not send another confirmation email.
 
-Find the booking by `merchantRefNumber === publicToken`. Compare `paymentAmount` (two-decimal form, then `toMinor`) to `amountMinor`.
+Find the booking by `merchantRefNumber === providerReference`. Compare `paymentAmount` (two-decimal form, then `toMinor`) to `amountMinor`.
 
 Compare the digest with `timingSafeEqualString` after lowercasing both hex strings.
 

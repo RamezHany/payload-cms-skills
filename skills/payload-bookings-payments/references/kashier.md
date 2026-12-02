@@ -26,7 +26,7 @@ Body fields to send:
 | Field | Value |
 | --- | --- |
 | merchantId | Merchant id |
-| order | `publicToken`. Kashier rejects a duplicate order for the same merchant |
+| order | `providerReference`. Kashier rejects a duplicate order for the same merchant |
 | amount | `toMajor(amountMinor, currency)`, for example `"100.00"` |
 | currency | `EGP` or the currency the account can charge |
 | expireAt | `holdExpiresAt` as an ISO timestamp |
@@ -89,7 +89,7 @@ amount=1&channel=online%20%7C%20e-commerce&currency=EGP&kashierOrderId=9ad06b17-
 
 `data.hash` is not the merchant signature. Ignore it.
 
-Match the booking by `merchantOrderId` or `orderReference` equal to `publicToken`. Convert `data.amount` with `toMinor`.
+Match the booking by `merchantOrderId` or `orderReference` equal to `providerReference`. Convert `data.amount` with `toMinor`.
 
 ## Refunds
 
@@ -100,6 +100,6 @@ Do not refund from the webhook. Kashier documents refunds as a separate merchant
 | Symptom | Cause |
 | --- | --- |
 | Invalid hash, formula looks right | Test key against the live host, or `20.00` signed where Kashier coerces to `20` |
-| `ERR_ORD_02` | `order` reused. Use a new `publicToken` per hold |
+| `ERR_ORD_02` | `order` reused. Use a new `providerReference` per hold |
 | Webhook hash mismatch | Keys not sorted, space encoded as `+`, or the secret key used instead of the Payment API key |
 | Sandbox missing a method | Outside live mode Kashier forces card and wallet. That does not mean the live account lacks other methods |

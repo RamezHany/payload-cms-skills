@@ -30,7 +30,7 @@ export type NormalizedPaymentEvent = {
   provider: PaymentProviderName
   providerEventId: string
   providerRef: string
-  // The publicToken (merchant order reference). Stable across capture and retries.
+  // The providerReference (merchant order reference). Stable across capture and retries.
   merchantReference: string
   // The gateway order id, kept separate so providerRef is never overwritten.
   orderRef?: string
@@ -47,7 +47,7 @@ export type PaymentProvider = {
 
 `verifyWebhook` returns `null` when the signature is missing or wrong. It does not throw for a bad signature.
 
-Every provider sets `merchantReference` to the `publicToken` (the merchant order reference) it receives. `findBooking(payload, event)` matches on `merchantReference` first and falls back to `providerRef` second, so a provider that later changes `providerRef` (for example PayPal storing a capture id) still resolves the booking. Keep the gateway order id in `orderRef`; do not overwrite `providerRef` to store it. The provider references name the field that carries the `publicToken` for each gateway.
+Every provider sets `merchantReference` to the `providerReference` (the merchant order reference) it receives. `findBooking(payload, event)` matches on `merchantReference` first and falls back to `providerRef` second, so a provider that later changes `providerRef` (for example PayPal storing a capture id) still resolves the booking. Keep the gateway order id in `orderRef`; do not overwrite `providerRef` to store it. The provider references name the field that carries the `providerReference` for each gateway.
 
 ```ts
 import { fawry } from './providers/fawry'
