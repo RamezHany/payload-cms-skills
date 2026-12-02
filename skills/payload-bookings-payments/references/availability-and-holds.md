@@ -123,9 +123,9 @@ const bookingRequestSchema = z.object({
 7. Copy `amountMinor` and `currency` from the service.
 8. Set `publicToken` and `providerReference` from two separate `randomBytes(32).toString('base64url')` calls. Keep `publicToken` for the return URL and the status route only; send `providerReference` to the gateway and to Google.
 9. Set `slotKey` to `` `${resource}:${new Date(startsAt).toISOString()}` ``.
-10. Set `holdExpiresAt` from the table below.
+10. Compute one expiry before the create, not inside the provider: `const holdMs = Math.min(Math.max(holdMinutes, 31), 24 * 60) * 60 * 1000` and `const expiresAt = Math.floor((Date.now() + holdMs) / 1000)`. The floor is 31 minutes, one above Stripe's 30-minute minimum, so create and network latency cannot push `expires_at` under the limit. Store `holdExpiresAt` as `new Date(expiresAt * 1000).toISOString()` — the same instant.
 11. `payload.create` the booking with `status: 'pending_payment'`, storing the IP hash and the idempotency key.
-12. Call `createCheckout`. Save `providerRef`. Return `{ redirectUrl }`.
+12. Call `createCheckout` and pass that same instant (the created booking carries `holdExpiresAt`; providers must derive `expires_at` from it, never from a fresh `Date.now()`). Save `providerRef`. Return `{ redirectUrl }`.
 
 If create throws, `find` by `slotKey`. When no row exists, return 500 and stop. When a row exists:
 
@@ -143,14 +143,14 @@ If create throws, `find` by `slotKey`. When no row exists, return 500 and stop. 
 
 | Provider | Rule |
 | --- | --- |
-| Stripe | Checkout `expires_at` must be at least 30 minutes and at most 24 hours after creation (Checkout Sessions API). Effective hold is `min(max(holdMinutes, 30), 1440)` minutes. Set `holdExpiresAt` and `expires_at` to that same instant |
+| Stripe | Checkout `expires_at` must be at least 30 minutes and at most 24 hours after creation (Checkout Sessions API). The route computes one `expiresAt` with a 31-minute floor: `min(max(holdMinutes, 31), 1440)` minutes. Set `holdExpiresAt` and `expires_at` to that same instant, computed before the create |
 | Paymob | The client secret expires one hour after the intention (Paymob Pixel docs). `holdMinutes` must be 60 or less |
 | Kashier | Set the session `expireAt` to `holdExpiresAt` |
 | Fawry | Card 3DS uses `holdMinutes`. Do not enable Pay at Fawry kiosk payment unless the client accepts a hold as long as the reference lifetime |
 | PayPal | The approval link can outlive a short hold. Read the sandbox order for its expiry. A capture after the hold uses the late-payment path |
 | Tap | `holdMinutes` |
 
-Default `holdMinutes` is 30 so a Stripe-enabled site does not need a second clock.
+Default `holdMinutes` is 30, but the route floors the effective hold at 31 minutes so a Stripe-enabled site never sits exactly on the 30-minute boundary. There is one clock: the `expiresAt` computed in the route before `payload.create`.
 
 ## Late payment
 
