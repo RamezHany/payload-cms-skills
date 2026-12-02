@@ -32,7 +32,7 @@ General rules:
 
 ## Step 2: Design invalidation as a cost
 
-Every revalidated path regenerates on its next visit, and each regeneration is a metered ISR write on Vercel. Hobby has a fixed monthly ISR write allowance (200K at the time of a 2026-11 production audit). When it runs out, pages stop regenerating until the billing cycle resets: the site stays up, but content silently freezes. In that audit, a low-traffic bilingual site used 72% of the allowance (about 4,800 writes per day) because of two patterns this step forbids.
+Every revalidated path regenerates on its next visit, and each regeneration is a metered ISR write on Vercel. The project's Usage page showed 200,000 ISR writes in the 2026-11 audit. Re-check the current Usage page before you quote a limit: the ISR pricing page does not publish a fixed 200,000 write cap. When the allowance runs out, pages stop regenerating until the billing cycle resets: the site stays up, but content silently freezes. In that audit, a low-traffic bilingual site used 72% of the allowance (about 4,800 writes per day) because of two patterns this step forbids.
 
 Rules:
 

@@ -47,9 +47,9 @@ Image transformations are a reason to keep the custom image loader from the `pay
 
 ## ISR
 
-Two descriptions exist, and you record the one the project's Usage page shows.
+Two descriptions exist, and you record the one the project's Usage page shows. The project's Usage page showed 200,000 ISR writes in the 2026-11 audit. Re-check the current Usage page before you quote a limit: the ISR pricing page does not publish a fixed 200,000 write cap.
 
-The ISR pricing page measures writes and reads in 8 KB units, prices them by the function region, and says a revalidation that does not change the content incurs no write units. It does not publish a fixed "200,000 writes" cap. Verify at https://vercel.com/docs/incremental-static-regeneration/limits-and-pricing
+The ISR pricing page measures writes and reads in 8 KB units, prices them by the function region, and says a revalidation that does not change the content incurs no write units. Verify at https://vercel.com/docs/incremental-static-regeneration/limits-and-pricing
 
 A production audit on 2026-11-20 found a Hobby Usage page that labeled an allowance of 200,000 ISR Writes. That site had used about 145,000 (about 4,800 a day) because every query shared a `cms-content` tag and media saves called `revalidatePath('/', 'layout')`. At 100% of that allowance, regeneration stopped and published edits no longer appeared. The pages already generated kept being served.
 

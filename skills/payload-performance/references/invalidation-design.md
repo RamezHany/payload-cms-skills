@@ -1,6 +1,6 @@
 # Invalidation design
 
-Invalidation breadth is a cost decision. On Vercel, every path you revalidate regenerates on its next visit and counts as an ISR write; Hobby has a fixed monthly allowance, and when it is exhausted content silently stops updating. Design invalidation like a budget: the smallest set of paths and tags that is provably correct.
+Invalidation breadth is a cost decision. On Vercel, every path you revalidate regenerates on its next visit and counts as an ISR write. The project's Usage page showed 200,000 ISR writes in the 2026-11 audit; re-check the current Usage page before you quote a limit, because the ISR pricing page does not publish a fixed 200,000 write cap. When the observed allowance is exhausted, content silently stops updating. Design invalidation like a budget: the smallest set of paths and tags that is provably correct.
 
 ## Anti-patterns from a production audit
 
