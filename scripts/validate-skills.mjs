@@ -17,6 +17,10 @@ const TEXT_EXTENSIONS = new Set(['.md', '.mdx', '.mjs', '.js', '.ts', '.tsx', '.
 const IGNORED_DIRS = new Set(['.git', 'node_modules'])
 const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/
 
+const INLINE_PATH_PATTERN = /`((?:references|assets)\/[A-Za-z0-9._/-]+)`/g
+const OS_COMMAND_PATTERN = /\bcurl\.exe\b|\bNUL\b/
+const knownSkillPaths = new Set()
+
 const errors = []
 const warnings = []
 
@@ -118,6 +122,11 @@ function checkSkill(dir, skillNames) {
   }
   if (typeof fields.description !== 'string' || !fields.description) errors.push(`skills/${name}: frontmatter "description" is required`)
   else if (fields.description.length > MAX_DESCRIPTION) errors.push(`skills/${name}: description is ${fields.description.length} characters (max ${MAX_DESCRIPTION})`)
+  if (typeof fields.license !== 'string' || !fields.license) errors.push(`skills/${name}: frontmatter "license" is required`)
+  const metadata = fields.metadata
+  if (!metadata || typeof metadata !== 'object' || typeof metadata.version !== 'string' || !metadata.version) {
+    errors.push(`skills/${name}: frontmatter "metadata.version" is required`)
+  }
 
   const lines = text.split('\n').length
   if (lines > MAX_SKILL_LINES) errors.push(`skills/${name}/SKILL.md: ${lines} lines (max ${MAX_SKILL_LINES})`)
@@ -129,6 +138,14 @@ function checkSkill(dir, skillNames) {
     checkLinks(file, content)
     for (const match of content.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)` skill/g)) {
       if (!skillNames.has(match[1])) errors.push(`${toPosix(file)}: references unknown skill "${match[1]}"`)
+    }
+    for (const match of content.matchAll(INLINE_PATH_PATTERN)) {
+      const inlinePath = match[1]
+      // Accept a path in this skill, or a cross-skill note naming a file that
+      // exists in another skill. Report it only when it exists nowhere.
+      if (!existsSync(join(dir, inlinePath)) && !knownSkillPaths.has(inlinePath)) {
+        errors.push(`${toPosix(file)}: broken inline path "${inlinePath}"`)
+      }
     }
   }
 
@@ -161,6 +178,18 @@ function checkRootLinks() {
   }
 }
 
+function checkOsSpecificCommands() {
+  for (const file of walk(ROOT)) {
+    const rel = toPosix(file)
+    if (!TEXT_EXTENSIONS.has(extname(file)) || rel.startsWith('scripts/')) continue
+    readText(file).split('\n').forEach((line, index) => {
+      if (OS_COMMAND_PATTERN.test(line)) {
+        warnings.push(`${rel}:${index + 1}: OS-specific command; prefer curl and /dev/null with a Windows alternative`)
+      }
+    })
+  }
+}
+
 if (!existsSync(SKILLS_DIR)) {
   console.error('skills/ directory not found')
   process.exit(1)
@@ -170,10 +199,18 @@ const skillDirs = readdirSync(SKILLS_DIR)
   .map((entry) => join(SKILLS_DIR, entry))
   .filter((path) => statSync(path).isDirectory())
 const skillNames = new Set(skillDirs.map((dir) => dir.split(/[\\/]/).pop()))
+for (const dir of skillDirs) {
+  for (const sub of ['references', 'assets']) {
+    const subDir = join(dir, sub)
+    if (!existsSync(subDir) || !statSync(subDir).isDirectory()) continue
+    for (const entry of readdirSync(subDir)) knownSkillPaths.add(`${sub}/${entry}`)
+  }
+}
 const results = skillDirs.map((dir) => checkSkill(dir, skillNames)).filter(Boolean)
 
 checkEnglishOnly()
 checkRootLinks()
+checkOsSpecificCommands()
 
 console.log('Skill                              Lines  ~Tokens')
 for (const { name, lines, tokens } of results) {
