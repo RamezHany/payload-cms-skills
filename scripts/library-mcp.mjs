@@ -123,40 +123,45 @@ function send(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`)
 }
 
-function handle(message) {
-  if (!message || message.jsonrpc !== '2.0') return
-  if (message.id === undefined || message.id === null) return
+function responseFor(message) {
+  if (!message || message.jsonrpc !== '2.0') return null
+  if (message.id === undefined || message.id === null) return null // notification: no reply
 
   const { id, method, params } = message
   if (method === 'initialize') {
     const requested = params?.protocolVersion
     const protocolVersion = SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0]
-    send({
+    return {
       jsonrpc: '2.0',
       id,
       result: { protocolVersion, capabilities: { tools: {} }, serverInfo: SERVER_INFO },
-    })
-    return
+    }
   }
-  if (method === 'ping') {
-    send({ jsonrpc: '2.0', id, result: {} })
-    return
-  }
-  if (method === 'tools/list') {
-    send({ jsonrpc: '2.0', id, result: { tools: TOOLS } })
-    return
-  }
+  if (method === 'ping') return { jsonrpc: '2.0', id, result: {} }
+  if (method === 'tools/list') return { jsonrpc: '2.0', id, result: { tools: TOOLS } }
   if (method === 'tools/call') {
     try {
       const text = callTool(params?.name, params?.arguments ?? {})
-      send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }] } })
+      return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }] } }
     } catch (error) {
       const text = error instanceof Error ? error.message : 'Tool failed'
-      send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }], isError: true } })
+      return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }], isError: true } }
     }
+  }
+  return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${String(method)}` } }
+}
+
+function handle(message) {
+  // A batch is an array (2025-03-26 requires batch support). Answer each entry
+  // and send the responses that have an id as one array; a batch of only
+  // notifications (or an empty array) gets no reply at all.
+  if (Array.isArray(message)) {
+    const responses = message.map((entry) => responseFor(entry)).filter((response) => response !== null)
+    if (responses.length > 0) send(responses)
     return
   }
-  send({ jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${String(method)}` } })
+  const response = responseFor(message)
+  if (response !== null) send(response)
 }
 
 let buffer = ''
