@@ -170,7 +170,10 @@ Autosave writes a draft every 100 ms of typing, and live preview reads drafts dy
 
 ## Step 7: Headers and hosting
 
-1. If `next.config.ts` sets `X-Frame-Options: DENY` or a CSP `frame-ancestors 'none'`, change it to `frame-ancestors 'self'`. The admin and frontend share one origin, so `'self'` is enough.
+1. In `next.config.ts`, fix the two headers separately because they take different value types:
+   - `X-Frame-Options` accepts only `DENY` or `SAMEORIGIN`. When it is `DENY`, set it to `SAMEORIGIN` or remove the header. Never put a CSP directive into `X-Frame-Options`; browsers ignore the malformed value.
+   - In the `Content-Security-Policy` header, when `frame-ancestors` is `'none'`, set it to `frame-ancestors 'self'`. `frame-ancestors` is a CSP directive and belongs only in CSP.
+   The admin and frontend share one origin, so `'self'` is enough.
 2. Vercel Deployment Protection blocks the iframe on protected preview deployments. Test live preview on production or on an unprotected deployment.
 3. `PREVIEW_SECRET` must be set in every environment.
 
