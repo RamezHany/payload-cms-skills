@@ -129,9 +129,8 @@ const bookingRequestSchema = z.object({
 
 If create throws, `find` by `slotKey`. When no row exists, return 500 and stop. When a row exists:
 
-1. If it is `pending_payment` and `holdExpiresAt` is in the past, compare-and-set it to `expired` with `slotKey: expired:${id}` and `where` including that id, `status === pending_payment`, and `holdExpiresAt < now`.
-2. If `docs.length === 1`, retry the create once.
-3. Otherwise return 409. Do not retry again.
+1. If it is `pending_payment` and `holdExpiresAt` is in the past, compare-and-set it to `expired` with `slotKey: expired:${id}` and `where` including that id, `status === pending_payment`, and `holdExpiresAt < now`. Store that update's result in a distinct variable, for example `freed`; never reuse the `find` result here.
+2. If the compare-and-set in step 1 returned one document (`freed.docs.length === 1`), retry the create once. In every other case return 409. Do not retry again. A confirmed occupant never frees a row, so it returns a clean 409.
 
 ### Hold guard Done when
 
