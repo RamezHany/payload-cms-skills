@@ -8,8 +8,8 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+import { hasRole } from '@/access/hasRole'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 
 import { revalidateLegalPage, revalidateLegalPageDelete } from './hooks/revalidateLegalPage'
@@ -17,10 +17,10 @@ import { revalidateLegalPage, revalidateLegalPageDelete } from './hooks/revalida
 export const LegalPages: CollectionConfig = {
   slug: 'legal-pages',
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: hasRole('admin', 'editor'),
+    delete: hasRole('admin'),
     read: authenticatedOrPublished,
-    update: authenticated,
+    update: hasRole('admin', 'editor'),
   },
   admin: {
     group: 'Content',
