@@ -38,7 +38,7 @@ In `src/plugins/index.ts`, import both helpers from that utility:
 import type { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 
 import type { Page, Post } from '@/payload-types'
-import { getServerSideURL } from '@/utilities/getURL'
+import { resolveServerURL } from '@/utilities/getURL'
 import { isPublicCollection, publicPath } from '@/utilities/publicPath'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => doc?.title ?? ''
@@ -47,7 +47,7 @@ const generateURL: GenerateURL<Post | Page> = ({ doc, collectionSlug, locale }) 
   const slug = typeof doc?.slug === 'string' ? doc.slug : ''
   const path = isPublicCollection(collectionSlug) && slug ? publicPath(collectionSlug, slug) : ''
   const prefix = locale ? `/${locale}` : ''
-  return `${getServerSideURL()}${prefix}${path}`
+  return `${resolveServerURL()}${prefix}${path}`
 }
 ```
 
@@ -62,7 +62,7 @@ seoPlugin({
 
 After localization is on, confirm in the admin that `meta.title` and `meta.description` show a locale toggle. When they do not, map those two fields in the plugin `fields` override and set `localized: true`. Leave `meta.image` unlocalized unless `PROJECT.md` asks for a different share image per language.
 
-`generateTitle` fills the admin suggestion. The frontend layout template appends the site name, so this function stays a bare title.
+`generateTitle` fills the admin suggestion. The frontend layout template appends the site name, so this function stays a bare title. `resolveServerURL` is the shared helper from `payload-deploy-vercel`; use it in `generateURL` and in `generateMetadata`, never `getServerSideURL` or a direct `NEXT_PUBLIC_SERVER_URL` read. On Preview the variable is unset, so a direct read produces an empty origin.
 
 ## Image URL
 

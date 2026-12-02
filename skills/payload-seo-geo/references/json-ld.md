@@ -33,7 +33,7 @@ export function JsonLd({ data }: JsonLdProps) {
 | --- | --- | --- |
 | Organization | `organizationKind` is `organization`, or local business is missing street, city, or country | Name is empty |
 | LocalBusiness | Kind is `local-business` and street, city, and country are filled | Address is incomplete. Fall back to Organization |
-| WebSite | Site name and `NEXT_PUBLIC_SERVER_URL` exist | Never add `potentialAction` or `SearchAction` |
+| WebSite | Site name and a resolved server URL from `resolveServerURL` exist | Never add `potentialAction` or `SearchAction` |
 | BreadcrumbList | At least two crumbs (home and current) | A single crumb |
 | BlogPosting | Post has title, absolute image URL, and `publishedAt` | Any of those is missing |
 | Service | Service title and description exist | The page is not a service |
@@ -156,13 +156,17 @@ export function websiteNode(settings: SiteSettingsJsonLd, siteUrl: string) {
 In `src/app/(frontend)/[locale]/layout.tsx`, after `getSiteSettings(locale)`:
 
 ```tsx
-const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL ?? ''
+import { resolveServerURL } from '@/utilities/getURL'
+
+const siteUrl = resolveServerURL()
 const organization =
   settings.organizationKind === 'local-business'
     ? (localBusinessNode(settings, siteUrl) ?? organizationNode(settings, siteUrl))
     : organizationNode(settings, siteUrl)
 const graph = [organization, websiteNode(settings, siteUrl)].filter((node) => node !== null)
 ```
+
+`resolveServerURL` is the shared helper from `payload-deploy-vercel`. It gives the canonical `NEXT_PUBLIC_SERVER_URL` on Production, the preview host on Preview, and `http://localhost:3000` locally. Do not read the variable directly here: an empty origin emits relative URLs in the JSON-LD graph.
 
 Render `<JsonLd data={graph} />` only when `graph.length > 0`. Import `localBusinessNode` alongside `organizationNode` and `websiteNode`; it returns `null` when street, city (`addressLocality`), or country (`addressCountry`) is missing, so the `??` falls back to `organizationNode`. `getSiteSettings` uses `depth: 1`, so `logo` is the media document. If it is still an id (a `number`), omit `logo` instead of guessing a path.
 

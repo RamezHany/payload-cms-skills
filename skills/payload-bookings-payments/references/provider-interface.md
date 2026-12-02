@@ -181,6 +181,6 @@ A captured amount or currency that does not match the booking sets `needs_refund
 
 ## Checkout
 
-`createCheckout` receives the booking after it is stored. The return URL is `/{locale}/book/return?token={publicToken}` built from `NEXT_PUBLIC_SERVER_URL` (already used by the site) and `booking.locale`. The webhook URL is `{origin}/api/webhooks/{provider}`.
+`createCheckout` receives the booking after it is stored. The return URL is `/{locale}/book/return?token={publicToken}` built from `resolveServerURL()` (the helper defined by `payload-deploy-vercel`) and `booking.locale`. The webhook URL is `{origin}/api/webhooks/{provider}`, from the same helper. Do not read `NEXT_PUBLIC_SERVER_URL` directly: it is unset on Preview, and the checkout then points at an empty origin.
 
 If `createCheckout` fails, leave the hold. It expires and the slot returns. Do not delete the row inside a second transaction.

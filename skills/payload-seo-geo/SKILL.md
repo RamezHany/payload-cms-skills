@@ -10,7 +10,7 @@ metadata:
 
 Produces a `site-settings` global, localized metadata, JSON-LD, sitemap alternates, a robots policy, `/llms.txt`, and Summarize with AI links.
 
-Every absolute URL uses `NEXT_PUBLIC_SERVER_URL`: `https://`, no trailing slash. That is the canonical host. A `*.vercel.app` host is only acceptable when the client says that host is the public site.
+Every absolute URL uses `resolveServerURL()` from `src/utilities/getURL.ts`, the helper defined by `payload-deploy-vercel`. On Production it returns `NEXT_PUBLIC_SERVER_URL` with `https://` and no trailing slash. That is the canonical host. A `*.vercel.app` host is only acceptable when the client says that host is the public site. On Preview the variable is unset and the helper uses the deployment host. Do not read `NEXT_PUBLIC_SERVER_URL` directly in server code.
 
 ## Step 1: Site settings
 
@@ -31,7 +31,7 @@ Follow [references/metadata.md](references/metadata.md).
 
 1. In `src/plugins/index.ts`, set `seoPlugin` `collections` to `pages`, `posts`, `legal-pages`, and `services`, and `uploadsCollection` to `media`. `generateURL` includes the locale and the collection prefix. `generateTitle` returns the document title only.
 2. Extend `src/utilities/generateMeta.ts`. Keep an already-absolute media URL absolute.
-3. In `src/app/(frontend)/[locale]/layout.tsx`, set `metadataBase` from `NEXT_PUBLIC_SERVER_URL` and `title.template` to `%s | {siteName}` for the active locale.
+3. In `src/app/(frontend)/[locale]/layout.tsx`, set `metadataBase` from `resolveServerURL()` and `title.template` to `%s | {siteName}` for the active locale.
 4. Each public page sets `alternates.canonical` and `alternates.languages` for every code in `src/i18n/locales.ts`; every page also emits `x-default` pointing at the default-locale URL. Open Graph and Twitter use `summary_large_image` and the same title, description, and image.
 5. When `searchConsoleVerification` is non-empty, the layout metadata includes `verification.google`.
 
