@@ -11,6 +11,10 @@ const SKILLS_DIR = join(ROOT, 'skills')
 const SUPPORTED_PROTOCOLS = ['2025-03-26', '2024-11-05']
 const SERVER_INFO = { name: 'payload-cms-skills', version: '1.2.2' }
 
+// Invalid tool names and malformed arguments are protocol errors (-32602).
+// A failure while reading a skill or reference stays a tool result with isError.
+class InvalidParamsError extends Error {}
+
 const TOOLS = [
   {
     name: 'list_skills',
@@ -76,7 +80,7 @@ function skillNames() {
 
 function assertSkill(name) {
   if (typeof name !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
-    throw new Error('Skill name must be a lowercase folder name.')
+    throw new InvalidParamsError('Skill name must be a lowercase folder name.')
   }
   const dir = join(SKILLS_DIR, name)
   if (!existsSync(join(dir, 'SKILL.md'))) throw new Error(`Unknown skill: ${name}`)
@@ -112,7 +116,7 @@ function readSkill(name) {
 
 function readReference(name, file) {
   if (typeof file !== 'string' || !/^[a-z0-9-]+\.md$/.test(file)) {
-    throw new Error('File must be a basename such as licenses.md.')
+    throw new InvalidParamsError('File must be a basename such as licenses.md.')
   }
   const dir = assertSkill(name)
   const path = join(dir, 'references', file)
@@ -130,7 +134,7 @@ function callTool(name, args) {
       return readReference(args.name, args.file)
     default: {
       const unhandled = name
-      throw new Error(`Unknown tool: ${String(unhandled)}`)
+      throw new InvalidParamsError(`Unknown tool: ${String(unhandled)}`)
     }
   }
 }
@@ -160,6 +164,9 @@ function responseFor(message) {
       const text = callTool(params?.name, params?.arguments ?? {})
       return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }] } }
     } catch (error) {
+      if (error instanceof InvalidParamsError) {
+        return { jsonrpc: '2.0', id, error: { code: -32602, message: error.message } }
+      }
       const text = error instanceof Error ? error.message : 'Tool failed'
       return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }], isError: true } }
     }
@@ -192,7 +199,8 @@ process.stdin.on('data', (chunk) => {
       try {
         handle(JSON.parse(line))
       } catch {
-        process.stderr.write('library-mcp: ignored a line that was not JSON\n')
+        process.stderr.write('library-mcp: sent a parse error for a line that was not JSON\n')
+        send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })
       }
     }
     newline = buffer.indexOf('\n')

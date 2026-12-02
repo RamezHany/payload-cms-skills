@@ -1,6 +1,7 @@
 name: Skill request
 description: Propose a new skill or a change to an existing one.
 title: "Skill request: <short summary>"
+labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
