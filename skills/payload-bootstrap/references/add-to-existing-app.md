@@ -4,10 +4,10 @@ Prerequisite: the app uses the App Router and every route lives under `src/app/(
 
 ## 1. Install packages
 
-Check each version with `pnpm view <package> version` and install the latest 3.x for all `@payloadcms/*` packages and `payload` (they must share one version).
+Install the version recorded in `versions.json` for all `@payloadcms/*` packages and `payload`; they must share one version and never use a major above the pinned 3.x. Do not resolve them with `pnpm view <package> version`, because the `latest` dist-tag can move to Payload 4 and break every Payload 3 snippet.
 
 ```bash
-pnpm add payload @payloadcms/next @payloadcms/richtext-lexical @payloadcms/db-sqlite @payloadcms/ui sharp graphql
+pnpm add payload@3 @payloadcms/next@3 @payloadcms/richtext-lexical@3 @payloadcms/db-sqlite@3 @payloadcms/ui@3 sharp graphql
 ```
 
 ## 2. Make the project ESM
