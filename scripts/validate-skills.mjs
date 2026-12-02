@@ -22,7 +22,6 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE
 const INLINE_PATH_PATTERN = /`((?:references|assets)\/[A-Za-z0-9._/-]+)`/g
 const OS_COMMAND_PATTERN = /\bcurl\.exe\b|\bNUL\b/
 const WINDOWS_ALTERNATIVE_PATTERN = /\bOn Windows\b/i
-const knownSkillPaths = new Set()
 
 const errors = []
 const warnings = []
@@ -144,9 +143,9 @@ function checkSkill(dir, skillNames) {
     }
     for (const match of content.matchAll(INLINE_PATH_PATTERN)) {
       const inlinePath = match[1]
-      // Accept a path in this skill, or a cross-skill note naming a file that
-      // exists in another skill. Report it only when it exists nowhere.
-      if (!existsSync(join(dir, inlinePath)) && !knownSkillPaths.has(inlinePath)) {
+      // A references/ or assets/ path is local to the skill that writes it.
+      // A file in another skill is never a valid target: name that skill instead.
+      if (!existsSync(join(dir, inlinePath))) {
         errors.push(`${toPosix(file)}: broken inline path "${inlinePath}"`)
       }
     }
@@ -224,13 +223,6 @@ const skillDirs = readdirSync(SKILLS_DIR)
   .map((entry) => join(SKILLS_DIR, entry))
   .filter((path) => statSync(path).isDirectory())
 const skillNames = new Set(skillDirs.map((dir) => dir.split(/[\\/]/).pop()))
-for (const dir of skillDirs) {
-  for (const sub of ['references', 'assets']) {
-    const subDir = join(dir, sub)
-    if (!existsSync(subDir) || !statSync(subDir).isDirectory()) continue
-    for (const entry of readdirSync(subDir)) knownSkillPaths.add(`${sub}/${entry}`)
-  }
-}
 const results = skillDirs.map((dir) => checkSkill(dir, skillNames)).filter(Boolean)
 
 checkEnglishOnly()
