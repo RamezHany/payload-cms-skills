@@ -70,7 +70,7 @@ formBuilderPlugin({
 }),
 ```
 
-`payment` stays off. Payments belong to the `payload-bookings-payments` skill. `upload` stays off because a serverless function rejects bodies over 4.5 MB (the `payload-media` skill). The plugin's default `create` on `form-submissions` is public. The override closes it. The page posts through a server action that repeats the honeypot, Turnstile, and rate-limit checks, then `payload.create` with `overrideAccess: true`.
+`payment` stays off. Payments belong to the `payload-bookings-payments` skill. `upload` stays off because a serverless function rejects bodies over 4.5 MB (the `payload-media` skill). The plugin's default `create` on `form-submissions` is public. The override closes it. The page posts through a server action that repeats the honeypot, Turnstile, and rate-limit checks, then `payload.create` with `overrideAccess: true`. A builder form's Turnstile widget renders `options.action: 'form_submit'`, so that server action calls `verifyTurnstile(token, ip, 'form_submit')` with the matching expected action. Do not reuse the lead form's `lead_submit` action here, and do not drop the action check.
 
 The plugin's own email uses the adapter from the `payload-integrations` skill. `defaultToEmail` is the fallback recipient. Dynamic tokens in the admin email body are `{{field_name}}`, `{{*}}`, and `{{*:table}}`.
 

@@ -23,7 +23,7 @@ const TEST_SECRETS = new Set([
   '3x0000000000000000000000000000000AA',
 ])
 
-export async function verifyTurnstile(token: string, remoteIp: string | undefined): Promise<boolean> {
+export async function verifyTurnstile(token: string, remoteIp: string | undefined, expectedAction = 'lead_submit'): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY
   if (!secret || token.length === 0 || token.length > 2048) return false
 
@@ -44,14 +44,14 @@ export async function verifyTurnstile(token: string, remoteIp: string | undefine
 
   const host = new URL(resolveServerURL()).hostname
   if (!host || result.hostname !== host) return false
-  if (result.action !== 'lead_submit') return false
+  if (result.action !== expectedAction) return false
   return true
 }
 ```
 
 `secret`, `response`, and `remoteip` are the Siteverify fields. `remoteip` is optional. The token's maximum length is 2048 characters. It expires 300 seconds after it is issued. A second validation returns `timeout-or-duplicate` once the first redemption has propagated. Reset the widget after every submit so the next attempt gets a new token.
 
-Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only. Production must compare `hostname` to the site host returned by `resolveServerURL`, not to a host the browser sent, and must compare `action` to `lead_submit`.
+Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only. Production must compare `hostname` to the site host returned by `resolveServerURL`, not to a host the browser sent, and must compare `action` to the `expectedAction` the caller passed. `verifyTurnstile(token, remoteIp, expectedAction)` defaults to `lead_submit` for the lead form; a builder or booking form passes the exact `options.action` its widget renders, for example `form_submit`. Keep this check: removing it drops a real anti-replay control.
 
 `resolveServerURL` is the helper from `payload-deploy-vercel`'s environment reference. Put it in `src/utilities/getURL.ts` and import it into `src/lib/turnstile.ts` so it returns `NEXT_PUBLIC_SERVER_URL` on Production, the Vercel preview URL on Preview, and `http://localhost:3000` locally.
 
