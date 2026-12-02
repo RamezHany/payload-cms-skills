@@ -136,13 +136,17 @@ export const Users: CollectionConfig<'users'> = {
 
 ## Step 5: Request security
 
-In `src/payload.config.ts`:
+In `src/payload.config.ts`, resolve the origin once with the `resolveServerURL` helper from `payload-deploy-vercel` and reuse it:
 
 ```ts
-serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
-cors: [process.env.NEXT_PUBLIC_SERVER_URL || ''].filter(Boolean),
-csrf: [process.env.NEXT_PUBLIC_SERVER_URL || ''].filter(Boolean),
+const serverURL = resolveServerURL()
+
+serverURL,
+cors: [serverURL],
+csrf: [serverURL],
 ```
+
+`resolveServerURL` returns the configured `NEXT_PUBLIC_SERVER_URL`, the Vercel preview URL on Preview, or `http://localhost:3000` locally. Do not read `NEXT_PUBLIC_SERVER_URL` directly here.
 
 `csrf` must list every origin that sends authenticated cookie requests. A missing production origin makes admin saves fail with 403 after deploy while working locally.
 

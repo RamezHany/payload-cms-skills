@@ -42,7 +42,7 @@ export async function verifyTurnstile(token: string, remoteIp: string | undefine
   if (!result.success) return false
   if (TEST_SECRETS.has(secret)) return true
 
-  const host = process.env.NEXT_PUBLIC_SERVER_URL ? new URL(process.env.NEXT_PUBLIC_SERVER_URL).hostname : ''
+  const host = new URL(resolveServerURL()).hostname
   if (!host || result.hostname !== host) return false
   if (result.action !== 'lead_submit') return false
   return true
@@ -51,7 +51,9 @@ export async function verifyTurnstile(token: string, remoteIp: string | undefine
 
 `secret`, `response`, and `remoteip` are the Siteverify fields. `remoteip` is optional. The token's maximum length is 2048 characters. It expires 300 seconds after it is issued. A second validation returns `timeout-or-duplicate` once the first redemption has propagated. Reset the widget after every submit so the next attempt gets a new token.
 
-Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only. Production must compare `hostname` to the site host from `NEXT_PUBLIC_SERVER_URL`, not to a host the browser sent, and must compare `action` to `lead_submit`.
+Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only. Production must compare `hostname` to the site host returned by `resolveServerURL`, not to a host the browser sent, and must compare `action` to `lead_submit`.
+
+`resolveServerURL` is the helper from `payload-deploy-vercel`'s environment reference. Put it in `src/utilities/getURL.ts` and import it into `src/lib/turnstile.ts` so it returns `NEXT_PUBLIC_SERVER_URL` on Production, the Vercel preview URL on Preview, and `http://localhost:3000` locally.
 
 Do not log the token or the secret. On failure the caller returns `verification_failed`. The visitor sees the translated sentence from the form, not the Cloudflare error code.
 

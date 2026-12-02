@@ -62,10 +62,10 @@ A `file:` URL on Vercel fails. The filesystem is read-only and is discarded on t
 
 ## Origin used by Payload
 
-`NEXT_PUBLIC_SERVER_URL` is wrong for preview, because the preview hostname changes and the value would point at production. Resolve the server origin in `src/payload.config.ts`:
+`NEXT_PUBLIC_SERVER_URL` is wrong for preview, because the preview hostname changes and the value would point at production. Resolve the server origin once in `src/utilities/getURL.ts` and import it wherever server code needs an origin:
 
 ```ts
-function resolveServerURL(): string {
+export function resolveServerURL(): string {
   const configured = process.env.NEXT_PUBLIC_SERVER_URL
   if (configured) return configured
 
@@ -79,6 +79,6 @@ function resolveServerURL(): string {
 }
 ```
 
-Pass that string to `serverURL`, and pass `[serverURL]` to both `cors` and `csrf`. On Production, `NEXT_PUBLIC_SERVER_URL` is set, so the custom domain wins over `VERCEL_PROJECT_PRODUCTION_URL`. On Preview it is unset, so the deployment hostname is used. On a laptop, the localhost value in `.env` is used.
+Import `resolveServerURL` in `src/payload.config.ts` and pass it to `serverURL`, and pass `[serverURL]` to both `cors` and `csrf`. On Production, `NEXT_PUBLIC_SERVER_URL` is set, so the custom domain wins over `VERCEL_PROJECT_PRODUCTION_URL`. On Preview it is unset, so the deployment hostname is used. On a laptop, the localhost value in `.env` is used. The `payload-seo-geo` metadata reference and `payload-integrations` Turnstile check use the same helper.
 
 Client components do not read this function. They use `window.location.origin`, as the `payload-live-preview` skill requires. A client component that reads `NEXT_PUBLIC_SERVER_URL` on a preview deployment gets an empty string and must fall back to the window origin.
