@@ -1,4 +1,4 @@
-# Licenses checked on 2026-11-20
+# Licenses checked on 2026-11-20 and 2026-12-02
 
 Open the source URL again before you copy. If the license text changed, follow the new text and update the Design line. This file is a record of what was read, not a permission slip that outlives the upstream license.
 
@@ -20,5 +20,6 @@ Open the source URL again before you copy. If the license text changed, follow t
 | 21st.dev | A single component whose own page states a license that allows a client website. The platform FAQ allows 2 free copies a day without a membership. The platform repository is MIT; that license is the app, not every submitted component | Premium templates, a membership, and any component with no license on its page | https://21st.dev/ and https://github.com/serafimcloud/21st |
 | recent.design | Stop. No license was confirmed on 2026-11-20 | Every component, until its page states a license that allows a client website | The component page |
 | Codrops (tympanus.net) | One demo, after you read that demo's license | A second demo under a different license, and any demo whose page has no license | The demo page you are copying |
+| React Aria Components | `react-aria-components`, Apache-2.0 (checked 2026-12-02). Unstyled, accessible primitives. Keep the copyright and NOTICE text when redistributing | A Pro or paid add-on, an opinionated design system installed on top of it, or `shadcn init` | https://react-aria.adobe.com/ and https://github.com/adobe/react-spectrum/blob/main/LICENSE |
 
 A copied MIT file keeps its copyright notice in the file. Commons Clause and the Aceternity and Hover licenses allow the component inside the client's site. They do not allow this skills repository, or the client's site, to become a library that redistributes those components.
