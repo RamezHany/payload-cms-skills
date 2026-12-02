@@ -15,12 +15,17 @@ Test cards are the ones on Stripe's testing page (`https://docs.stripe.com/testi
 ```ts
 import Stripe from 'stripe'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '')
+const secretKey = process.env.STRIPE_SECRET_KEY
+if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not set')
+
+// Pin the API version that matches the stripe package in versions.json so an
+// SDK bump cannot change the event shape. Verified against stripe 23.2.0.
+const stripeClient = new Stripe(secretKey, { apiVersion: '2026-11-18.endive' })
 
 const holdMs = Math.min(Math.max(holdMinutes, 30), 24 * 60) * 60 * 1000
 const expiresAt = Math.floor((Date.now() + holdMs) / 1000)
 
-const session = await stripe.checkout.sessions.create({
+const session = await stripeClient.checkout.sessions.create({
   mode: 'payment',
   client_reference_id: booking.publicToken,
   customer_email: booking.email,
@@ -40,6 +45,8 @@ const session = await stripe.checkout.sessions.create({
   ],
 })
 ```
+
+`providers/stripe.ts` exports the provider object as `stripe` (that name is required by `provider-interface.md`), so name the SDK instance `stripeClient`; two `stripe` identifiers in one file are TS2451. Throw at startup when `STRIPE_SECRET_KEY` is missing: `|| ''` builds a client that only fails later with an opaque 401. Pin `apiVersion` to the value matching the `stripe` version in `versions.json` so an SDK bump cannot change the event shape.
 
 `expires_at` is a Unix timestamp in seconds. Stripe rejects a value under 30 minutes or over 24 hours from creation. The default when omitted is 24 hours, which is too long for a slot. Set `holdExpiresAt` to the same instant (`expiresAt * 1000`).
 
@@ -62,7 +69,7 @@ const signature = request.headers.get('stripe-signature')
 if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) return null
 
 try {
-  const event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET)
+  const event = stripeClient.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET)
   // map event to NormalizedPaymentEvent
 } catch {
   return null
@@ -84,7 +91,7 @@ Compare `amount_total` to `amountMinor` and `currency.toUpperCase()` to `booking
 
 ## Refunds
 
-Do not refund from the webhook. An admin refund uses the Stripe Dashboard or `stripe.refunds.create` after you read the current refunds API. A `charge.refunded` event, if you subscribe later, must not send a second confirmation.
+Do not refund from the webhook. An admin refund uses the Stripe Dashboard or `stripeClient.refunds.create` after you read the current refunds API. A `charge.refunded` event, if you subscribe later, must not send a second confirmation.
 
 ## Common errors
 
