@@ -191,7 +191,7 @@ html[data-theme='dark'] {
   .template-default__nav-toggler-wrapper { display: block; }
 }
 
-.tabeby-sidebar {
+.admin-sidebar {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -241,7 +241,7 @@ html[data-theme='dark'] {
   }
 }
 
-body[data-sidebar-collapsed='true'] .tabeby-sidebar {
+body[data-sidebar-collapsed='true'] .admin-sidebar {
   &__header { flex-direction: column; }
   &__group-title { height: 1px; padding: 0; margin: 8px 10px; background-color: var(--sidebar-border); font-size: 0; }
   &__item { width: 44px; height: 44px; justify-content: center; padding: 0; svg { width: 20px; height: 20px; } }

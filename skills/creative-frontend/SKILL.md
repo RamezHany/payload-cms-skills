@@ -69,7 +69,7 @@ Next.js App Router rules:
 1. Keep interactive primitives inside `'use client'` leaf islands; pages and Payload dashboards stay Server Components.
 2. Wrap client-side links (`MenuItem`, `Link`, `Tab`) with `<RouterProvider navigate={router.push}>` where React Aria handles navigation.
 3. For bilingual or RTL projects, configure `I18nProvider` (the `payload-localization` skill) so locale and direction propagate.
-4. Install in the target website project only: `pnpm add react-aria-components`. Record it as a Design line with the Apache-2.0 license and source URL; do not add it to this skills repository's `versions.json`.
+4. Install in the target website project only: `pnpm add react-aria-components@1.23.0` (the pin in `versions.json`). Record it as a Design line with the Apache-2.0 license and source URL. When the upstream version moves, update the pin in `versions.json` in the same pull request as any snippet change.
 
 ## Stop and ask
 

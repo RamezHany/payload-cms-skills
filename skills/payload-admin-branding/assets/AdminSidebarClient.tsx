@@ -77,25 +77,25 @@ export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
       <Link
         key={item.href}
         href={item.href}
-        className={`tabeby-sidebar__item${active ? ' is-active' : ''}`}
+        className={`admin-sidebar__item${active ? ' is-active' : ''}`}
         aria-current={active ? 'page' : undefined}
         title={item.label}
         onClick={closeOnMobile}
       >
         <Icon aria-hidden />
-        <span className="tabeby-sidebar__item-label">{item.label}</span>
+        <span className="admin-sidebar__item-label">{item.label}</span>
       </Link>
     )
   }
 
   return (
     <aside className={`nav${navOpen ? ' nav--nav-open' : ''}`} aria-label="Admin navigation">
-      <div className="tabeby-sidebar">
-        <div className="tabeby-sidebar__header">
-          <span className="tabeby-sidebar__avatar" aria-hidden />
+      <div className="admin-sidebar">
+        <div className="admin-sidebar__header">
+          <span className="admin-sidebar__avatar" aria-hidden />
           <button
             type="button"
-            className="tabeby-sidebar__toggle"
+            className="admin-sidebar__toggle"
             onClick={toggle}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
@@ -103,27 +103,27 @@ export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
           </button>
         </div>
 
-        <nav className="tabeby-sidebar__nav">
+        <nav className="admin-sidebar__nav">
           {renderItem(dashboardItem)}
           {groups.map((group, index) => (
             <div key={group.label ?? index}>
-              <div className="tabeby-sidebar__group-title">{group.label}</div>
+              <div className="admin-sidebar__group-title">{group.label}</div>
               {group.items.map(renderItem)}
             </div>
           ))}
         </nav>
 
-        <div className="tabeby-sidebar__footer">
-          <div className="tabeby-sidebar__user">
-            <span className="tabeby-sidebar__avatar" aria-hidden />
+        <div className="admin-sidebar__footer">
+          <div className="admin-sidebar__user">
+            <span className="admin-sidebar__avatar" aria-hidden />
             <span>
-              <span className="tabeby-sidebar__user-name">{user.name}</span>
-              <span className="tabeby-sidebar__user-role">{user.role}</span>
+              <span className="admin-sidebar__user-name">{user.name}</span>
+              <span className="admin-sidebar__user-role">{user.role}</span>
             </span>
           </div>
-          <Link href="/admin/logout" className="tabeby-sidebar__logout">
+          <Link href="/admin/logout" className="admin-sidebar__logout">
             <LogOut aria-hidden />
-            <span className="tabeby-sidebar__logout-label">Log out</span>
+            <span className="admin-sidebar__logout-label">Log out</span>
           </Link>
         </div>
       </div>

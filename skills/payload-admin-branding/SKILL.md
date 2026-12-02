@@ -38,7 +38,7 @@ The Client Component:
 
 - Desktop (at least 1025px): `.template-default` becomes CSS Grid `var(--nav-width, 260px) minmax(0, 1fr)`, transitioning to `72px minmax(0, 1fr)` when `body[data-sidebar-collapsed='true']`; `aside.nav` is `position: sticky; top: 0; height: 100vh; z-index: 100`. Persist collapse in `localStorage`, sync `--nav-width`, call `useNav().setNavOpen(true)` on desktop mount, and hide Payload's `#nav-toggler`, `.nav__header`, `.nav__mobile-close`, and `.nav__wrap`.
 - Mobile (at most 1024px): a fixed off-canvas drawer (260px, max-width 85vw, z-index 1000, `translateX(-100%)` to `translateX(0)` on `.nav--nav-open`, shadow `0 0 24px rgba(8, 45, 82, 0.25)`). Drive `.nav--nav-open` from `useNav().navOpen`, so Payload's restored `.template-default__nav-toggler-wrapper` hamburger opens the drawer. Call `setNavOpen(false)` on a link click and on a route change at this width; do not keep a second local open state.
-- Anatomy (`.tabeby-sidebar` BEM): `__header` (32x32 icon, uppercase title and subtitle, 30x30 collapse toggle with `ChevronsLeft`/`ChevronsRight` from `lucide-react`), `__nav` (4px scrollbar, uppercase group titles swapped for a 1px divider when collapsed), `__item` (40px expanded with 18x18 slug-mapped Lucide icons and a `Layers` fallback; 44x44 centered collapsed; `.is-active` uses `--sidebar-active-bg` / `--sidebar-active-color` plus a 3px inline-start accent bar), `__footer` (user card with a gradient avatar and role label, logout link with a red hover).
+- Anatomy (`.admin-sidebar` BEM): `__header` (32x32 icon, uppercase title and subtitle, 30x30 collapse toggle with `ChevronsLeft`/`ChevronsRight` from `lucide-react`), `__nav` (4px scrollbar, uppercase group titles swapped for a 1px divider when collapsed), `__item` (40px expanded with 18x18 slug-mapped Lucide icons and a `Layers` fallback; 44x44 centered collapsed; `.is-active` uses `--sidebar-active-bg` / `--sidebar-active-color` plus a 3px inline-start accent bar), `__footer` (user card with a gradient avatar and role label, logout link with a red hover).
 
 ## Unified clean card dashboard
 
@@ -66,7 +66,7 @@ When a custom admin dashboard, collapsible sidebar, or custom `ui` field needs a
 - Collapsed 72px sidebar: `TooltipTrigger` + `Tooltip` on icon-only nav items.
 - Dashboard forms and filters: `ComboBox` / `Select` for search, `DatePicker` / `Calendar` for scheduling, `ToggleButtonGroup` for mode switches, `Tabs` for dashboard views.
 - Overlays and confirmations: `Dialog` / `Modal` / `Menu`.
-- Keep primitives in `'use client'` leaf components; wire `RouterProvider` with Next.js navigation where needed and `I18nProvider` for RTL/localized projects. Install in the target website project only with `pnpm add react-aria-components`.
+- Keep primitives in `'use client'` leaf components; wire `RouterProvider` with Next.js navigation where needed and `I18nProvider` for RTL/localized projects. Install in the target website project only with `pnpm add react-aria-components@1.23.0` (the pin in `versions.json`).
 
 ## Customization tiers
 
@@ -84,7 +84,7 @@ The default modern UI uses tiers 1 to 3. Do not replace list or edit views unles
 
 1. Put `logo.svg` and `icon.svg` in `public/brand/`; create `Logo.tsx` / `Icon.tsx` Server Components (plain `<img>` with `width`, `height`, `alt`); register under `admin.components.graphics` and `admin.meta`; run `pnpm generate:importmap`.
 2. Copy `assets/custom.scss` to `src/app/(payload)/custom.scss`; replace the `--brand-*` palette at the top with `PROJECT.md` values; keep the full elevation scale for both themes.
-3. Copy `assets/AdminSidebar.tsx` and `assets/AdminSidebarClient.tsx` into `src/components/admin/`; register the server file as `admin.components.Nav`; add `lucide-react` at the pinned version; run `pnpm generate:importmap`.
+3. Copy `assets/AdminSidebar.tsx` and `assets/AdminSidebarClient.tsx` into `src/components/admin/`; register the server file as `admin.components.Nav`; add `lucide-react@1.86.0` (the pin in `versions.json`); run `pnpm generate:importmap`.
 4. Copy the dashboard patterns from `assets/DashboardCards.tsx`; register the dashboard component as `admin.components.views.dashboard.Component`; run `pnpm generate:importmap`.
 5. Group collections with `admin.group` (`Content`, `Leads & Bookings`, `Media`, `Settings`), hide technical collections from non-admins with `admin.hidden: ({ user }) => user?.role !== 'admin'`, and order collections in `buildConfig` by editor frequency.
 6. Self-host the brand font (`woff2` in `public/fonts/`, `@font-face` in `custom.scss`, `--font-body` with a system fallback). Include an Arabic-glyph font for Arabic admin users.
