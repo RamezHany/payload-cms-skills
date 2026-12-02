@@ -33,6 +33,12 @@ export function LocaleLanguageSync({ children }: { children?: ReactNode }) {
       return
     }
 
+    // Only follow a language-to-locale sync when the admin language actually
+    // changed. When the editor picked a content locale with no admin translation
+    // (an unpaired locale change), last.language === language; rewriting the URL
+    // here would silently return them to the default locale on the next navigation.
+    if (last === null || last.language === language) return
+
     const locales = config.localization ? config.localization.locales : []
     if (!locales.some((item) => item.code === language)) return
 
