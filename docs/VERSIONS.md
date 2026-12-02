@@ -34,7 +34,7 @@ Drift is `major` or `minor` only. Patches stay in the report and do not count as
 
 [Upstream drift](../.github/workflows/upstream-drift.yml) runs at 06:00 UTC every Monday (`0 6 * * 1`) and on `workflow_dispatch`. The job checks out the repository, sets up Node.js 22, and runs `node scripts/check-upstream.mjs`.
 
-When `drift` is `true`, the job looks for an open issue titled `Upstream drift: re-verify pinned versions`. If that issue exists, it comments with `upstream-report.md`. If it does not, it opens an issue with that title and the report as the body. Patch-only reports and lookup failures do not open an issue. The workflow does not edit `versions.json`.
+When `drift` is `true`, the job searches all states for the most recent issue titled `Upstream drift: re-verify pinned versions`, not just open ones. If a match exists, it reopens the issue when it was closed and comments with `upstream-report.md`; a maintainer may close the issue without bumping `versions.json`, and drift often stays unresolved for weeks, so an open-only search would create a duplicate every Monday. If no match exists, it opens an issue with that title and the report as the body. Patch-only reports and lookup failures do not open an issue. The workflow does not edit `versions.json`.
 
 ## Re-verify and bump
 
