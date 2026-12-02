@@ -22,8 +22,10 @@ if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not set')
 // SDK bump cannot change the event shape. Verified against stripe 23.2.0.
 const stripeClient = new Stripe(secretKey, { apiVersion: '2026-11-18.endive' })
 
-const holdMs = Math.min(Math.max(holdMinutes, 30), 24 * 60) * 60 * 1000
-const expiresAt = Math.floor((Date.now() + holdMs) / 1000)
+// The route computes holdExpiresAt once (31-minute floor) and stores it on the
+// booking before payload.create. Derive expires_at from that exact instant;
+// never call Date.now() here, or the two clocks drift by the create/network latency.
+const expiresAt = Math.floor(new Date(booking.holdExpiresAt).getTime() / 1000)
 
 const session = await stripeClient.checkout.sessions.create({
   mode: 'payment',
@@ -48,7 +50,7 @@ const session = await stripeClient.checkout.sessions.create({
 
 `providers/stripe.ts` exports the provider object as `stripe` (that name is required by `provider-interface.md`), so name the SDK instance `stripeClient`; two `stripe` identifiers in one file are TS2451. Throw at startup when `STRIPE_SECRET_KEY` is missing: `|| ''` builds a client that only fails later with an opaque 401. Pin `apiVersion` to the value matching the `stripe` version in `versions.json` so an SDK bump cannot change the event shape.
 
-`expires_at` is a Unix timestamp in seconds. Stripe rejects a value under 30 minutes or over 24 hours from creation. The default when omitted is 24 hours, which is too long for a slot. Set `holdExpiresAt` to the same instant (`expiresAt * 1000`).
+`expires_at` is a Unix timestamp in seconds. Stripe rejects a value under 30 minutes or over 24 hours from creation. The default when omitted is 24 hours, which is too long for a slot. The route computes one `expiresAt` before the create (floor 31 minutes), stores `holdExpiresAt` as `expiresAt * 1000`, and passes that instant to `createCheckout`; derive `expires_at` from `booking.holdExpiresAt` so both are the same instant and never call `Date.now()` inside the provider.
 
 `session.url` is the redirect. `session.id` is `providerRef`.
 
