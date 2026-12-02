@@ -95,7 +95,9 @@ The client query key is `bookingKeys.slots(serviceId, date)`. Set `staleTime: 0`
 
 ## Hold
 
-`POST /api/bookings` body, parsed with the same schema on the server:
+`POST /api/bookings` body, parsed with the same schema on the server. The request also carries a Turnstile token in the body and an `Idempotency-Key` header (a client-generated UUID).
+
+Guard this public route before any hold or gateway session is created. Reuse `verifyTurnstile` from the `payload-integrations` skill and the `clientIp`, `hashIp`, and per-IP limiter pattern from the `payload-forms-crm` skill. Hash the IP with SHA-256 and `LEAD_IP_HASH_SALT`; never store or log the raw IP. If the salt or the Turnstile secret is missing, refuse the request.
 
 ```ts
 const bookingRequestSchema = z.object({
@@ -106,25 +108,37 @@ const bookingRequestSchema = z.object({
   phone: z.e164(),
   locale: z.enum(locales),
   provider: z.enum(['paymob', 'kashier', 'fawry', 'stripe', 'paypal', 'tap']),
+  turnstileToken: z.string().min(1).max(2048),
 })
 ```
 
 `locales` comes from `src/i18n/locales.ts`. Ignore any amount, currency, or price in the body.
 
-1. Re-run the slot check for `startsAt`. If it is not available, return 409 `{ error: 'slot_taken' }`.
-2. Require `provider` to be in `enabledProviders`.
-3. Copy `amountMinor` and `currency` from the service.
-4. Set `publicToken` from `randomBytes(32).toString('base64url')`.
-5. Set `slotKey` to `` `${resource}:${new Date(startsAt).toISOString()}` ``.
-6. Set `holdExpiresAt` from the table below.
-7. `payload.create` the booking with `status: 'pending_payment'`.
-8. Call `createCheckout`. Save `providerRef`. Return `{ redirectUrl }`.
+1. Read the client IP with `clientIp` and hash it with `hashIp`. If either returns null, return 503 `{ error: 'unavailable' }`.
+2. Verify the token with `verifyTurnstile(turnstileToken, ip)`. On failure return 400 `{ error: 'verification_failed' }` with a translated message. Do not create a booking or a checkout session.
+3. Apply a per-IP rate limit: count bookings with the same salted hash created inside a short window through the Local API (`overrideAccess: true`). When the count reaches the limit, return 429 `{ error: 'rate_limited' }` with a translated error, and do not create a booking or a checkout session.
+4. Require the `Idempotency-Key` header. When a booking already stores that key, return its saved `{ redirectUrl }` instead of creating a second hold or gateway session. Reject a missing key with 400.
+5. Re-run the slot check for `startsAt`. If it is not available, return 409 `{ error: 'slot_taken' }`.
+6. Require `provider` to be in `enabledProviders`.
+7. Copy `amountMinor` and `currency` from the service.
+8. Set `publicToken` from `randomBytes(32).toString('base64url')`.
+9. Set `slotKey` to `` `${resource}:${new Date(startsAt).toISOString()}` ``.
+10. Set `holdExpiresAt` from the table below.
+11. `payload.create` the booking with `status: 'pending_payment'`, storing the IP hash and the idempotency key.
+12. Call `createCheckout`. Save `providerRef`. Return `{ redirectUrl }`.
 
 If create throws, `find` by `slotKey`. When no row exists, return 500 and stop. When a row exists:
 
 1. If it is `pending_payment` and `holdExpiresAt` is in the past, compare-and-set it to `expired` with `slotKey: expired:${id}` and `where` including that id, `status === pending_payment`, and `holdExpiresAt < now`.
 2. If `docs.length === 1`, retry the create once.
 3. Otherwise return 409. Do not retry again.
+
+### Hold guard Done when
+
+- [ ] A failed Turnstile check returns a translated error and creates no booking and no checkout session
+- [ ] Repeated hold requests from one IP reach the per-IP limit, return a translated error, and create no further booking or gateway session
+- [ ] A repeated `Idempotency-Key` returns the stored `redirectUrl` without a second hold or gateway session
+- [ ] The raw client IP is never stored or logged; only the salted hash is kept
 
 ### Hold length
 
