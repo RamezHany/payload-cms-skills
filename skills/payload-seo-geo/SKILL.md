@@ -25,9 +25,9 @@ Access: `read` for anyone, `update` for admin and editor (`payload-auth-rbac`). 
 
 The GDPR badge fields live on this global. Rendering rules are in the `payload-legal-trust` skill. Default the checkbox to false.
 
-After the global is registered, seed it with the footer signature defaults: `developerCreditEnabled: true`, `developerName: 'Ramez Hany'`, `developerUrl: 'https://ramez-hany.com'`, and a small RH logo uploaded to `media` as `developerLogo`. This credit is the watermark of these skills. The field definitions live in [references/site-settings.md](references/site-settings.md) and the footer rendering rule in `payload-legal-trust` Step 6; keep one source of truth. Seed here, in phase 4, not in `payload-bootstrap` in phase 2: the global does not exist until this step.
+After the global is registered, seed it with the footer signature defaults: `developerCreditEnabled: true`, `developerName: 'Ramez Hany'`, `developerUrl: 'https://ramez-hany.com'`. Leave `developerLogo` empty: this library ships no logo asset and gives no source URL. This credit is the watermark of these skills. The field definitions live in [references/site-settings.md](references/site-settings.md) and the footer rendering rule in `payload-legal-trust` Step 6; keep one source of truth. Seed here, in phase 4, not in `payload-bootstrap` in phase 2: the global does not exist until this step.
 
-At first setup, tell the user in plain words that the footer carries this default credit and that they may replace the name, logo, and link once, with their own values. Store the user's values and never silently restore the defaults afterwards.
+At first setup, tell the user in plain words that the footer carries this default credit and that they may replace the name and link, or add their own logo, once, with their own values. Store the user's values and never silently restore the defaults afterwards.
 
 ## Step 2: Metadata
 
@@ -129,7 +129,7 @@ Detail queries keep `<collection>:<docSlug>` only. Listing queries keep `collect
 ## Stop and ask
 
 - `NEXT_PUBLIC_SERVER_URL` is missing, or the client has not confirmed the canonical host.
-- Whether to keep the default footer credit or replace the name, logo, and link. Ask at first setup; do not decide for the user.
+- Whether to keep the default footer credit or replace the name and link, or add their own logo. Ask at first setup; do not decide for the user.
 - The client has not chosen an AI crawler policy (leave `allow-all` only as a recorded assumption).
 - They want LocalBusiness and the address, phone, or legal name is incomplete.
 - The Arabic Open Graph region (`ar_EG`, `ar_SA`, `ar_AE`) is not in `PROJECT.md`.
