@@ -19,7 +19,7 @@ These rules override any instinct to improvise. When a rule and a task conflict,
 
 ## 2. Shell use
 
-Allowed commands, run from the project root only:
+Allowed commands, run from the project root except the scaffolders noted below:
 
 | Purpose | Commands |
 | --- | --- |
@@ -28,12 +28,15 @@ Allowed commands, run from the project root only:
 | Next.js | `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint` |
 | Checks | `pnpm tsc --noEmit`, `pnpm test`, `pnpm exec playwright test`, `pnpm exec vitest run` |
 | Git | `git status`, `git diff`, `git add`, `git commit`, `git switch -c`, `git log` |
-| Scaffolding | `npx create-payload-app`, `npx degit` (only as written in a skill) |
+| Scaffolding | `npx create-payload-app`, `pnpm create next-app`, `npx degit` (only as written in a skill) |
+| Setup (once per project) | `pnpm exec playwright install chromium` (writes to the Playwright cache in the home directory) |
+
+Three exceptions to the rules below: `npx create-payload-app` and `pnpm create next-app` run from the parent folder of the new project, not the project root. `pnpm exec playwright install chromium` writes to the browser cache in the home directory. These are the only commands allowed to run outside the project root or write outside the project folder.
 
 Forbidden:
 
 - Writing scripts (Python, Node, PowerShell, Bash) to search code, patch files, rename in bulk, inspect the system, or "explore". Use the editor's search, read, and edit tools instead.
-- Any command that reads or writes outside the project folder, including the home directory, other projects, system folders, and global config.
+- Any command that reads or writes outside the project folder, including the home directory, other projects, system folders, and global config, except the three setup exceptions above.
 - Global installs (`npm i -g`, `pip install`), `sudo`, piping downloads into a shell (`curl ... | sh`), changing system settings.
 - Installing a language runtime or tool the project does not already use.
 - Deleting files outside `node_modules`, `.next`, and test output folders without the task requiring it.

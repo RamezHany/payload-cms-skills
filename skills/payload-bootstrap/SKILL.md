@@ -16,6 +16,7 @@ Start from the official template every time. It already contains working live pr
 | --- | --- |
 | A. New site | Step 1 (template) |
 | B. Existing Next.js app, already refactored by `project-architecture` | Step 2 (add to existing app) |
+| C. Migrated from Vite, CRA, or Lovable (migration playbook complete) | Step 2 (add to existing app) |
 | D. Payload already installed | Skip to Step 4 (data model) |
 
 ## Step 1: New site from the template

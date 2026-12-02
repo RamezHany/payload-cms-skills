@@ -12,7 +12,7 @@ This is a Payload CMS 3 + Next.js website. Before any task:
 - Never write throwaway scripts (Python, Node, shell) to search, patch, or explore. Use the editor's search and edit tools.
 - Never run commands outside this project folder.
 - Never print, commit, or log secrets. Use `.env.example` for variable names.
-- Stop after two failed attempts at the same fix. Record the blocker in `PROJECT.md` and change approach or move on.
+- Stop after three failed attempts on one problem. Write an entry under `## Blockers` in `PROJECT.md` with the error output, what you tried, and your best hypothesis, then change approach or move to the next independent task.
 - Never push to `main` or `master`. Work on a feature branch.
 - Before saying a task is done, run the checks in the skill's "Done when" list and report the results.
 
