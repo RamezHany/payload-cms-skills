@@ -85,7 +85,7 @@ Other skills add their own variables to this file. Generate secrets with `node -
 ## Step 6: First run
 
 1. `pnpm install`, then `pnpm dev`.
-2. Open `http://localhost:3000/admin` and create the first user. That user gets the highest role defined by `payload-auth-rbac`.
+2. Open `http://localhost:3000/admin` and create the first user. The `role` field and its access rules do not exist yet; the `payload-auth-rbac` skill (phase 3) adds them and assigns this user a role. Do not assume a role is set at first login.
 3. In development only, the template's dashboard "Seed your database" button creates demo content. Remove the `beforeDashboard` seed component before production.
 4. Commit: `feat: bootstrap Payload project`.
 
