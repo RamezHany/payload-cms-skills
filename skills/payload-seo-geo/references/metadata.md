@@ -117,7 +117,23 @@ export function isAppLocale(value: string): value is AppLocale {
 
 ## Page metadata
 
-Extend `generateMeta` so it receives the active locale and the locale-free path (`''` for home, `'/posts/hello'` for a post). Return:
+The website template's `generateMeta` accepts only `doc`. Change its signature so it also receives the active `locale` and the locale-free `path` (`''` for home, `'/posts/hello'` for a post), and pass both from every page's `generateMetadata`:
+
+```ts
+export function generateMeta({
+  doc,
+  locale,
+  path,
+}: {
+  doc: Post | Page
+  locale: AppLocale
+  path: string
+}): Metadata {
+  // Build the return object below from locale and path.
+}
+```
+
+Return:
 
 - `title`: the page title only. The layout template adds the site name. Open Graph and Twitter titles are `${pageTitle} | ${siteName}`, because those tags do not use `title.template`.
 - `description`: `meta.description`, then the document excerpt, then `siteDescription`.

@@ -58,8 +58,9 @@ export default async function PostPage({ params }: Args) {
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale, slug } = await params
   if (!hasLocale(routing.locales, locale)) return {}
-  const post = await queryPostBySlug({ slug: decodeURIComponent(slug), locale })
-  return generateMeta({ doc: post })
+  const decodedSlug = decodeURIComponent(slug)
+  const post = await queryPostBySlug({ slug: decodedSlug, locale })
+  return generateMeta({ doc: post, locale, path: `/posts/${decodedSlug}` })
 }
 
 const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: TypedLocale }) => {
