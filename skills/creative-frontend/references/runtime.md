@@ -2,7 +2,22 @@
 
 ## Reduced motion
 
-The locale layout reads the media query once. A client island receives `reducedMotion` as a prop. When it is true:
+The locale layout is an async Server Component and cannot evaluate a media query; `Sec-CH-Prefers-Reduced-Motion` is not sent by default. Do not add `window.matchMedia` to a server file and do not hardcode `false`.
+
+Read the preference inside the client island (`'use client'`). Use `useEffect` so the query only runs in the browser, keep the result in state, and subscribe to `change` so a runtime preference switch is picked up:
+
+```ts
+useEffect(() => {
+  // setReducedMotion is a useState setter in this client island.
+  const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const update = () => setReducedMotion(query.matches)
+  update()
+  query.addEventListener('change', update)
+  return () => query.removeEventListener('change', update)
+}, [])
+```
+
+Or handle it purely in CSS with `@media (prefers-reduced-motion: reduce)`. When reduced motion is active:
 
 - GSAP seeks the timeline to the end and does not play.
 - Lenis is not constructed. Native scroll remains.
