@@ -21,21 +21,26 @@ function classify(pinned, latest) {
 }
 
 async function latestVersion(name) {
-  const response = await fetch(`https://registry.npmjs.org/${name.replace('/', '%2F')}/latest`)
+  const response = await fetch(`https://registry.npmjs.org/${name.replace('/', '%2F')}/latest`, {
+    signal: AbortSignal.timeout(10_000),
+  })
   if (!response.ok) throw new Error(`${name}: registry returned ${response.status}`)
   const body = await response.json()
   return body.version
 }
 
-const rows = []
-for (const [name, pinned] of Object.entries(packages)) {
-  try {
-    const latest = await latestVersion(name)
-    rows.push({ name, pinned, latest, level: classify(pinned, latest) })
-  } catch (error) {
-    rows.push({ name, pinned, latest: 'error', level: 'error', note: error.message })
-  }
-}
+// Run the lookups in parallel. Each entry keeps its own try/catch, so one
+// failed lookup still produces an error row instead of rejecting Promise.all.
+const rows = await Promise.all(
+  Object.entries(packages).map(async ([name, pinned]) => {
+    try {
+      const latest = await latestVersion(name)
+      return { name, pinned, latest, level: classify(pinned, latest) }
+    } catch (error) {
+      return { name, pinned, latest: 'error', level: 'error', note: error.message }
+    }
+  }),
+)
 
 const drifted = rows.filter((row) => row.level === 'major' || row.level === 'minor')
 const failed = rows.filter((row) => row.level === 'error')
