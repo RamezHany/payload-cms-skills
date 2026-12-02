@@ -27,7 +27,7 @@ const expiresAt = Math.floor((Date.now() + holdMs) / 1000)
 
 const session = await stripeClient.checkout.sessions.create({
   mode: 'payment',
-  client_reference_id: booking.publicToken,
+  client_reference_id: booking.providerReference,
   customer_email: booking.email,
   expires_at: expiresAt,
   success_url: returnUrl,
@@ -82,7 +82,7 @@ Catch `constructEvent` errors and return null. The shared webhook handler then r
 
 | Event | Action |
 | --- | --- |
-| `checkout.session.completed` with `payment_status === 'paid'` | Paid. `amount_total` is minor units. `currency` is lowercase. `client_reference_id` is `publicToken` |
+| `checkout.session.completed` with `payment_status === 'paid'` | Paid. `amount_total` is minor units. `currency` is lowercase. `client_reference_id` is `providerReference` |
 | `checkout.session.completed` with `payment_status === 'unpaid'` | Async method. Do not confirm. Wait for `async_payment_succeeded` |
 | `checkout.session.async_payment_succeeded` | Paid, same amount fields |
 | `checkout.session.async_payment_failed` or `checkout.session.expired` | Not paid. Leave the hold to expire |

@@ -24,8 +24,8 @@ Ask which currencies the merchant can charge. Tap is the Gulf path (SAR, AED, QA
 | customer_initiated | `true` |
 | save_card | `false` |
 | description | Service title |
-| metadata.publicToken | `publicToken` |
-| reference.transaction | `publicToken` |
+| metadata.providerReference | `providerReference` |
+| reference.transaction | `providerReference` |
 | reference.order | String booking id |
 | receipt.email and receipt.sms | `false` (our email is the confirmation) |
 | customer | `first_name`, `email`, and `phone` split into the country code and number Tap's customer object requires. Read the create-charge schema for the phone shape before guessing keys |
@@ -100,7 +100,7 @@ Take the `amount` number token from `rawBody` before `JSON.parse` turns it into 
 
 Tap's docs include a sample secret and a sample header value tied to a live-looking charge. Do not copy that secret into `.env`. Build the signed string from a sandbox charge you received, and compare against that delivery.
 
-Confirm only when `status` is `CAPTURED`. Every other status returns 200 and does not confirm. `providerEventId` is `` `${id}:${status}` ``. Match `reference.transaction` to `publicToken`. Compare the amount with `toMinor`.
+Confirm only when `status` is `CAPTURED`. Every other status returns 200 and does not confirm. `providerEventId` is `` `${id}:${status}` ``. Match `reference.transaction` to `providerReference`. Compare the amount with `toMinor`.
 
 The return URL is not verification. Tap's own best-practices page says to confirm from the webhook or from a server-side retrieve. This skill confirms from the verified webhook only.
 

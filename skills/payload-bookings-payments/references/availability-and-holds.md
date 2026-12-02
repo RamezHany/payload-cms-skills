@@ -121,7 +121,7 @@ const bookingRequestSchema = z.object({
 5. Re-run the slot check for `startsAt`. If it is not available, return 409 `{ error: 'slot_taken' }`.
 6. Require `provider` to be in `enabledProviders`.
 7. Copy `amountMinor` and `currency` from the service.
-8. Set `publicToken` from `randomBytes(32).toString('base64url')`.
+8. Set `publicToken` and `providerReference` from two separate `randomBytes(32).toString('base64url')` calls. Keep `publicToken` for the return URL and the status route only; send `providerReference` to the gateway and to Google.
 9. Set `slotKey` to `` `${resource}:${new Date(startsAt).toISOString()}` ``.
 10. Set `holdExpiresAt` from the table below.
 11. `payload.create` the booking with `status: 'pending_payment'`, storing the IP hash and the idempotency key.

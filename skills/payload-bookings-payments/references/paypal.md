@@ -28,15 +28,15 @@ Cache the token in memory until `expires_in` minus 60 seconds. Do not log it. Do
 
 `POST {base}/v2/checkout/orders`
 
-Header `PayPal-Request-Id: {publicToken}` so a retry returns the same order. Header `Content-Type: application/json`. Header `Authorization: Bearer {token}`.
+Header `PayPal-Request-Id: {providerReference}` so a retry returns the same order. Header `Content-Type: application/json`. Header `Authorization: Bearer {token}`.
 
 ```json
 {
   "intent": "CAPTURE",
   "purchase_units": [
     {
-      "custom_id": "<publicToken>",
-      "invoice_id": "<publicToken>",
+      "custom_id": "<providerReference>",
+      "invoice_id": "<providerReference>",
       "amount": { "currency_code": "USD", "value": "150.00" }
     }
   ],
@@ -55,7 +55,7 @@ Header `PayPal-Request-Id: {publicToken}` so a retry returns the same order. Hea
 
 `amount.value` is `toMajor(amountMinor, currency)`. `currency_code` is uppercase. `custom_id` must be 127 characters or fewer; a 32-byte base64url token fits.
 
-Redirect to the `links` entry whose `rel` is `payer-action`. If that rel is absent, use `approve`. Record which rel the sandbox returned in `PROJECT.md` if it is neither, and stop. `providerRef` is the order `id`; also carry that order id in `orderRef` and set `merchantReference` to the `publicToken` on the normalized event, so `findBooking` can match it first.
+Redirect to the `links` entry whose `rel` is `payer-action`. If that rel is absent, use `approve`. Record which rel the sandbox returned in `PROJECT.md` if it is neither, and stop. `providerRef` is the order `id`; also carry that order id in `orderRef` and set `merchantReference` to the `providerReference` on the normalized event, so `findBooking` can match it first.
 
 The approval link can stay valid after our hold. A capture that arrives late uses the late-payment path. Read the sandbox order's expiration instead of assuming a duration.
 
@@ -65,11 +65,11 @@ The browser comes back with PayPal query parameters. Do not capture and do not c
 
 ## Capture
 
-On a verified `CHECKOUT.ORDER.APPROVED` whose order `custom_id` or `invoice_id` matches `publicToken`, and whose booking is still an open hold or a late-payment candidate:
+On a verified `CHECKOUT.ORDER.APPROVED` whose order `custom_id` or `invoice_id` matches `providerReference`, and whose booking is still an open hold or a late-payment candidate:
 
 `POST {base}/v2/checkout/orders/{orderId}/capture`
 
-Header `PayPal-Request-Id: {publicToken}-capture`. JSON body `{}`.
+Header `PayPal-Request-Id: {providerReference}-capture`. JSON body `{}`.
 
 Confirm from that capture when its `status` is `COMPLETED` and the amount matches. If the order was already captured, `GET {base}/v2/checkout/orders/{orderId}` and read the capture on the purchase unit. Do not guess an error name.
 
@@ -111,7 +111,7 @@ There is no published numeric test vector for this call. The sandbox webhook sim
 
 ## Refunds
 
-Do not call `POST /v2/payments/captures/{capture_id}/refund` from the webhook. Read the Payments v2 refund page before an admin action. The capture id to refund is stored as `providerRef` after capture; keep the order id in the separate `orderRef` field instead of overwriting `providerRef` with it. `findBooking` matches `merchantReference` (the `publicToken`) first, so a retried `CHECKOUT.ORDER.APPROVED` still resolves the booking even though `providerRef` now holds the capture id.
+Do not call `POST /v2/payments/captures/{capture_id}/refund` from the webhook. Read the Payments v2 refund page before an admin action. The capture id to refund is stored as `providerRef` after capture; keep the order id in the separate `orderRef` field instead of overwriting `providerRef` with it. `findBooking` matches `merchantReference` (the `providerReference`) first, so a retried `CHECKOUT.ORDER.APPROVED` still resolves the booking even though `providerRef` now holds the capture id.
 
 ## Common errors
 
