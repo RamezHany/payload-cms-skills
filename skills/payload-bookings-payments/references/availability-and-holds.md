@@ -119,27 +119,22 @@ const bookingRequestSchema = z.object({
 1. Read the client IP with `clientIp` and hash it with `hashIp`. If either returns null, return 503 `{ error: 'unavailable' }`.
 2. Verify the token with `verifyTurnstile(turnstileToken, ip)`. On failure return 400 `{ error: 'verification_failed' }` with a translated message. Do not create a booking or a checkout session.
 3. Apply a per-IP rate limit: count bookings with the same salted hash created inside a short window through the Local API (`overrideAccess: true`). When the count reaches the limit, return 429 `{ error: 'rate_limited' }` with a translated error, and do not create a booking or a checkout session.
-4. Require the `Idempotency-Key` header. When a booking already stores that key, return its saved `{ redirectUrl }` instead of creating a second hold or gateway session. Reject a missing key with 400.
+4. Require the `Idempotency-Key` header. Look up a booking with `payload.find({ collection: 'bookings', where: { idempotencyKey: { equals: key } }, depth: 0 })` (Local API, `overrideAccess: true`). When one exists, return its stored `redirectUrl` instead of creating a second hold or gateway session. Reject a missing key with 400. The `idempotencyKey` field must exist and be unique, or this query fails and the replay creates a second booking.
 5. Re-run the slot check for `startsAt`. If it is not available, return 409 `{ error: 'slot_taken' }`.
 6. Require `provider` to be in `enabledProviders`.
 7. Copy `amountMinor` and `currency` from the service.
 8. Set `publicToken` and `providerReference` from two separate `randomBytes(32).toString('base64url')` calls. Keep `publicToken` for the return URL and the status route only; send `providerReference` to the gateway and to Google.
 9. Set `slotKey` to `` `${resource}:${new Date(startsAt).toISOString()}` ``.
 10. Compute one expiry before the create, not inside the provider: `const holdMs = Math.min(Math.max(holdMinutes, 31), 24 * 60) * 60 * 1000` and `const expiresAt = Math.floor((Date.now() + holdMs) / 1000)`. The floor is 31 minutes, one above Stripe's 30-minute minimum, so create and network latency cannot push `expires_at` under the limit. Store `holdExpiresAt` as `new Date(expiresAt * 1000).toISOString()` — the same instant.
-11. `payload.create` the booking with `status: 'pending_payment'`, storing the IP hash and the idempotency key.
-12. Call `createCheckout` and pass that same instant (the created booking carries `holdExpiresAt`; providers must derive `expires_at` from it, never from a fresh `Date.now()`). Save `providerRef`. Return `{ redirectUrl }`.
+11. `payload.create` the booking with `status: 'pending_payment'`, `ipHash`, and `idempotencyKey` from the header. Those fields are defined in `booking-model.md`.
+12. Call `createCheckout` and pass that same instant (the created booking carries `holdExpiresAt`; providers must derive `expires_at` from it, never from a fresh `Date.now()`). Save `providerRef` and `redirectUrl` on the booking, then return `{ redirectUrl }`. A replay reads that saved URL from step 4.
 
 If create throws, `find` by `slotKey`. When no row exists, return 500 and stop. When a row exists:
 
 1. If it is `pending_payment` and `holdExpiresAt` is in the past, compare-and-set it to `expired` with `slotKey: expired:${id}` and `where` including that id, `status === pending_payment`, and `holdExpiresAt < now`. Store that update's result in a distinct variable, for example `freed`; never reuse the `find` result here.
 2. If the compare-and-set in step 1 returned one document (`freed.docs.length === 1`), retry the create once. In every other case return 409. Do not retry again. A confirmed occupant never frees a row, so it returns a clean 409.
 
-### Hold guard Done when
-
-- [ ] A failed Turnstile check returns a translated error and creates no booking and no checkout session
-- [ ] Repeated hold requests from one IP reach the per-IP limit, return a translated error, and create no further booking or gateway session
-- [ ] A repeated `Idempotency-Key` returns the stored `redirectUrl` without a second hold or gateway session
-- [ ] The raw client IP is never stored or logged; only the salted hash is kept
+The hold-guard verification checks are in the `Done when` list of the skill, not here.
 
 ### Hold length
 
