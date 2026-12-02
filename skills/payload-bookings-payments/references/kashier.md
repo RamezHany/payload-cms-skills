@@ -1,5 +1,7 @@
 # Kashier
 
+> Status: not a verified provider (checked 2026-12-02). Kashier does not document the header or body field that carries the order hash for the create-session call. Do not add `kashier` to `enabledProviders` and do not ship a Kashier checkout until that placement is published. See "Order hash" below.
+
 Sources checked: [Payment sessions](https://developers.kashier.io/docs/accept-payments/payment-sessions), [Request hashing](https://developers.kashier.io/docs/direct-api/hashing), [Webhooks](https://developers.kashier.io/docs/webhooks). Use the hosted session. Do not build the legacy query-string checkout, and do not embed the iframe for the first version (the browser `postMessage` success event is forgeable).
 
 ## Credentials the client supplies
@@ -54,7 +56,7 @@ Kashier's session-create note says the amount is coerced to a number before sign
 
 Published vector: path `/?payment=mid-0-1.99.20.EGP` with key `11111` digests to `606a8a1307d64caf4e2e9bb724738f115a8972c27eccb2a8acd9194c357e4bec`.
 
-The create-session curl on the payment-sessions page does not name the header or body field that carries this hash. Read the Create payment session reference before the first call and put the hash where that reference puts it. If the reference still omits it, call the endpoint as published. On an invalid-hash error, stop and ask rather than inventing a header name.
+The create-session curl on the payment-sessions page and the Create payment session API reference do not name the header or body field that carries this order hash. The Request hashing page lists the signed string for "Payment session create" but still does not say where to send the hash. Because the placement is undocumented, Kashier is not a verified provider: do not add `kashier` to `enabledProviders`, do not call the endpoint on an assumption, and do not ship a Kashier checkout. Stop and ask for the documented header or body field name. When Kashier publishes it, add a minimal session example that sets the hash in that exact field and move Kashier back to the supported list. Do not invent a header name.
 
 ## Return URL
 
