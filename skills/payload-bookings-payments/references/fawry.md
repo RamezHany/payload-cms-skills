@@ -1,5 +1,7 @@
 # Fawry
 
+> Status: not a verified provider (checked 2026-12-02). The Fawry charge documentation on `developer.fawrystaging.com` still does not load, so the exact charge-request signature order and amount format are unconfirmed and no published or sandbox vector is available. Do not add `fawry` to `enabledProviders` and do not ship a Fawry charge until the order is confirmed against the current docs and a vector is added. Stop and ask for the documented signature order.
+
 Online card payment uses the charge API with 3DS. The server never sees a card number, expiry, or CVV. Pay at Fawry (a reference the customer pays at a kiosk) is a different product: the payment arrives hours later. Do not enable it unless the client accepts a hold that long.
 
 ## What was checked
@@ -14,13 +16,13 @@ The official field name is `paymentRefrenceNumber` (no second e). When that valu
 
 Format both amounts with exactly two digits (`10.00`) from the numbers in the JSON. `String(10)` produces `10` and will never match. Use `toMajor` after `toMinor` of the received value, and only for EGP (exponent 2). Stop if the account currency is not EGP.
 
-The charge-request signature uses the same construction (plain SHA-256, values concatenated, secure key last, no separator). Fawry's published charge description is:
+The charge-request signature is described as plain SHA-256 with values concatenated and the secure key last, with no separator. The order below comes from a secondary description, not from confirmed Fawry charge docs, so it is not verified:
 
 ```text
 merchantCode + merchantRefNum + customerProfileId (empty when omitted) + paymentMethod + amount (two decimals, such as 10.00) + secureKey
 ```
 
-The charge page on `developer.fawrystaging.com` did not load while this reference was written. Before the first sandbox call, open that charge section and confirm this order. Some community SDKs join the values with commas. Those digests are rejected. There is no `Authorization` header. The signature is the authentication.
+Some community SDKs join the values with commas; those digests are rejected. There is no `Authorization` header; the signature is the authentication. The charge page on `developer.fawrystaging.com` still does not load, so the exact order and amount format cannot be confirmed and no published or sandbox vector exists. Because of that, Fawry is not a verified provider: do not enable it, do not call the charge endpoint on an assumption, and do not ship a Fawry charge. Stop and ask for the documented signature order and amount format. When the docs are reachable, confirm the exact order, add a published or sandbox vector for the digest, and only then move Fawry back to the verified list.
 
 ## Credentials and endpoints
 
