@@ -83,6 +83,8 @@ For each collection the project actually registers, assert the cells below. Skip
 | `header` | editor `updateGlobal` | sales `updateGlobal` |
 | `booking-settings` | admin `updateGlobal` | sales `updateGlobal` |
 
+When `payload-mcp` is enabled, add a principal that is not from `users`: build `req.user` as a `payload-mcp-api-keys` document (`collection: 'payload-mcp-api-keys'`, numeric `id` that matches an existing user id, no `role`). Call Local API `findByID` on `users` and `update` on `services` with `overrideAccess: false` and that user. Both must reject. Do not treat a successful MCP `tools/call` as proof for this case: MCP runs as the key owner; REST authenticates as the key document.
+
 Use draft documents for create, update, and delete checks so required publish fields do not hide an access bug. Use one published post and one draft post for the anonymous `find` check.
 
 An allowed call resolves. A denied call rejects. Do not accept an empty `find` as proof of denial when the access function returns `false`: Payload rejects that operation. A filtered `find` (published-only) resolves and must be asserted by which documents came back.

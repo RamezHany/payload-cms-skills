@@ -51,21 +51,43 @@ export type Role = User['role']
 export const hasRole =
   (...roles: Role[]): Access =>
   ({ req: { user } }) =>
-    Boolean(user && roles.includes(user.role))
+    Boolean(user && user.collection === 'users' && roles.includes(user.role))
 
 export const hasRoleField =
   (...roles: Role[]): FieldAccess =>
   ({ req: { user } }) =>
-    Boolean(user && roles.includes(user.role))
+    Boolean(user && user.collection === 'users' && roles.includes(user.role))
 
 export const adminOrSelf: Access = ({ req: { user } }) => {
-  if (!user) return false
+  if (!user || user.collection !== 'users') return false
   if (user.role === 'admin') return true
   return { id: { equals: user.id } }
 }
 ```
 
-Keep the template's `authenticated`, `authenticatedOrPublished`, and `anyone` helpers. Use `hasRole` for everything role-specific.
+Replace the template's `authenticated` and `authenticatedOrPublished` helpers so they reject non-`users` principals the same way. Keep `anyone` as-is. Use `hasRole` for everything role-specific.
+
+`src/access/authenticated.ts`:
+
+```ts
+import type { Access } from 'payload'
+
+export const authenticated: Access = ({ req: { user } }) =>
+  Boolean(user && user.collection === 'users')
+```
+
+`src/access/authenticatedOrPublished.ts`:
+
+```ts
+import type { Access } from 'payload'
+
+export const authenticatedOrPublished: Access = ({ req: { user } }) => {
+  if (user && user.collection === 'users') return true
+  return { _status: { equals: 'published' } }
+}
+```
+
+An API key from another auth collection (for example `payload-mcp-api-keys`) sets `req.user` to that key document, with `user.collection` equal to the key collection slug. It is not the owner user. Without the `collection === 'users'` check, `adminOrSelf` matches key id N to user id N, and `Boolean(user)` helpers treat the key as a staff user.
 
 ## Step 3: Users collection
 
@@ -188,3 +210,5 @@ csrf: [serverURL],
 - [ ] An editor cannot change their own role (verified by trying it in the admin)
 - [ ] Every collection and global declares all access functions
 - [ ] `csrf`, `cors`, and `serverURL` include the production origin
+- [ ] `hasRole`, `hasRoleField`, `adminOrSelf`, `authenticated`, and `authenticatedOrPublished` all reject `user.collection !== 'users'`
+- [ ] With a `payload-mcp` API key, `GET /api/users/1` and a `PATCH` to a services document both return 403
