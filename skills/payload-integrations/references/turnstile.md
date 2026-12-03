@@ -4,7 +4,7 @@ Official validation: https://developers.cloudflare.com/turnstile/get-started/ser
 
 Official test keys: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 
-The widget package is `@marsidev/react-turnstile` 1.6.3. The component is `Turnstile`. The site key prop is `siteKey`. `onSuccess` receives the token. `options.action`, `options.theme`, and `options.size` are the render options. A ref exposes `reset()`, `getResponse()`, and `isExpired()`. The form in the `payload-forms-crm` skill uses that ref.
+The widget package is `@marsidev/react-turnstile` 1.6.4. The component is `Turnstile`. The site key prop is `siteKey`. `onSuccess` receives the token. `options.action`, `options.theme`, and `options.size` are the render options. A ref exposes `reset()`, `getResponse()`, and `isExpired()`. The form in the `payload-forms-crm` skill uses that ref.
 
 ## Server check
 
