@@ -27,7 +27,7 @@ Read `package.json` and list the top-level folders. Do not install anything to d
 | Empty folder, or no `package.json` | A. New site | `payload-bootstrap` |
 | Next.js app, no `payload` dependency | B. Backend for an existing frontend | `project-architecture` (refactor first), then `payload-bootstrap` |
 | Vite, Create React App, or Lovable export (no `next` dependency) | C. Migrate to Next.js, then add the backend | `project-architecture` (migration playbook) |
-| `payload` dependency present | D. Feature or fix | The feature skill from the routing table |
+| `payload` dependency present | D. Feature or fix | The feature skill from the routing table. Adding a language to a live site is Scenario D: follow `payload-localization` Step 4 item 5 (copy existing field values into `_locales` before drop) and the restore-point / rebuild rules in `payload-deploy-vercel` before migrate. |
 | Brief includes a Figma link | Frontend from design | `figma-handoff`, then scenario A or B |
 
 Record the scenario in `PROJECT.md` under `## Scenario`.
