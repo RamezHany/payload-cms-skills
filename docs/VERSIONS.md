@@ -10,7 +10,10 @@
 | `packages` | Map of npm package name to the pinned version |
 | `watch` | Named policy notes for a bump that needs a migration, not a routine edit |
 
-`watch` is documentation for people and agents. [scripts/check-upstream.mjs](../scripts/check-upstream.mjs) does not read it. The current entry is `payload-v4`: when the `payload` package's `latest` dist-tag reaches 4.x, open a migration issue before changing any skill. The checker notices that event because `payload` is listed in `packages` and a new major sets drift.
+`watch` is documentation for people and agents. [scripts/check-upstream.mjs](../scripts/check-upstream.mjs) does not read it. Current entries:
+
+- `payload-v4`: when the `payload` package's `latest` dist-tag reaches 4.x, open a migration issue before changing any skill. The checker notices that event because `payload` is listed in `packages` and a new major sets drift.
+- `graphql-peer`: `graphql` follows the `peerDependencies` range of the pinned `payload` (3.94.2 declares `graphql: ^16.8.1`). Do not move the pin past that range while Payload stays on 3.x, even when npm `latest` is 17.
 
 ## `npm run check:upstream`
 
@@ -38,7 +41,7 @@ When `drift` is `true`, the job searches all states for the most recent issue ti
 
 ## Re-verify and bump
 
-1. Read the changelog for each drifted package and list breaking changes that affect a skill.
+1. Read the changelog for each drifted package and list breaking changes that affect a skill. Before bumping `graphql`, `next`, `react`, or `sharp`, read the pinned `payload` package's `peerDependencies` on npm and keep the pin inside that range (see the `graphql-peer` watch note). A major drift report for `graphql` is not permission to install 17 while Payload 3 requires `^16.8.1`.
 2. Update the snippets and reference files those changes touch.
 3. In the same pull request, set the new versions and `verifiedAt` in `versions.json`.
 4. Run `npm run validate` and fix every error.
