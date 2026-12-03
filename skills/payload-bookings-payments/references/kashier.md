@@ -30,7 +30,7 @@ Body fields to send:
 | amount | `toMajor(amountMinor, currency)`, for example `"100.00"` |
 | currency | `EGP` or the currency the account can charge |
 | expireAt | `holdExpiresAt` as an ISO timestamp |
-| merchantRedirect | Booking return URL |
+| merchantRedirect | Token-free booking return URL |
 | serverWebhook | `https://<host>/api/webhooks/kashier` |
 | type | `one-time` |
 | allowedMethods | `card,wallet` |

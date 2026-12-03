@@ -25,7 +25,7 @@ Ask which region the merchant account uses. The intention path is `v1/intention/
 
 `POST {apiBase}v1/intention/`
 
-`amount` is integer minor units (cents). `currency` must match the integration. `payment_methods` is the integration id list. `special_reference` is `providerReference` (Paymob returns it as `merchant_order_id`). `notification_url` is the webhook. `redirection_url` is the booking return page.
+`amount` is integer minor units (cents). `currency` must match the integration. `payment_methods` is the integration id list. `special_reference` is `providerReference` (Paymob returns it as `merchant_order_id`). `notification_url` is the webhook. `redirection_url` is the token-free booking return page.
 
 Send one `items` entry with `name` and `amount` (both required when `items` is present). Send `billing_data.phone_number` (required when `billing_data` is present), plus email, first name, and last name. Address keys Paymob's examples include (`apartment`, `floor`, `street`, `building`, `city`, `country`, `state`, `postal_code`) can be `"NA"` when the client does not collect an address. `country` for Egypt in those examples is `EG`.
 

@@ -30,7 +30,7 @@ Ask which currencies the merchant can charge. Tap is the Gulf path (SAR, AED, QA
 | receipt.email and receipt.sms | `false` (our email is the confirmation) |
 | customer | `first_name`, `email`, and `phone` split into the country code and number Tap's customer object requires. Read the create-charge schema for the phone shape before guessing keys |
 | source.id | `src_card` for a card redirect. Use another source id only when the create-charge page lists it for this merchant |
-| redirect.url | Booking return URL. Tap appends `tap_id`. Ignore it for confirmation |
+| redirect.url | Token-free booking return URL. Tap appends `tap_id`. Ignore it for confirmation |
 | post.url | `https://<host>/api/webhooks/tap` |
 
 Redirect to `transaction.url`. `providerRef` is the charge `id` (`chg_...`).
