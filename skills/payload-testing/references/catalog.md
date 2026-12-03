@@ -118,8 +118,13 @@ Run a row only for providers the project enabled. Kashier and Fawry are not veri
 Skip with a reason when the project has no bookings. Otherwise call the provider route twice. Do not add a second idempotency implementation in the test.
 
 1. Create a booking with `status: 'pending_payment'` through the Local API, using the fields in `payload-bookings-payments` references/booking-model.md (`slotKey`, `holdExpiresAt`, `amountMinor`, `currency`, `publicToken`).
-2. Build one webhook request whose signature `verifyWebhook` accepts (use a verified provider's published vector). Mock `after` from `next/server` so it does not run `fulfillBooking`; that callback sends mail and talks to Google, and it throws outside a Next.js request. The booking update itself is synchronous.
+2. Build one webhook request whose signature `verifyWebhook` accepts. Run a row only for providers the project enabled:
+
+   - **Stripe:** Set a test `STRIPE_WEBHOOK_SECRET` in the test env. Build the event as one raw body string and call `stripeClient.webhooks.generateTestHeaderString({ payload: rawBody, secret: process.env.STRIPE_WEBHOOK_SECRET })` on a Stripe SDK client created with a test key ([stripe-node testing helper](https://github.com/stripe/stripe-node#testing-webhook-signing)). Name that client `stripeClient`; the project's provider export is `stripe`. Send the generated header as `stripe-signature` and pass the same `rawBody` string to the route. Do not hand-roll the HMAC.
+   - **Other enabled providers:** Set a test secret for the run and sign the raw body with the provider file's own exported signing or concatenation function. Call the project code; do not copy the algorithm into the test. If that function is not exported yet, export the one the provider file already uses.
+
+   Mock `after` from `next/server` so it does not run `fulfillBooking`; that callback sends mail and talks to Google, and it throws outside a Next.js request. The booking update itself is synchronous.
 3. `POST` the same raw body and headers to `src/app/api/webhooks/<provider>/route.ts` twice.
-4. The booking `status` is `confirmed`. `payment-events` filtered by that `providerEventId` has `totalDocs` of 1. The second response is 200.
+4. The booking `status` is `confirmed`. `payment-events` filtered by the stored `providerEventId` has `totalDocs` of 1. The stored value is prefixed with the provider name, for example `stripe:evt_...`, as Idempotency step 1 of the `payload-bookings-payments` provider interface requires. A filter on the bare gateway id (`evt_...`) returns 0 rows. The second response is 200.
 
 A unique-constraint throw on the second insert is acceptable only if the route catches it, returns 200, and leaves a single row. The spec asserts that outcome.
