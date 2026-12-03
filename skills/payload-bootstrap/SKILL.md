@@ -25,12 +25,14 @@ Start from the official template every time. It already contains working live pr
 2. From the parent folder of the new project, run:
 
 ```bash
-npx create-payload-app@latest --name <project-slug> --template website --db sqlite --db-accept-recommended --agent cursor --use-pnpm
+npx create-payload-app@3.94.2 --name <project-slug> --template website --db sqlite --db-accept-recommended --agent cursor --use-pnpm
 ```
 
 3. If the current folder must be the project root (it only contains `PROJECT.md` and `AGENTS.md`), use `--name app --no-git`, move everything from `app/` (including dotfiles) into the current folder, delete the empty `app/` folder, then run `git init`.
 4. The command writes `AGENTS.md` (or `CLAUDE.md`). Append the rules from the `payload-project-kickoff` AGENTS template to it instead of replacing it.
 5. Run the project normalization in the `project-architecture` skill (Step 2: move globals into `src/globals`).
+
+The `create-payload-app` version matches the `payload` pin in `versions.json`. Never use `@latest`: that tag can scaffold a Payload 4 project that these 3.x skills do not match. When the Payload pin moves, bump both versions in the same pull request.
 
 ## Step 2: Add Payload to an existing Next.js app
 

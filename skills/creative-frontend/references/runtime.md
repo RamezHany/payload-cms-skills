@@ -78,9 +78,9 @@ Load `@rive-app/react-canvas` from the client island. The `.riv` file lives in `
 One command, one name that is already written in `PROJECT.md`:
 
 ```bash
-pnpm dlx shadcn@latest add @magicui/<component>
+pnpm dlx shadcn@4.23.1 add @magicui/<component>
 ```
 
-Replace the registry and the component with the line you recorded. If the command wants to create a full shadcn preset and the project has no `components.json`, stop. Ask before writing that file. The preset is not the design system.
+The CLI version is the `shadcn` pin in `versions.json`. Do not use `@latest`: the registry command shape can change between majors. Replace the registry and the component with the line you recorded. If the command wants to create a full shadcn preset and the project has no `components.json`, stop. Ask before writing that file. The preset is not the design system.
 
 After the file lands, delete any demo-only `fetch` of a font, a tracking pixel, or a remote stylesheet.
