@@ -75,7 +75,10 @@ For each collection the project actually registers, assert the cells below. Skip
 | Collection or global | Allow | Deny |
 | --- | --- | --- |
 | `users` | admin create; a user reads and updates their own document | editor creates a user; a user reads another user; anonymous read |
-| `pages`, `posts`, `legal-pages`, `categories`, `services` | editor create, read, update, delete; anonymous `find` returns a published doc | sales create; anonymous `find` returns a draft |
+| `pages`, `posts` | editor create, read, update, delete; anonymous `find` returns a published doc | sales create; anonymous `find` returns a draft |
+| `legal-pages` | editor create, read, update; admin delete; anonymous `find` returns a published doc | editor delete; sales create; anonymous `find` returns a draft |
+| `categories` | editor create, read, update, delete; anonymous read | sales create |
+| `services` | editor create, read, update, delete; anonymous `find` returns a published doc | sales create; anonymous `find` returns a draft |
 | `media` | editor create; anonymous read | sales create |
 | `leads` | sales read and update | editor read; anonymous create |
 | `bookings` | sales read and update | editor read; anonymous read; sales create |
@@ -86,7 +89,9 @@ For each collection the project actually registers, assert the cells below. Skip
 | `search` | editor update and delete | sales update; sales delete |
 | `booking-settings` | admin `updateGlobal` | sales `updateGlobal` |
 
-When `payload-mcp` is enabled, add a principal that is not from `users`: build `req.user` as a `payload-mcp-api-keys` document (`collection: 'payload-mcp-api-keys'`, numeric `id` that matches an existing user id, no `role`). Call Local API `findByID` on `users` and `update` on `services` with `overrideAccess: false` and that user. Both must reject. Also call Local API `updateGlobal` on `header` and `footer`, `create` on `redirects`, `update` on `forms`, and `delete` on `search` with the same principal; every call must reject. Do not treat a successful MCP `tools/call` as proof for this case: MCP runs as the key owner; REST authenticates as the key document.
+When `payload-mcp` is enabled, create a `users` row with `role: 'mcp-agent'` (after the admin/editor/sales fixtures). With `overrideAccess: false` and that user, assert create and update succeed on `pages`, `posts`, and `legal-pages`; delete on those three is denied; create on `categories` and `leads` is denied; `leads` read is denied.
+
+Also add a principal that is not from `users`: build `req.user` as a `payload-mcp-api-keys` document (`collection: 'payload-mcp-api-keys'`, numeric `id` that matches an existing user id, no `role`). Call Local API `findByID` on `users` and `update` on `services` with `overrideAccess: false` and that user. Both must reject. Also call Local API `updateGlobal` on `header` and `footer`, `create` on `redirects`, `update` on `forms`, and `delete` on `search` with the same principal; every call must reject. Do not treat a successful MCP `tools/call` as proof for this case: MCP runs as the key owner; REST authenticates as the key document.
 
 Use draft documents for create, update, and delete checks so required publish fields do not hide an access bug. Use one published post and one draft post for the anonymous `find` check.
 

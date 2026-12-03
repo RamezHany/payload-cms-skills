@@ -17,10 +17,10 @@ import { revalidateLegalPage, revalidateLegalPageDelete } from './hooks/revalida
 export const LegalPages: CollectionConfig = {
   slug: 'legal-pages',
   access: {
-    create: hasRole('admin', 'editor'),
+    create: hasRole('admin', 'editor', 'mcp-agent'),
     delete: hasRole('admin'),
     read: authenticatedOrPublished,
-    update: hasRole('admin', 'editor'),
+    update: hasRole('admin', 'editor', 'mcp-agent'),
   },
   admin: {
     group: 'Content',
