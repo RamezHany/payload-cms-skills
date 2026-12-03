@@ -10,7 +10,7 @@ Add a route next to the booking hold cron from `payload-deploy-vercel`:
 
 Authenticate with `CRON_SECRET` the same way as `expire-holds`. On success:
 
-1. Read the periods from env or a small config module that mirrors `PROJECT.md` (for example `LEAD_RETENTION_DAYS=365`).
+1. Read the periods from env or a small config module that mirrors `PROJECT.md` (for example `LEAD_RETENTION_DAYS=365`). If `LEAD_RETENTION_DAYS` is missing, empty, or not a positive integer when leads are in scope, log that fact (no row contents) and return 500. Do not skip the purge silently.
 2. For each collection with a period, delete or anonymize rows older than that period:
    - `leads`: delete, or clear name/email/phone/message and set a status such as `purged`.
    - `form-submissions`: delete matching rows (and any linked lead the builder hook created, if that id is stored).
