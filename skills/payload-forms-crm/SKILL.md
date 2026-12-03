@@ -16,11 +16,17 @@ Produces a `leads` collection, one server-rendered submission path, and a CSV ex
 | --- | --- | --- |
 | Who changes the form | A developer, in a deploy | An editor, in the admin |
 | Stored shape | Named fields, status, assignee | `submissionData` pairs, plus whatever you add |
-| Public REST create | Closed. The server action writes through the Local API | Open on `form-submissions` unless you override it |
+| Public REST create | Closed. The server action writes through the Local API | Closed only after the overrides in the form-builder reference |
 | Fits | Contact, quote, and newsletter forms that rarely change | A client who must publish new forms without a developer |
-| Extra cost | A small code change per form | Generic data, a public write endpoint to lock down, and no CRM status until you add fields |
+| Extra cost | Remove the template form builder first (below) | Replace the template plugin call with the locked-down reference config |
 
 Record the choice in `PROJECT.md`. Use the custom path unless the brief says editors create forms themselves. The plugin path is [references/export-and-form-builder.md](references/export-and-form-builder.md).
+
+The website template already registers `formBuilderPlugin` in `src/plugins/index.ts`, ships a `Form` block on pages (`src/blocks/Form/`), and posts from the browser to `POST /api/form-submissions` with public `create`. That endpoint has no Turnstile, no rate limit, and no recipient-token hook. Leaving it in place while you build the custom `leads` path keeps an open public write that sends mail.
+
+**Custom `leads` path:** remove `formBuilderPlugin` from `src/plugins/index.ts`, remove the `Form` / `formBlock` entry from every pages (and posts) `blocks` array, delete `src/blocks/Form/`, then run `pnpm generate:types` and `pnpm payload generate:importmap`. Confirm no page document still references `blockType: 'formBlock'`. Do not leave the plugin registered "just in case".
+
+**Plugin path:** do not keep the template's `formBuilderPlugin({ fields: { payment: false }, formOverrides: { fields } })` call. Replace it with the full config in the form-builder reference (closed `form-submissions` create, `emails` field access, recipient-token `beforeValidate`).
 
 ## Step 2: Leads collection
 
@@ -153,4 +159,6 @@ Turnstile, email, and Sheets variables are defined in the `payload-integrations`
 - [ ] Export downloads a CSV, a cell that started with `=` is prefixed, and `ipHash` is absent
 - [ ] The server log for that create has no `revalidate (` line
 - [ ] A 2 MB file posted through the lead server action is rejected, confirming the 1 MB server-action body limit is the binding one for this path
-- [ ] Retention periods are recorded in `PROJECT.md`, the retention-purge cron is scheduled and authenticated, and the erasure runbook lists leads, form-submissions, bookings, payment-events, Sheet, and mailbox
+- [ ] On the custom `leads` path: `curl -X POST "$SITE/api/form-submissions" -H "Content-Type: application/json" -d '{}'` returns 404 (collection removed) or 403; `src/plugins/index.ts` has no `formBuilderPlugin`; `src/blocks/Form/` is gone
+- [ ] On the plugin path: that same `POST` returns 403 (create closed), and `formOverrides` includes the recipient-token hook from the form-builder reference
+- [ ] Retention periods are recorded in `PROJECT.md`, the retention-purge cron is scheduled and authenticated, and the erasure runbook lists leads, form-submissions (when the plugin path is on), bookings, payment-events, Sheet, and mailbox

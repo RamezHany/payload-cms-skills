@@ -27,7 +27,7 @@ Who can export: `admin` and `sales`, because they can already read every lead. E
 
 ## Form builder plugin
 
-Use this only after Step 1 of `SKILL.md` says editors build forms. Install `@payloadcms/plugin-form-builder` at the same version as `payload`.
+Use this only after Step 1 of `SKILL.md` says editors build forms. The website template already depends on `@payloadcms/plugin-form-builder` at the Payload version; keep that pin (or install it at the same version as `payload` on an add-to-existing app). Replace the template's `formBuilderPlugin({ fields: { payment: false }, formOverrides: { fields } })` entry in `src/plugins/index.ts` with the config below. Do not leave the template call beside a second plugin entry.
 
 ```ts
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
