@@ -24,6 +24,10 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `PREVIEW_SECRET` | no | random | can match production | local random |
 | `CRON_SECRET` | no | random, header-safe | unset unless you invoke the route there | local random |
 | `LEAD_IP_HASH_SALT` | no | long random; required by the lead action and the booking route | can differ from production | local random |
+| `LEAD_RETENTION_DAYS` | no | positive integer from `PROJECT.md` when the retention-purge cron runs; required or the route returns 500 | unset | local test value when exercising the cron |
+| `HSTS_INCLUDE_SUBDOMAINS` | no | `true` only after `PROJECT.md` confirms every subdomain serves HTTPS; otherwise unset | unset | unset |
+| `GOOGLE_DRIVE_FOLDER_ID` | no | Drive archive folder id when Drive upload is enabled | unset | local folder id when testing Drive |
+| `GOOGLE_DRIVE_FULL_SCOPE` | no | `true` only when `PROJECT.md` records a pre-existing folder that needs full `drive`; otherwise unset (default `drive.file`) | unset | unset |
 | `PAYLOAD_MCP_ENABLED` | no | `true` only when the client approved AI write access, else unset | unset | `true` when testing the endpoint locally |
 | `CLOUDINARY_CLOUD_NAME` | no | set | set if preview uploads | set |
 | `CLOUDINARY_API_KEY` | no | set | same rule | set |
