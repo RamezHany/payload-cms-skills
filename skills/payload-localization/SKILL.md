@@ -88,7 +88,7 @@ Skip this step only if `PROJECT.md` says editors must edit one language while th
 
 ## Step 5: Frontend routing with next-intl
 
-Install: `pnpm add next-intl`. Then create the files in [references/next-intl-setup.md](references/next-intl-setup.md):
+Install: `pnpm add next-intl@4.16.2` (the pin in `versions.json`; never use an unpinned add). Then create the files in [references/next-intl-setup.md](references/next-intl-setup.md):
 
 - `src/i18n/routing.ts`, `src/i18n/request.ts`, `src/i18n/messages/<locale>.json`
 - `src/proxy.ts` (Next.js 16 uses `proxy.ts`; do not create `middleware.ts`)
