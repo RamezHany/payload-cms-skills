@@ -50,7 +50,7 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `TAP_SECRET_KEY` | no | live when Tap is enabled | unset | test key |
 | `GOOGLE_AUTH_MODE` | no | `service-account` or `oauth` for Sheets, Drive, and Search Console | unset | local |
 | `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` | no | service-account credential. Leave empty when the mode is oauth | unset | local |
-| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN` | no | oauth credential. Leave empty when the mode is service-account | unset | local |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN` | no | oauth credential for a dedicated website Google account only. Leave empty when the mode is service-account | unset (do not reuse the production refresh token) | separate test-account oauth values, or empty |
 | `GOOGLE_CALENDAR_AUTH_MODE` | no | `service-account` or `oauth`, independent of `GOOGLE_AUTH_MODE` | unset | local |
 | `GOOGLE_CALENDAR_CLIENT_EMAIL`, `GOOGLE_CALENDAR_PRIVATE_KEY` | no | only when the calendar service account is a different key | unset | local |
 | `GOOGLE_CALENDAR_OAUTH_CLIENT_ID`, `GOOGLE_CALENDAR_OAUTH_CLIENT_SECRET`, `GOOGLE_CALENDAR_OAUTH_REFRESH_TOKEN` | no | only when the calendar OAuth user is not the Sheets user | unset | local |
