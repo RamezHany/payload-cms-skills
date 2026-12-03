@@ -154,6 +154,8 @@ Kashier and Fawry variables are deliberately absent: those providers are not ver
 
 `PAYMOB_INTEGRATION_IDS` is a comma-separated list of integration ids whose mode matches the secret key. `GOOGLE_AUTH_MODE` is `service-account` or `oauth` for Sheets, Drive, and Search Console. `GOOGLE_CALENDAR_AUTH_MODE` is the same pair of values and is independent: a site can use a service account for the sheet and OAuth for a personal calendar, or the other way around. Fill only the credential pair for the mode you chose. Calendar override variables stay empty when calendar uses the same account as Sheets. `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY` are the same names as in the `payload-integrations` skill.
 
+Retention and erasure for `bookings` and `payment-events` follow `payload-forms-crm` Step 6 and its retention reference. Record periods in `PROJECT.md` before the privacy page states them.
+
 ## Stop and ask
 
 Stop and write the question under `## Questions` in `PROJECT.md` when any of these is missing:
@@ -195,3 +197,4 @@ Stop and write the question under `## Questions` in `PROJECT.md` when any of the
 - [ ] A sandbox payment completes for each enabled provider
 - [ ] Saving `booking-settings` logs `revalidate (booking-settings)` with only the localized `/book` paths
 - [ ] Saving a booking or a payment event logs no `revalidate` line
+- [ ] Retention periods for bookings and payment-events are in `PROJECT.md` and covered by the `payload-forms-crm` retention-purge cron or erasure runbook

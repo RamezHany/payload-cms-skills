@@ -107,18 +107,23 @@ Leads are not public. Do not add an `afterChange` hook that calls `revalidatePat
 
 Creating a lead must not print a `revalidate (...)` log line.
 
+## Step 6: Retention and erasure
+
+Personal data in `leads`, `form-submissions`, Sheets, notification mail, `bookings`, and `payment-events` must match the retention periods the privacy page will state. Follow [references/retention-and-erasure.md](references/retention-and-erasure.md): a daily authenticated cron that purges or anonymizes rows past the periods in `PROJECT.md`, plus the erasure runbook that lists every copy. The `payload-bookings-payments` skill uses the same runbook for booking and payment rows. Do not skip this step when the site collects leads or bookings.
+
 ## Environment variables
 
 ```bash
 LEAD_IP_HASH_SALT=
 LEAD_NOTIFY_EMAIL=
 LEAD_PHONE_COUNTRY=SA
+LEAD_RETENTION_DAYS=
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=
 GOOGLE_SHEETS_LEAD_ID=
 ```
 
-Turnstile, email, and Sheets variables are defined in the `payload-integrations` skill. `LEAD_PHONE_COUNTRY` is an ISO 3166-1 alpha-2 code from `PROJECT.md`, used only when the visitor did not type an international number.
+Turnstile, email, and Sheets variables are defined in the `payload-integrations` skill. `LEAD_PHONE_COUNTRY` is an ISO 3166-1 alpha-2 code from `PROJECT.md`, used only when the visitor did not type an international number. `LEAD_RETENTION_DAYS` is the purge window from `PROJECT.md` (Step 6).
 
 ## Stop and ask
 
@@ -126,6 +131,7 @@ Turnstile, email, and Sheets variables are defined in the `payload-integrations`
 - Whether sales sees every lead or only assigned leads.
 - Whether editors must build forms without a deploy (Step 1).
 - The consent sentence and the default phone country.
+- Retention periods per category and whether purge means delete or anonymize (Step 6).
 - A form that uploads files. Files do not go through this action (1 MB server-action body). Use the `payload-media` skill.
 
 ## Diagnosis
@@ -147,3 +153,4 @@ Turnstile, email, and Sheets variables are defined in the `payload-integrations`
 - [ ] Export downloads a CSV, a cell that started with `=` is prefixed, and `ipHash` is absent
 - [ ] The server log for that create has no `revalidate (` line
 - [ ] A 2 MB file posted through the lead server action is rejected, confirming the 1 MB server-action body limit is the binding one for this path
+- [ ] Retention periods are recorded in `PROJECT.md`, the retention-purge cron is scheduled and authenticated, and the erasure runbook lists leads, form-submissions, bookings, payment-events, Sheet, and mailbox

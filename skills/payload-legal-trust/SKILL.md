@@ -116,6 +116,7 @@ Optional. When it is empty, the analytics category grants nothing and loads no s
 - [ ] `/en/legal/privacy` and `/ar/legal/privacy` render the matching locale, and the effective date, updated date, and version are visible
 - [ ] Raising `consent-settings.revision` shows the banner again in a browser that had already chosen
 - [ ] A published legal page's log line lists `/<locale>/legal/<slug>` and `/llms.txt` only, plus the legal sitemap tag
+- [ ] Every retention period on the privacy page has a matching purge job or documented anonymize rule from `payload-forms-crm` Step 6
 
 ## Diagnosis
 
