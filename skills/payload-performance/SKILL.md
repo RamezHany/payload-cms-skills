@@ -89,7 +89,7 @@ Most latency on Vercel + Turso comes from the distance between the function and 
 ## Step 8: Third-party scripts
 
 1. Analytics and tags load only after consent (`payload-legal-trust`) and through `next/script` with `strategy="afterInteractive"` or `"lazyOnload"`.
-2. Prefer `@next/third-parties` for Google Analytics and Google Tag Manager.
+2. When `payload-legal-trust` consent is set up, keep its consent-gated loader. Do not put `@next/third-parties` `GoogleAnalytics` or `GoogleTagManager` in the root layout; those components request the tag immediately. Use `@next/third-parties` only on a site with no consent requirement recorded in `PROJECT.md`.
 3. No chat widgets or heatmaps on initial load; load them on interaction.
 
 ## Step 9: Measure
@@ -112,3 +112,4 @@ Most latency on Vercel + Turso comes from the distance between the function and 
 - [ ] Function region matches the Turso region
 - [ ] Lighthouse mobile Performance is 90 or higher on the home page and a post page
 - [ ] No server-only package appears in client bundles
+- [ ] With a fresh browser profile and no consent choice, the network log shows no request to `googletagmanager.com` or `google-analytics.com` (skip only when `PROJECT.md` records no consent requirement)
