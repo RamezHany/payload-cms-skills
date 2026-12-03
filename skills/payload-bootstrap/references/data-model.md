@@ -46,17 +46,17 @@ Standard collections and globals for the sites these skills target. Add only wha
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+import { hasRole } from '@/access/hasRole'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 
 export const Services: CollectionConfig<'services'> = {
   slug: 'services',
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: hasRole('admin', 'editor'),
+    delete: hasRole('admin', 'editor'),
     read: authenticatedOrPublished,
-    update: authenticated,
+    update: hasRole('admin', 'editor'),
   },
   admin: {
     group: 'Content',
