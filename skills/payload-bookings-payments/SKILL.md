@@ -35,7 +35,7 @@ Follow [references/booking-model.md](references/booking-model.md). Summary:
 
 1. On `services`, keep `priceMinor` from the `payload-bootstrap` skill. If an existing collection still has major-unit `price`, replace it with `priceMinor` and do not keep both. Keep `currency` and `durationMinutes`.
 2. Add global `booking-settings`: IANA timezone, weekly hours, slot length, buffer, minimum lead time, max days ahead, blackout dates, default currency, enabled providers, hold minutes, calendar resource id.
-3. Add collection `bookings` with `slotKey` (unique), status union, `publicToken`, money fields, and provider fields.
+3. Add collection `bookings` with `slotKey` (unique), status union, `publicToken` (status token) and `providerReference` (gateway order reference), `ipHash` (indexed), `idempotencyKey` (unique and indexed), `redirectUrl`, money fields, and provider fields. The three hold fields have admin-only field access; their exact definitions are in the booking-model reference.
 4. Add collection `payment-events` with unique `providerEventId`. Store ids, amount, currency, and outcome only.
 5. Access follows the matrix in the `payload-auth-rbac` skill. Public create happens only in the route handler, which uses the Local API. `create` on the collection stays closed.
 6. Run `pnpm generate:types`.
@@ -185,7 +185,11 @@ Stop and write the question under `## Questions` in `PROJECT.md` when any of the
 
 ## Done when
 
-- [ ] `pnpm generate:types` succeeds with `bookings`, `payment-events`, and `booking-settings`
+- [ ] `pnpm generate:types` succeeds with `bookings`, `payment-events`, and `booking-settings`; the generated `bookings` type includes `ipHash`, `idempotencyKey`, `redirectUrl`, and `providerReference`
+- [ ] A failed Turnstile check returns a translated error and creates no booking and no checkout session
+- [ ] Repeated hold requests from one IP reach the per-IP limit, return a translated error, and create no further booking or gateway session
+- [ ] A repeated `Idempotency-Key` returns the stored `redirectUrl` without a second hold or gateway session
+- [ ] The raw client IP is never stored or logged; only the salted hash is kept
 - [ ] Two browsers posting the same slot: one hold, one 409, and one `bookings` row with that `slotKey`
 - [ ] Replaying one verified webhook confirms once: one `payment-events` row, one confirmation email, one calendar event
 - [ ] A tampered signature returns 401 or 400 and does not change `bookings` or `payment-events`

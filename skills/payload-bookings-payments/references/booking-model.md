@@ -69,6 +69,39 @@ Slug `bookings`. Group `Leads & Bookings`. No versions. No drafts.
 | calendarEventId | text | |
 | meetUrl | text | |
 | notes | textarea | Sales may edit this |
+| ipHash | text, required, index | Salted SHA-256 of the client IP. Never store the raw IP. Admin-only field access |
+| idempotencyKey | text, required, unique, index | Client `Idempotency-Key` UUID from the hold route. Replays are found by this field. Admin-only field access |
+| redirectUrl | text | Checkout URL saved so a replay returns the same URL without a second gateway session. Admin-only field access |
+
+Add the three hold fields with this shape:
+
+```ts
+{
+  name: 'ipHash',
+  type: 'text',
+  required: true,
+  index: true,
+  access: { read: hasRoleField('admin'), update: () => false },
+  admin: { readOnly: true, position: 'sidebar' },
+},
+{
+  name: 'idempotencyKey',
+  type: 'text',
+  required: true,
+  unique: true,
+  index: true,
+  access: { read: hasRoleField('admin'), update: () => false },
+  admin: { readOnly: true, position: 'sidebar' },
+},
+{
+  name: 'redirectUrl',
+  type: 'text',
+  access: { read: hasRoleField('admin'), update: () => false },
+  admin: { readOnly: true, position: 'sidebar' },
+},
+```
+
+The hold route writes these with `getPayloadClient()` and the default `overrideAccess: true`, so field access does not block server writes. A `where` on `idempotencyKey` or `ipHash` needs the field to exist in the schema; otherwise Payload fails the query, and a create silently drops the value.
 
 `GET /api/bookings/status?token=` authenticates with `publicToken` alone, so keep it secret. Never send it to a gateway or to Google: use `providerReference` for Stripe `client_reference_id`, PayPal `custom_id`/`invoice_id`, the Kashier `order`, Fawry `merchantRefNum`/`customerProfileId`, Paymob `special_reference`, Tap `reference.transaction`, and the Google conference `requestId`. In the generated project, `publicToken` appears only in the return-URL builder and the status handler.
 
@@ -83,7 +116,7 @@ access: {
 },
 ```
 
-Field `update` access is `hasRoleField('admin')` on `status`, `amountMinor`, `currency`, `provider`, `providerRef`, `publicToken`, `providerReference`, `slotKey`, `holdExpiresAt`, `startsAt`, `endsAt`, `calendarEventId`, and `meetUrl`. Sales can change `notes` in the admin and cannot mark a booking paid. Cancellation is an admin action in this skill: set `status` to `cancelled` and move `slotKey` to `expired:${id}` in the same update so the unique key is free. Do not refund inside that update.
+Field `update` access is `hasRoleField('admin')` on `status`, `amountMinor`, `currency`, `provider`, `providerRef`, `publicToken`, `providerReference`, `slotKey`, `holdExpiresAt`, `startsAt`, `endsAt`, `calendarEventId`, and `meetUrl`. `ipHash`, `idempotencyKey`, and `redirectUrl` use `hasRoleField('admin')` for read and `() => false` for update; the hold route writes them with the default `overrideAccess: true`. Sales can change `notes` in the admin and cannot mark a booking paid. Cancellation is an admin action in this skill: set `status` to `cancelled` and move `slotKey` to `expired:${id}` in the same update so the unique key is free. Do not refund inside that update.
 
 Do not add an `afterChange` revalidation hook. This collection regenerates no routes.
 
