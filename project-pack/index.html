@@ -130,7 +130,7 @@ This is a Payload CMS 3 + Next.js website. Before any task:
 - Never write throwaway scripts (Python, Node, shell) to search, patch, or explore. Use the editor's search and edit tools.
 - Never run commands outside this project folder.
 - Never print, commit, or log secrets. Use \`.env.example\` for variable names.
-- Stop after two failed attempts at the same fix. Record the blocker in \`PROJECT.md\` and change approach or move on.
+- Stop after three failed attempts on one problem. Write an entry under \`## Blockers\` in \`PROJECT.md\` with the error output, what you tried, and your best hypothesis, then change approach or move to the next independent task.
 - Never push to \`main\` or \`master\`. Work on a feature branch.
 - Before saying a task is done, run the checks in the skill's "Done when" list and report the results.
 
@@ -233,7 +233,7 @@ ${check(on('llms'), 'Summarize with AI footer links and \`/llms.txt\`')}
 
 ## Services and accounts
 
-Record which accounts exist. Never write secret values here; secrets go in \`.env.local\` and the hosting dashboard.
+Record which accounts exist. Never write secret values here; secrets go in \`.env\` and the hosting dashboard.
 
 | Service | Account owner | Status |
 | --- | --- | --- |
@@ -254,7 +254,7 @@ ${phases()}
 
 ## Invalidation map
 
-One row per collection and global. Writes per save = paths revalidated x locales. Only a layout-rendered global may use the path cell \`layout\`. Trigger is \`publish\`, \`create\`, \`update\`, or \`any\`. Copy rows from the feature skills. The trace spec in the payload-testing skill reads this table.
+One row per collection and global. Writes per save = paths revalidated x locales. Only a layout-rendered global may use the path cell \`layout\`. Trigger is \`publish\`, \`create\`, \`update\`, or \`any\`. Copy rows from the feature skills. Delete nothing that a feature added. The trace spec in the \`payload-testing\` skill reads this table.
 
 Locales: ${line(value('locales'))}
 

@@ -196,6 +196,25 @@ function checkOsSpecificCommands() {
   }
 }
 
+// The project pack builds AGENTS.md and PROJECT.md from its own copy of the
+// kickoff rules. These two lines changed once and the pack kept the old text.
+// Compare the rule lines so both entry points stay in sync.
+const PACK_RULE_PATTERNS = [/^- Stop after /, /^Record which accounts exist\./]
+function checkProjectPack() {
+  const packPath = join(ROOT, 'project-pack', 'index.html')
+  if (!existsSync(packPath)) return
+  const pack = readText(packPath).replace(/\\`/g, '`')
+  const templateDir = join(ROOT, 'skills', 'payload-project-kickoff', 'assets')
+  for (const name of ['AGENTS.template.md', 'PROJECT.template.md']) {
+    for (const line of readText(join(templateDir, name)).split('\n')) {
+      if (!PACK_RULE_PATTERNS.some((pattern) => pattern.test(line))) continue
+      if (!pack.includes(line)) {
+        errors.push(`project-pack/index.html: out of sync with ${name}: ${line}`)
+      }
+    }
+  }
+}
+
 if (!existsSync(SKILLS_DIR)) {
   console.error('skills/ directory not found')
   process.exit(1)
@@ -217,6 +236,7 @@ const results = skillDirs.map((dir) => checkSkill(dir, skillNames)).filter(Boole
 checkEnglishOnly()
 checkRootLinks()
 checkOsSpecificCommands()
+checkProjectPack()
 
 console.log('Skill                              Lines  ~Tokens')
 for (const { name, lines, tokens } of results) {
