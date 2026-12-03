@@ -144,7 +144,7 @@ Keep this order. Adding the access block before the backfill leaves no user able
 1. Every collection and global declares all of `create`, `read`, `update`, `delete` explicitly. Never rely on defaults.
 2. Public forms never get `create: anyone` on a collection when a server action can create the document with the Local API. Keep `create` restricted and let the server action write after validation.
 3. Hide technical collections from the sidebar for non-admins: `admin: { hidden: ({ user }) => user?.role !== 'admin' }`.
-4. In server code that runs for a visitor or a logged-in user, pass `overrideAccess: false` and `user` to the Local API.
+4. In server code that runs for a visitor or a logged-in user, pass `overrideAccess: false` and `user` to the Local API **for reads and for writes on behalf of an authenticated user**. A validated public write is the exception: a server action with no logged-in user validates the input, then calls `payload.create` with the Local API default (`overrideAccess: true`). Do not pass a visitor as `user` or force `overrideAccess: false` for that write, or a closed `create` rule rejects the lead form. This is the same rule as the Local API access section in `project-architecture`.
 
 ## Step 5: Request security
 
