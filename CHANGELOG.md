@@ -4,13 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [1.3.0] - 2026-12-03
 
-Features and fixes from the 68 reviewed issues #11 to #78 (PRs #79 to #147).
+Features and fixes from the 68 reviewed issues #11 to #78 (PRs #79 to #147), plus the audit-fix pass for issues #148 to #175 (PRs #177 to #204).
 
 ### Added
 
 - Footer signature defaults in `site-settings`, a one-time first-setup choice, and a final presence check (#11).
 - A collapsible custom admin sidebar and a unified card dashboard, with starter assets registered through `admin.components.Nav` and `admin.components.views.dashboard.Component` (#29).
 - React Aria Components as the recommended accessible primitive layer for admin and frontend controls (#30).
+- The optional `mcp-agent` role for `payload-mcp`, defined in `payload-auth-rbac` (#167).
 
 ### Changed
 
@@ -19,6 +20,13 @@ Features and fixes from the 68 reviewed issues #11 to #78 (PRs #79 to #147).
 - Narrowed the Local API access rule for validated public writes and aligned the core setup instructions (#73, #77).
 - Hardened the validator (required metadata, inline paths, portable commands, malformed links) and the weekly drift workflow (#28, #70, #71, #72, #78).
 - Aligned wording and examples across SEO and GEO, forms and legal pages, media, deploy, and testing (#74, #75, #76, #77).
+- Seeded footer signature defaults in phase 4 with `payload-seo-geo`, after `site-settings` exists, and made the signature logo optional (#148, #149).
+- Refreshed pins to Payload 3.94.2 and Next 16.5.0, pinned scaffold and starter packages to `versions.json`, and aligned package, changelog, and MCP versions (#150, #162, #164, #175).
+- Used `resolveServerURL` for every server-side origin (#151).
+- Narrowed the `overrideAccess: false` rule, let admins write media, and stated the real cause of the services read error (#163, #172, #174).
+- Hardened the validator and library MCP server: scoped inline paths, portable Windows commands, and replies to invalid JSON-RPC batches (#156, #157, #171).
+- Synced Project Pack rules with the current setup and added the missing image-transform and IP-hash-salt env rows (#166, #173).
+- Aligned the admin starter with the default custom Nav and dashboard, nav groups, the mobile drawer, and all 21 elevation steps (#158 to #161).
 
 ### Fixed
 
@@ -31,6 +39,12 @@ Features and fixes from the 68 reviewed issues #11 to #78 (PRs #79 to #147).
 - MCP least-privilege API keys, JSON-RPC batch replies, and `list_skills` handling of folders without `SKILL.md` (#51, #67, #68).
 - Revalidation factories, Vitest server-only aliasing, the expire-holds cron helper, Mux CSP sources, and webhook body reads (#52 to #56).
 - Project Pack downloads, validator malformed escapes, drift issue de-duplication, and upstream request timeouts (#69 to #72).
+- Booking holds: added the missing schema fields, checked the per-IP rate limit before Turnstile, and verified holds with a dedicated Turnstile action (#152 to #154).
+- Removed `schedulePublish` and the nonexistent jobs cron pointer from live preview (#165).
+- Built the Stripe client lazily inside provider calls (#168).
+- Required a unique prefixed `providerEventId` and checked the provider before refunds (#169).
+- Kept `publicToken` out of gateway return URLs (#170).
+- Disabled unverified Kashier and Fawry (#155).
 
 ## [1.2.2] - 2026-11-20
 
