@@ -179,13 +179,20 @@ The `escapeSpreadsheet` helper lives in the `payload-forms-crm` skill. If this f
 ## Drive
 
 ```ts
+const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive'
 
 export async function uploadToSharedDrive(filename: string, mimeType: string, body: Buffer): Promise<string | null> {
   const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID
   if (!folderId) return null
 
-  const client = drive({ version: 'v3', auth: googleAuth([DRIVE_SCOPE]) })
+  const mode = process.env.GOOGLE_AUTH_MODE
+  const scope =
+    mode === 'oauth' && process.env.GOOGLE_DRIVE_FULL_SCOPE !== 'true'
+      ? DRIVE_FILE_SCOPE
+      : DRIVE_SCOPE
+
+  const client = drive({ version: 'v3', auth: googleAuth([scope]) })
   const created = await client.files.create({
     supportsAllDrives: true,
     fields: 'id',
@@ -196,13 +203,16 @@ export async function uploadToSharedDrive(filename: string, mimeType: string, bo
 }
 ```
 
-In `service-account` mode, `folderId` is a folder inside a Shared Drive, and the service account is a member of that drive (Contributor or Content manager). `supportsAllDrives: true` is required for shared drives (`drive.files.create` in `@googleapis/drive` 27.1.0). Uploading with no parent lands in the service account's My Drive, which has no quota and returns a storage error. In `oauth` mode, `folderId` is any folder that user can write, including My Drive. Keep `supportsAllDrives: true` so a Shared Drive folder still works.
+In `oauth` mode, default to `drive.file`. Create the archive folder with that same token (or set `GOOGLE_DRIVE_FOLDER_ID` to a folder the app created) so the refresh token cannot read or delete the rest of the account. Set `GOOGLE_DRIVE_FULL_SCOPE=true` only when `PROJECT.md` records that the folder must be a pre-existing human-created folder that needs full `drive`.
+
+In `service-account` mode, `folderId` is a folder inside a Shared Drive, and the service account is a member of that drive (Contributor or Content manager). `supportsAllDrives: true` is required for shared drives (`drive.files.create` in `@googleapis/drive` 27.1.0). Uploading with no parent lands in the service account's My Drive, which has no quota and returns a storage error. Keep `supportsAllDrives: true` so a Shared Drive folder still works.
 
 Do not use this for images on the public site. Those use the `payload-media` skill. Drive here is for an export file or a lead attachment the client asked to archive.
 
 ## Search Console
 
 ```ts
+const WEBMASTERS_READONLY_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly'
 const WEBMASTERS_SCOPE = 'https://www.googleapis.com/auth/webmasters'
 
 export async function topQueries(): Promise<{ query: string; clicks: number; impressions: number }[]> {
@@ -215,7 +225,7 @@ export async function topQueries(): Promise<{ query: string; clicks: number; imp
   start.setUTCDate(start.getUTCDate() - 28)
   const day = (date: Date) => date.toISOString().slice(0, 10)
 
-  const client = searchconsole({ version: 'v1', auth: googleAuth([WEBMASTERS_SCOPE]) })
+  const client = searchconsole({ version: 'v1', auth: googleAuth([WEBMASTERS_READONLY_SCOPE]) })
   const response = await client.searchanalytics.query({
     siteUrl,
     requestBody: {
@@ -244,7 +254,7 @@ export async function submitSitemap(feedpath: string): Promise<void> {
 
 `searchanalytics.query` and `sitemaps.submit` are the method names on `@googleapis/searchconsole` 11.0.1. `requestBody`, `siteUrl`, and `feedpath` match that package's types. `rowLimit` max is 25000; this widget asks for 10. Query dates are Pacific Time on Google's side; shifting the window back three days avoids an empty "today".
 
-Read-only widgets can use `https://www.googleapis.com/auth/webmasters.readonly` instead of `webmasters`. Sitemap submit requires `webmasters`. Pass only that call's scope to `googleAuth`. For `oauth`, the refresh token must have been minted with that same scope, or Google rejects the call. Do not reuse a Drive-scoped client for Search Console.
+The query widget uses `webmasters.readonly` only. Sitemap submit uses `webmasters`. Pass only that call's scope to `googleAuth`. For `oauth`, mint a refresh token with `webmasters.readonly` by default; add `webmasters` only when sitemap submit is enabled, or mint a separate token for submit. Do not reuse a Drive-scoped client for Search Console.
 
 Render `topQueries()` from a server component behind admin auth. Cache it with `unstable_cache` and a tag that is not shared with content queries, for example `search-console-widget`, and revalidate that tag on a timer (`revalidate: 86400`) rather than on every lead or post save. Do not call `revalidatePath` for this widget.
 

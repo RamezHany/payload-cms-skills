@@ -38,6 +38,8 @@ Sheets, Drive, and Search Console share one mode. Calendar chooses its own mode 
 
 Enable the Google Sheets API, Google Drive API, and Google Search Console API on the Cloud project. For `service-account`, create a JSON key, copy `client_email` and `private_key`, then delete the downloaded file. For `oauth`, create an OAuth client and mint one refresh token offline with the scopes below. Do not build a consent screen in the website unless the client asks. Never commit either credential.
 
+For `oauth`, mint the refresh token with a **dedicated** Google account for the website (for example `website@<client-domain>` or a new Gmail used only for this site). Share only the target sheet, Drive folder, and Search Console property with that account. Do not mint from the owner's personal Gmail that holds unrelated files. Put the production refresh token only in the Vercel Production environment. Preview and local use a separate test account (or stay unset).
+
 ```bash
 GOOGLE_AUTH_MODE=service-account
 GOOGLE_CLIENT_EMAIL=
@@ -56,11 +58,12 @@ Request only the scopes the project uses:
 | Feature | Scope |
 | --- | --- |
 | Sheets | `https://www.googleapis.com/auth/spreadsheets` |
-| Drive uploads | `https://www.googleapis.com/auth/drive` |
+| Drive uploads (prefer) | `https://www.googleapis.com/auth/drive.file` |
+| Drive uploads (exception) | `https://www.googleapis.com/auth/drive` only when the archive folder must be one a person already created and shared; record that decision in `PROJECT.md` |
 | Search Console read | `https://www.googleapis.com/auth/webmasters.readonly` |
-| Sitemap submit | `https://www.googleapis.com/auth/webmasters` |
+| Sitemap submit | `https://www.googleapis.com/auth/webmasters` (mint a separate token or include this scope only when sitemap submit is enabled) |
 
-`drive.file` does not see a folder a person created and then shared. The service account only reaches files shared with its email, so the broader Drive scope is the one that can upload into that folder.
+For `oauth`, prefer `drive.file` and let the app create the archive folder itself so the token cannot list or delete the rest of that person's Drive. Full `drive` reaches every file the account can access. For `service-account`, `drive.file` does not see a folder a person created and then shared; the service account only reaches files shared with its email, so that mode may still need `drive` for a pre-existing Shared Drive folder.
 
 Who must already have access depends on the mode:
 
@@ -160,3 +163,4 @@ Set Resend or SMTP, not both. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is the only value
 - [ ] The local form passes with the always-pass test keys, and the always-fail secret rejects a token
 - [ ] Search Console widget renders, or the step is skipped in `PROJECT.md` because the property is not verified yet
 - [ ] No Google credential, Turnstile secret, or full lead row appears in logs
+- [ ] When `GOOGLE_AUTH_MODE=oauth`, the refresh token belongs to a dedicated website account, production token is Production-only, Drive uses `drive.file` unless `PROJECT.md` records full `drive`, and the query widget uses `webmasters.readonly`
