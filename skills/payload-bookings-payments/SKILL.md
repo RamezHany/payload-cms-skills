@@ -181,6 +181,7 @@ Stop and write the question under `## Questions` in `PROJECT.md` when any of the
 
 - [ ] `pnpm generate:types` succeeds with `bookings`, `payment-events`, and `booking-settings`; the generated `bookings` type includes `ipHash`, `idempotencyKey`, `redirectUrl`, and `providerReference`
 - [ ] A failed Turnstile check returns a translated error and creates no booking and no checkout session
+- [ ] The booking widget renders `action: 'booking_hold'`, the route verifies that same action, and a `lead_submit` token from the lead form is rejected
 - [ ] Repeated hold requests from one IP reach the per-IP limit, return a translated error, and create no further booking or gateway session
 - [ ] A repeated `Idempotency-Key` returns the stored `redirectUrl` without a second hold or gateway session
 - [ ] The raw client IP is never stored or logged; only the salted hash is kept
