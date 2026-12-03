@@ -17,20 +17,23 @@ Default roles. Adjust in `PROJECT.md` before coding.
 | `admin` | Everything, including users, settings, and technical collections |
 | `editor` | Pages, posts, legal pages, media, header, footer, SEO settings |
 | `sales` | Leads and bookings: read and update status and notes; read services |
+| `mcp-agent` | Optional. Only for the owner of a `payload-mcp` API key: find, create, and update drafts of pages, posts, and legal pages; read the header, footer, and site-settings globals. No delete, no users, leads, bookings, payments, or settings writes |
 
 Access matrix:
 
-| Collection or global | admin | editor | sales | public |
-| --- | --- | --- | --- | --- |
-| `users` | CRUD | read and update self | read and update self | none |
-| `pages`, `posts`, `legal-pages`, `categories` | CRUD | CRUD | read | read published |
-| `media` | CRUD | CRUD | read | read |
-| `services` | CRUD | CRUD | read | read published |
-| `leads` | CRUD | none | read, update | create (through server action only) |
-| `bookings` | CRUD | none | read, update | none (server code creates them) |
-| `payment-events` | read | none | none | none |
-| `header`, `footer`, `site-settings`, `consent-settings` | update | update | read | read |
-| `booking-settings` | update | none | read | read (through server code) |
+| Collection or global | admin | editor | sales | mcp-agent | public |
+| --- | --- | --- | --- | --- | --- |
+| `users` | CRUD | read and update self | read and update self | none | none |
+| `pages`, `posts`, `legal-pages`, `categories` | CRUD | CRUD | read | create, read, update on pages/posts/legal-pages only; none on categories | read published |
+| `media` | CRUD | CRUD | read | none | read |
+| `services` | CRUD | CRUD | read | none | read published |
+| `leads` | CRUD | none | read, update | none | create (through server action only) |
+| `bookings` | CRUD | none | read, update | none | none (server code creates them) |
+| `payment-events` | read | none | none | none | none |
+| `header`, `footer`, `site-settings`, `consent-settings` | update | update | read | read header, footer, site-settings only; none on consent-settings | read |
+| `booking-settings` | update | none | read | none | read (through server code) |
+
+Add `mcp-agent` only when `payload-mcp` is enabled. The role limits collection access for a leaked API key; the drafts-only rule comes from the MCP hook in that skill, not from this role. Never give the key owner `admin`.
 
 `services` has drafts (`versions.drafts`), so its public column is `read published`: `authenticatedOrPublished` filters on `_status`. Keep drafts on; do not widen public read to `anyone`, or every anonymous read fails with a "cannot be queried" error and the public services page is empty.
 
@@ -114,6 +117,7 @@ export const Users: CollectionConfig<'users'> = {
         { label: 'Admin', value: 'admin' },
         { label: 'Editor', value: 'editor' },
         { label: 'Sales', value: 'sales' },
+        { label: 'MCP agent', value: 'mcp-agent' },
       ],
       access: {
         create: hasRoleField('admin'),
