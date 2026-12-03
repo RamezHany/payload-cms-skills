@@ -6,9 +6,9 @@ Use `@payloadcms/storage-s3` for both. R2 speaks the S3 API.
 
 R2:
 
-1. Create a bucket in the Cloudflare dashboard.
-2. Connect a custom domain (for example `media.example.com`) under the bucket's public access settings. Do not use the `r2.dev` development URL in production; it is rate limited.
-3. Create an R2 API token with Object Read & Write access to this bucket only.
+1. Create **one bucket per environment** (production, preview, local) in the Cloudflare dashboard. Do not reuse the production bucket for preview or `pnpm dev`.
+2. Connect a custom domain (for example `media.example.com`) under the **production** bucket's public access settings. Do not use the `r2.dev` development URL in production; it is rate limited.
+3. Create an R2 API token with Object Read & Write access to **that environment's bucket only**. Put the production token only in the Vercel Production environment.
 
 ## 2. Bucket CORS
 
@@ -40,7 +40,11 @@ import { s3Storage } from '@payloadcms/storage-s3'
 s3Storage({
   collections: {
     media: {
-      prefix: 'media',
+      // Prefer a separate R2_BUCKET per environment. If one bucket is shared, MEDIA_PREFIX must differ
+      // (for example process.env.VERCEL_ENV ?? 'local') so local/preview keys cannot overwrite production.
+      prefix: ['media', process.env.MEDIA_PREFIX || process.env.VERCEL_ENV || 'local']
+        .filter(Boolean)
+        .join('/'),
       disablePayloadAccessControl: true,
       generateFileURL: ({ filename, prefix }) =>
         [process.env.R2_PUBLIC_URL, prefix, filename].filter(Boolean).join('/'),
@@ -63,6 +67,7 @@ s3Storage({
 - `disablePayloadAccessControl: true` serves files straight from the public domain instead of proxying them through `/api/media/file/...`, which would consume function time and bandwidth.
 - Only use it for public media. For private files (invoices, client documents), keep Payload access control on and use a separate collection without this flag.
 - For AWS S3, drop `endpoint` and `forcePathStyle`, set the bucket's region, and point `generateFileURL` at the CloudFront or bucket URL.
+- Turn on object versioning (or an equivalent backup) on the production bucket when the provider offers it.
 
 ## 4. Environment variables
 
@@ -72,7 +77,10 @@ R2_BUCKET=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 R2_PUBLIC_URL=https://media.example.com
+MEDIA_PREFIX=local
 ```
+
+`R2_BUCKET`, credentials, and `MEDIA_PREFIX` must not match production when you run preview or local development. See the environment table in `payload-deploy-vercel`.
 
 ## 5. next.config.ts
 

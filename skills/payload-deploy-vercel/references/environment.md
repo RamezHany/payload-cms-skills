@@ -28,12 +28,13 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `CLOUDINARY_CLOUD_NAME` | no | set | set if preview uploads | set |
 | `CLOUDINARY_API_KEY` | no | set | same rule | set |
 | `CLOUDINARY_API_SECRET` | no | set | same rule | set |
-| `CLOUDINARY_FOLDER` | no | folder name | a preview folder if you want uploads separated | folder name |
+| `CLOUDINARY_FOLDER` | no | production folder only | **different** folder from production (required) | **different** folder from production (required) |
 | `R2_ACCOUNT_ID` | no | set when using R2 | set | set |
-| `R2_BUCKET` | no | set | set | set |
-| `R2_ACCESS_KEY_ID` | no | set | set | set |
-| `R2_SECRET_ACCESS_KEY` | no | set | set | set |
-| `R2_PUBLIC_URL` | no | `https://media.<domain>` | set | set |
+| `R2_BUCKET` | no | production bucket only | **different** bucket from production (required) | **different** bucket from production (required) |
+| `R2_ACCESS_KEY_ID` | no | production token scoped to the production bucket | preview token (not the production token) | local/dev token (not the production token) |
+| `R2_SECRET_ACCESS_KEY` | no | matches the production token | matches the preview token | matches the local token |
+| `R2_PUBLIC_URL` | no | `https://media.<domain>` | preview media host or path | local/dev media host |
+| `MEDIA_PREFIX` | no | `production` or omit when the bucket is production-only | `preview` (or rely on a separate bucket) | `local` (or rely on a separate bucket) |
 | `MUX_TOKEN_ID` | no | set when using Mux | set | set |
 | `MUX_TOKEN_SECRET` | no | set | set | set |
 | `MUX_WEBHOOK_SIGNING_SECRET` | no | production webhook secret | unset | local |
@@ -60,6 +61,8 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 Generate random secrets with `node -e "console.log(crypto.randomBytes(32).toString('hex'))"`. `CRON_SECRET` must be valid inside an HTTP header: letters and numbers, no spaces or line breaks. The cron docs ask for at least 16 characters. A 32-byte hex string satisfies that. Use a separate random value for `LEAD_IP_HASH_SALT`; both the lead action and the booking route refuse requests when it is missing. `NEXT_PUBLIC_IMAGE_TRANSFORM_BASE` is baked into the client bundle at build time, so set it before the build when the custom image loader is enabled; leave it unset otherwise so `payload-media` keeps Next.js's own optimizer.
 
 Never enable the production database variables for Preview. In the Vercel UI that means the Production checkbox only. The preview token is a different token from `turso db tokens create <project>-preview`.
+
+Never share one R2/S3 bucket or one Cloudinary folder across Production, Preview, and Development. Each environment has its own database, so Payload's filename uniqueness check cannot see production objects. A shared bucket lets a local seed or a preview delete overwrite production media. Prefer a separate bucket (or Cloudinary folder) per environment, with API tokens that can access only that bucket. If one physical bucket is unavoidable, set a required per-environment `MEDIA_PREFIX` (`payload-media`) so object keys never collide. Enable object versioning or a backup on the production bucket when the provider supports it.
 
 A `file:` URL on Vercel fails. The filesystem is read-only and is discarded on the next deploy. The `payload-bootstrap` skill states this.
 

@@ -43,6 +43,8 @@ cloudinaryStorage({
 }),
 ```
 
+`CLOUDINARY_FOLDER` must differ per environment (production vs preview vs local). A shared folder lets a local seed overwrite or delete production assets. Prefer separate Cloudinary accounts or at least separate folders and credentials for production.
+
 `clientUploads: true` makes the browser request a signed upload from the server and send the file directly to Cloudinary. The API secret never reaches the browser.
 
 ### Cloudflare R2 or S3
@@ -192,6 +194,7 @@ R2 variables are listed in the R2 reference.
 ## Done when
 
 - [ ] Storage plugin configured with `clientUploads: true`
+- [ ] Production, preview, and local each use a different R2/S3 bucket or Cloudinary folder (and production credentials are Production-only); uploading `logo.png` locally does not change the object the production site serves
 - [ ] Uploading a 10 MB photo in the admin succeeds on the deployed site, and the stored file is WebP and smaller than the original
 - [ ] The media document reloads with its URL after a page refresh
 - [ ] Uploading a new file produces no `revalidate` log line
