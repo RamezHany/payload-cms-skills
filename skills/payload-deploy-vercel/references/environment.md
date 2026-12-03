@@ -20,8 +20,10 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `DATABASE_URL` | no | `libsql://` of `<project>-prod` | `libsql://` of `<project>-preview` | `file:./payload.db` |
 | `DATABASE_AUTH_TOKEN` | no | prod token | preview token | empty |
 | `NEXT_PUBLIC_SERVER_URL` | yes | `https://<production-domain>` | unset | `http://localhost:3000` |
+| `NEXT_PUBLIC_IMAGE_TRANSFORM_BASE` | yes | `https://<media-domain>/cdn-cgi/image` when Cloudflare Image Transformations is enabled, else unset | same rule as production | unset unless testing the custom loader locally |
 | `PREVIEW_SECRET` | no | random | can match production | local random |
 | `CRON_SECRET` | no | random, header-safe | unset unless you invoke the route there | local random |
+| `LEAD_IP_HASH_SALT` | no | long random; required by the lead action and the booking route | can differ from production | local random |
 | `PAYLOAD_MCP_ENABLED` | no | `true` only when the client approved AI write access, else unset | unset | `true` when testing the endpoint locally |
 | `CLOUDINARY_CLOUD_NAME` | no | set | set if preview uploads | set |
 | `CLOUDINARY_API_KEY` | no | set | same rule | set |
@@ -55,7 +57,7 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `TURNSTILE_SECRET_KEY` | no | production secret | unset | a documented test secret |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | yes | production site key | production or test site key | documented test site key |
 
-Generate random secrets with `node -e "console.log(crypto.randomBytes(32).toString('hex'))"`. `CRON_SECRET` must be valid inside an HTTP header: letters and numbers, no spaces or line breaks. The cron docs ask for at least 16 characters. A 32-byte hex string satisfies that.
+Generate random secrets with `node -e "console.log(crypto.randomBytes(32).toString('hex'))"`. `CRON_SECRET` must be valid inside an HTTP header: letters and numbers, no spaces or line breaks. The cron docs ask for at least 16 characters. A 32-byte hex string satisfies that. Use a separate random value for `LEAD_IP_HASH_SALT`; both the lead action and the booking route refuse requests when it is missing. `NEXT_PUBLIC_IMAGE_TRANSFORM_BASE` is baked into the client bundle at build time, so set it before the build when the custom image loader is enabled; leave it unset otherwise so `payload-media` keeps Next.js's own optimizer.
 
 Never enable the production database variables for Preview. In the Vercel UI that means the Production checkbox only. The preview token is a different token from `turso db tokens create <project>-preview`.
 
