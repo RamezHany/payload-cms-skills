@@ -30,7 +30,9 @@ The scale: `--theme-elevation-0` outer cards, `-50` inset sub-cards/chips/zebra 
 
 ## Collapsible sidebar
 
-Register `AdminSidebar.tsx` as `admin.components.Nav` and run `pnpm generate:importmap`. The Server Component filters `collections` and `globals` with `visibleEntities`, `admin.hidden({ user })`, and `permissions`, uses `groupNavItems` from `@payloadcms/ui/shared` (`EntityType.collection`, `EntityType.global`) to keep configured groups, prepends a fixed Dashboard item (`/admin`), and passes serialized `groups`, `dashboardItem`, and `user` to the Client Component. This respects Payload RBAC: never render a link the user cannot open.
+Install the translations package at the same version as `payload` (from `versions.json`), if `payload-localization` has not already added it: `pnpm add @payloadcms/translations@<payload version>`. `AdminSidebar.tsx` imports `getTranslation` from it.
+
+Register `AdminSidebar.tsx` as `admin.components.Nav` and run `pnpm generate:importmap`. The Server Component filters `collections` and `globals` with `visibleEntities`, `admin.hidden({ user })`, and `permissions`, then calls `groupNavItems(entities, permissions, i18n)` from `@payloadcms/ui/shared` (`EntityType.collection`, `EntityType.global`) with `i18n` from the server props. It maps each returned `NavGroupType` to the Client Component's shape: `label` goes through `getTranslation` from `@payloadcms/translations`, and each `entity` becomes `{ label: getTranslation(entity.label, i18n), href: '/admin/<entity.type>/<entity.slug>' }`. It prepends a fixed Dashboard item (`/admin`) and passes serialized `groups`, `dashboardItem`, and `user` to the Client Component. This respects Payload RBAC: never render a link the user cannot open.
 
 The Client Component:
 
@@ -99,7 +101,7 @@ Payload 3 wraps its own styles in the `payload-default` cascade layer, so unlaye
 
 - [ ] Logo on login, icon in nav, favicon and title suffix set
 - [ ] `custom.scss` sets the full Light/Dark token set, with all 21 `--theme-elevation-*` steps from `0` to `1000` in both theme blocks, plus the brand font, radius, login wrap, `.table`, buttons, and collapsible sidebar BEM styles without `!important`
-- [ ] `AdminSidebar.tsx` / `AdminSidebarClient.tsx` are registered as `admin.components.Nav` and `pnpm generate:importmap` passes
+- [ ] `AdminSidebar.tsx` / `AdminSidebarClient.tsx` are registered as `admin.components.Nav`, `pnpm generate:importmap` passes, and `pnpm tsc --noEmit` passes with no sidebar prop or label errors
 - [ ] Dashboard KPI/section/sub-card/chip patterns are registered as `admin.components.views.dashboard.Component`
 - [ ] Every admin screen (login, dashboard, list, edit, live preview, account) is readable in Light and Dark with contrast of at least 4.5:1
 - [ ] Desktop grid collapse (at least 1025px) and mobile off-canvas drawer (at most 1024px) both work, with collapse state persisted
