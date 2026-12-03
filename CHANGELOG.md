@@ -2,6 +2,35 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-03
+
+Risk-audit and audit follow-up fixes merged after 1.3.0 (#205 to #207, #213 to #228; PRs #209 to #211, #230 to #245).
+
+### Security
+
+- Shared access helpers reject non-`users` principals so a leaked MCP API key cannot pass `Boolean(user)` REST writes (#213).
+- MCP API keys stay out of tracked workspace config (#215).
+- Admins bind MCP keys only to `mcp-agent` owners (#214).
+- Turnstile test keys are rejected on production (#222).
+- Google Drive oauth scopes stay narrow; full `drive` needs an explicit Production flag (#224).
+- Form-builder recipient fields reject submission tokens (`{{`) (#225).
+- HSTS defaults without `includeSubDomains` (#227).
+- Consent-gated analytics stay in place instead of `@next/third-parties` (#223).
+
+### Fixed
+
+- Per-IP limiters count only created rows (#205).
+- Webhook idempotency test uses an accepted signature (#206).
+- `schedulePublish` removed from the website template collections (#207).
+- Template seed route removed before production (#216).
+- Atomic `db.updateOne` for booking compare-and-set (#217).
+- Restore points and rebuild proofs required before SQLite migrate (#218).
+- Existing values copied when fields become localized on SQLite (#219).
+- Production Turso token kept out of local `.env` (#220).
+- Separate media buckets required per environment (#221).
+- Retention purge cron and erasure runbook (#226).
+- `add-to-existing-app` installs pinned to `versions.json` (#228).
+
 ## [1.3.0] - 2026-12-03
 
 Features and fixes from the 68 reviewed issues #11 to #78 (PRs #79 to #147), plus the audit-fix pass for issues #148 to #175 (PRs #177 to #204).

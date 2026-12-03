@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SKILLS_DIR = join(ROOT, 'skills')
 const SUPPORTED_PROTOCOLS = ['2025-03-26', '2024-11-05']
-const SERVER_INFO = { name: 'payload-cms-skills', version: '1.3.0' }
+const SERVER_INFO = { name: 'payload-cms-skills', version: '1.3.1' }
 
 // Invalid tool names and malformed arguments are protocol errors (-32602).
 // A failure while reading a skill or reference stays a tool result with isError.
