@@ -58,11 +58,15 @@ export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
     window.localStorage.setItem(COLLAPSE_KEY, String(collapsed))
   }, [collapsed])
 
-  // Auto-close the mobile drawer on route change. Leave the desktop nav alone:
-  // the desktop mount effect above keeps it open.
-  useEffect(() => {
+  // Leave the desktop nav alone: the desktop mount effect above keeps it open.
+  const closeOnMobile = useCallback(() => {
     if (window.matchMedia('(max-width: 1024px)').matches) setNavOpen(false)
-  }, [pathname, setNavOpen])
+  }, [setNavOpen])
+
+  // Auto-close the mobile drawer on route change.
+  useEffect(() => {
+    closeOnMobile()
+  }, [pathname, closeOnMobile])
 
   const toggle = useCallback(() => setCollapsed((value) => !value), [])
 
@@ -76,7 +80,7 @@ export function AdminSidebarClient({ groups, dashboardItem, user }: Props) {
         className={`tabeby-sidebar__item${active ? ' is-active' : ''}`}
         aria-current={active ? 'page' : undefined}
         title={item.label}
-        onClick={() => setNavOpen(false)}
+        onClick={closeOnMobile}
       >
         <Icon aria-hidden />
         <span className="tabeby-sidebar__item-label">{item.label}</span>
