@@ -95,7 +95,7 @@ Call this from a server component. Do not ship the Google client to the browser.
 
 ## Step 6: Turnstile
 
-Install `@marsidev/react-turnstile` (pinned in `versions.json`). The widget prop is `siteKey`. Pass `options.action` of `lead_submit` for the lead form (letters, digits, underscore); other forms use their own action, for example `booking_hold` in `payload-bookings-payments`, and the server passes that same value as `expectedAction`. Verify on the server with `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` and JSON `{ secret, response, remoteip }`. Tokens last 300 seconds and are single-use. Check `hostname` and `action` in production. Test keys omit `action` and return hostname `example.com`, so skip those two checks when the secret is a documented test secret.
+Install `@marsidev/react-turnstile` (pinned in `versions.json`). The widget prop is `siteKey`. Pass `options.action` of `lead_submit` for the lead form (letters, digits, underscore); other forms use their own action, for example `booking_hold` in `payload-bookings-payments`, and the server passes that same value as `expectedAction`. Verify on the server with `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` and JSON `{ secret, response, remoteip }`. Tokens last 300 seconds and are single-use. Check `hostname` and `action` in production. Test keys omit `action` and return hostname `example.com`, so skip those two checks when the secret is a documented test secret and `VERCEL_ENV` is not `production`. Call `assertTurnstileKeysForBuild()` from the turnstile reference during the production build.
 
 Local keys, from https://developers.cloudflare.com/turnstile/troubleshooting/testing/ :
 
@@ -140,7 +140,7 @@ Set Resend or SMTP, not both. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is the only value
 - Which Google mode, `service-account` or `oauth`, and a Cloud project the client owns.
 - Sheet access and Search Console access for the account that mode uses.
 - A Shared Drive folder before a `service-account` Drive upload. An `oauth` upload needs a folder that user can write.
-- Production Turnstile keys. Do not ship the test secret.
+- Production Turnstile keys. Do not ship the test secret. `verifyTurnstile` and `assertTurnstileKeysForBuild` reject Cloudflare test keys when `VERCEL_ENV === 'production'` (turnstile reference).
 
 ## Diagnosis
 

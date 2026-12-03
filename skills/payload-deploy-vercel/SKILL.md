@@ -144,6 +144,7 @@ Check the Usage page weekly for the first month. If ISR usage climbs faster than
 - [ ] `vercel.json` `regions` has one region, the one nearest the Turso group
 - [ ] Cron returns 401 without `CRON_SECRET` and 200 with it, or `PROJECT.md` says there is no cron
 - [ ] `POST /next/seed` on the production origin returns 404
+- [ ] A form POST on the production origin with Turnstile token `XXXX.DUMMY.TOKEN.XXXX` is rejected; a real browser submit with the production widget succeeds
 - [ ] `curl -sI` on the production origin shows the headers in Step 9.5 and does not show `X-Frame-Options: DENY`
 - [ ] Live preview updates a title on the production domain
 - [ ] `PROJECT.md` has the Usage baseline, the invalidation map, and the Lighthouse scores

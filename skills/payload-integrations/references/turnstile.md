@@ -23,9 +23,22 @@ const TEST_SECRETS = new Set([
   '3x0000000000000000000000000000000AA',
 ])
 
+const TEST_SITE_KEYS = new Set([
+  '1x00000000000000000000AA',
+  '2x00000000000000000000AB',
+  '1x00000000000000000000BB',
+  '2x00000000000000000000BB',
+  '3x00000000000000000000FF',
+])
+
 export async function verifyTurnstile(token: string, remoteIp: string | undefined, expectedAction = 'lead_submit'): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY
   if (!secret || token.length === 0 || token.length > 2048) return false
+
+  if (process.env.VERCEL_ENV === 'production' && TEST_SECRETS.has(secret)) {
+    console.error('TURNSTILE_SECRET_KEY is a Cloudflare test secret on production')
+    return false
+  }
 
   let result: Siteverify
   try {
@@ -47,11 +60,22 @@ export async function verifyTurnstile(token: string, remoteIp: string | undefine
   if (result.action !== expectedAction) return false
   return true
 }
+
+export function assertTurnstileKeysForBuild(): void {
+  if (process.env.VERCEL_ENV !== 'production') return
+  const secret = process.env.TURNSTILE_SECRET_KEY
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  if ((secret && TEST_SECRETS.has(secret)) || (siteKey && TEST_SITE_KEYS.has(siteKey))) {
+    throw new Error('Cloudflare Turnstile test keys must not be used when VERCEL_ENV is production')
+  }
+}
 ```
 
 `secret`, `response`, and `remoteip` are the Siteverify fields. `remoteip` is optional. The token's maximum length is 2048 characters. It expires 300 seconds after it is issued. A second validation returns `timeout-or-duplicate` once the first redemption has propagated. Reset the widget after every submit so the next attempt gets a new token.
 
-Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only. Production must compare `hostname` to the site host returned by `resolveServerURL`, not to a host the browser sent, and must compare `action` to the `expectedAction` the caller passed. `verifyTurnstile(token, remoteIp, expectedAction)` defaults to `lead_submit` for the lead form; a builder or booking form passes the exact `options.action` its widget renders, for example `form_submit` for the builder form and `booking_hold` for the booking form in `payload-bookings-payments`. Keep this check: removing it drops a real anti-replay control.
+Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only, and **never** on `VERCEL_ENV === 'production'`: `verifyTurnstile` returns `false` and logs one error if a test secret reaches production. Call `assertTurnstileKeysForBuild()` from `next.config.ts` (or the Payload config module evaluated at build) so a production build fails when either key is a documented test key.
+
+Production must compare `hostname` to the site host returned by `resolveServerURL`, not to a host the browser sent, and must compare `action` to the `expectedAction` the caller passed. `verifyTurnstile(token, remoteIp, expectedAction)` defaults to `lead_submit` for the lead form; a builder or booking form passes the exact `options.action` its widget renders, for example `form_submit` for the builder form and `booking_hold` for the booking form in `payload-bookings-payments`. Keep this check: removing it drops a real anti-replay control.
 
 `resolveServerURL` is the helper from `payload-deploy-vercel`'s environment reference. Put it in `src/utilities/getURL.ts` and import it into `src/lib/turnstile.ts` so it returns `NEXT_PUBLIC_SERVER_URL` on Production, the Vercel preview URL on Preview, and `http://localhost:3000` locally.
 
@@ -64,4 +88,4 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 ```
 
-To test the failure path, switch the secret to `2x0000000000000000000000000000000AA` and submit again. Switch it back before sharing the environment. Production uses the keys from the Cloudflare widget, and the widget's hostname list includes the production domain. Dummy keys work on localhost. Production keys should not allow localhost.
+To test the failure path, switch the secret to `2x0000000000000000000000000000000AA` and submit again. Switch it back before sharing the environment. Production uses the keys from the Cloudflare widget, and the widget's hostname list includes the production domain. Dummy keys work on localhost. Production keys should not allow localhost. Never copy these test values into the Vercel Production environment.
