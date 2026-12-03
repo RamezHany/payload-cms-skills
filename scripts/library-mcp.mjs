@@ -143,8 +143,16 @@ function send(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`)
 }
 
+function invalidRequest() {
+  return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } }
+}
+
 function responseFor(message) {
-  if (!message || message.jsonrpc !== '2.0') return null
+  // Anything that is not a JSON-RPC 2.0 request object is an Invalid Request.
+  // It still needs a reply, even when it has no id, so a client never waits.
+  if (!message || typeof message !== 'object' || Array.isArray(message) || message.jsonrpc !== '2.0') {
+    return invalidRequest()
+  }
   if (message.id === undefined || message.id === null) return null // notification: no reply
 
   const { id, method, params } = message
@@ -176,9 +184,13 @@ function responseFor(message) {
 
 function handle(message) {
   // A batch is an array (2025-03-26 requires batch support). Answer each entry
-  // and send the responses that have an id as one array; a batch of only
-  // notifications (or an empty array) gets no reply at all.
+  // and send the responses as one array. A batch of only notifications gets no
+  // reply, but an empty array is one Invalid Request object, not silence.
   if (Array.isArray(message)) {
+    if (message.length === 0) {
+      send(invalidRequest())
+      return
+    }
     const responses = message.map((entry) => responseFor(entry)).filter((response) => response !== null)
     if (responses.length > 0) send(responses)
     return
