@@ -43,7 +43,7 @@ Header `PayPal-Request-Id: {providerReference}` so a retry returns the same orde
   "payment_source": {
     "paypal": {
       "experience_context": {
-        "return_url": "https://host/en/book/return?token=<publicToken>",
+        "return_url": "https://host/en/book/return?ref=<providerReference>",
         "cancel_url": "https://host/en/book",
         "user_action": "PAY_NOW",
         "shipping_preference": "NO_SHIPPING"

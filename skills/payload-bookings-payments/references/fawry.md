@@ -49,7 +49,7 @@ JSON body:
 | amount | Number matching the two-decimal string, for example `150.00` written into the JSON from `toMajor` so it is not a binary float |
 | currencyCode | `EGP` |
 | enable3DS | `true` |
-| returnUrl | Booking return URL |
+| returnUrl | Token-free booking return URL |
 | chargeItems | One item: `itemId` `consultation`, `description` the service title, `price` the same amount, `quantity` `1` |
 | signature | SHA-256 hex of the concatenation above |
 | language | `en-gb` or the code the charge page lists for Arabic. Do not put Arabic script in source files |

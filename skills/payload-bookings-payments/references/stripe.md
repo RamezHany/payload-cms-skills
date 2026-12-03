@@ -66,7 +66,7 @@ Currency must be enabled on the Stripe account. A Gulf or Egyptian account often
 
 ## Return URL
 
-`success_url` can include `{CHECKOUT_SESSION_ID}` if you want it in the query. Do not retrieve the session in the browser and do not confirm from `success_url`. The return page polls our status route.
+`returnUrl` is the token-free URL from `provider-interface.md`; `success_url` can also include `{CHECKOUT_SESSION_ID}` if you want it in the query. Never append `publicToken` to it. Do not retrieve the session in the browser and do not confirm from `success_url`. The return page reads the token from its httpOnly cookie and polls our status route.
 
 ## Webhook
 

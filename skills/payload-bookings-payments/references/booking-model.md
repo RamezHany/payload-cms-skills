@@ -64,7 +64,7 @@ Slug `bookings`. Group `Leads & Bookings`. No versions. No drafts.
 | currency | select, required | Copied from the service |
 | provider | select, required | The provider union |
 | providerRef | text | Gateway order or session id. `index: true` |
-| publicToken | text, required, unique, index | `randomBytes(32).toString('base64url')` from `node:crypto`. Status capability token; use it only in the return URL and the status route |
+| publicToken | text, required, unique, index | `randomBytes(32).toString('base64url')` from `node:crypto`. Status capability token; use it only in the short-lived httpOnly return cookie and the status route |
 | providerReference | text, required, unique, index | A separate `randomBytes(32).toString('base64url')` value, independent of `publicToken`. Sent to gateways and Google as the order / merchant reference |
 | calendarEventId | text | |
 | meetUrl | text | |
@@ -103,7 +103,7 @@ Add the three hold fields with this shape:
 
 The hold route writes these with `getPayloadClient()` and the default `overrideAccess: true`, so field access does not block server writes. A `where` on `idempotencyKey` or `ipHash` needs the field to exist in the schema; otherwise Payload fails the query, and a create silently drops the value.
 
-`GET /api/bookings/status?token=` authenticates with `publicToken` alone, so keep it secret. Never send it to a gateway or to Google: use `providerReference` for Stripe `client_reference_id`, PayPal `custom_id`/`invoice_id`, Paymob `special_reference`, Tap `reference.transaction`, and the Google conference `requestId`. Kashier and Fawry are not verified and cannot be enabled; their field names are recorded in their reference files for a future verification only. In the generated project, `publicToken` appears only in the return-URL builder and the status handler.
+`GET /api/bookings/status?token=` authenticates with `publicToken` alone, so keep it secret. Never send it to a gateway or to Google, including in the return URL: gateways store that URL in dashboards and logs. Use `providerReference` for Stripe `client_reference_id`, PayPal `custom_id`/`invoice_id`, Paymob `special_reference`, Tap `reference.transaction`, and the Google conference `requestId`. Kashier and Fawry are not verified and cannot be enabled; their field names are recorded in their reference files for a future verification only. In the generated project, `publicToken` appears only in the hold route's cookie setter and the status handler, never in a URL handed to a gateway.
 
 Access:
 

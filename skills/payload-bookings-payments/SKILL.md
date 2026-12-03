@@ -190,6 +190,7 @@ Stop and write the question under `## Questions` in `PROJECT.md` when any of the
 - [ ] A tampered signature returns 401 or 400 and does not change `bookings` or `payment-events`
 - [ ] After `holdExpiresAt`, that slot is offered again before the cron runs
 - [ ] The return page reaches `confirmed` only after the webhook, not from gateway query parameters
+- [ ] The return URL sent to every gateway has `ref` but no `token`; the return page reads the token from the short-lived httpOnly cookie and ignores an injected `token` query parameter; a replayed `Idempotency-Key` also sets the return cookie
 - [ ] A sandbox payment completes for each enabled provider
 - [ ] Saving `booking-settings` logs `revalidate (booking-settings)` with only the localized `/book` paths
 - [ ] Saving a booking or a payment event logs no `revalidate` line
