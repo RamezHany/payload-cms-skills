@@ -62,15 +62,22 @@ On Preview, leave `NEXT_PUBLIC_SERVER_URL` unset. Server code derives the origin
 
 ## Step 5: Region file and cron
 
-Omit the `crons` key entirely when there is nothing to run; do not deploy a cron that returns 200 and does nothing while `PROJECT.md` claims it cleans holds.
+Two daily cron paths appear in this library:
 
-Copy [assets/vercel.json](assets/vercel.json) to the project root. Replace `fra1` with the region from Step 2. `fra1` is a real Vercel region code used in the region docs; it is not the right choice for every audience.
+| Path | Required when | Route source |
+| --- | --- | --- |
+| `/api/cron/expire-holds` | The project expires booking holds | Copy [assets/expire-holds-route.ts](assets/expire-holds-route.ts) to `src/app/api/cron/expire-holds/route.ts` |
+| `/api/cron/retention-purge` | The project stores leads or bookings with a retention period (`payload-forms-crm` Step 6) | Build the route from that skill's retention reference |
 
-The copied route exports `maxDuration = 60`. Hobby's maximum function duration is 300 seconds (see the limits reference). Do not set `maxDuration` higher than the plan maximum.
+Omit the `crons` key entirely when neither applies. Do not deploy a cron that returns 200 and does nothing while `PROJECT.md` claims it cleans holds or enforces retention. A leads-only site still needs `retention-purge` even when it has no `expire-holds` route.
 
-The cron schedule `0 3 * * *` runs once a day. On Hobby, Vercel runs it sometime during that hour, not at 03:00 exactly, and a schedule that fires more than once a day fails the deployment. Verify the current Hobby row at https://vercel.com/docs/cron-jobs/usage-and-pricing before changing the expression. That page also says Cron Jobs are a legacy feature being moved to Schedules. If the project has already been migrated, follow the Schedules page linked from there and keep the same guarantees: authenticated, at most daily on Hobby, safe to run twice.
+Copy [assets/vercel.json](assets/vercel.json) to the project root. Replace `fra1` with the region from Step 2. `fra1` is a real Vercel region code used in the region docs; it is not the right choice for every audience. Keep only the `crons` entries the table requires; delete the other path from the copied file.
 
-Copy [assets/expire-holds-route.ts](assets/expire-holds-route.ts) to `src/app/api/cron/expire-holds/route.ts` only when the project expires booking holds. Vercel sends `Authorization: Bearer <CRON_SECRET>` on the production deployment. The route returns 401 when the header is missing or wrong, and 200 when it matches. Wire the hold-expiry function the bookings feature exports. The asset inlines its own constant-time `timingSafeEqualString` (the same helper the `payload-bookings-payments` skill documents), so copying it never depends on a payment gateway or on `src/features/payments/verify.ts` existing first.
+The expire-holds asset exports `maxDuration = 60`. Hobby's maximum function duration is 300 seconds (see the limits reference). Do not set `maxDuration` higher than the plan maximum. Use the same limit on `retention-purge`.
+
+The cron schedule `0 3 * * *` runs once a day. On Hobby, Vercel runs it sometime during that hour, not at 03:00 exactly, and a schedule that fires more than once a day fails the deployment. Verify the current Hobby row at https://vercel.com/docs/cron-jobs/usage-and-pricing before changing the expression. That page also says Cron Jobs are a legacy feature being moved to Schedules. If the project has already been migrated, follow the Schedules page linked from there and keep the same guarantees: authenticated, at most daily on Hobby, safe to run twice. Both paths may share that schedule, or one authenticated handler may run hold expiry then retention.
+
+Vercel sends `Authorization: Bearer <CRON_SECRET>` on the production deployment. Each scheduled route returns 401 when the header is missing or wrong, and 200 when it matches. For expire-holds, wire the hold-expiry function the bookings feature exports. The asset inlines its own constant-time `timingSafeEqualString` (the same helper the `payload-bookings-payments` skill documents), so copying it never depends on a payment gateway or on `src/features/payments/verify.ts` existing first.
 
 `CRON_SECRET` is captured when the deployment builds. Changing it in the dashboard does nothing until the next production deployment. Rollback restores the secret of the deployment you roll back to.
 
@@ -117,7 +124,7 @@ Do these in order. Record each result in `PROJECT.md`. The commands use `curl` a
 1. The Vercel build log shows `payload migrate` and then `next build`. The migrate step connected to `<project>-prod`, not the preview database.
 2. The Preview environment's `DATABASE_URL` host is the preview database. A preview deployment's build log shows that host.
 3. `curl -s -o /dev/null -w "%{http_code}" -X POST https://<domain>/next/seed` prints `404` (with an admin session cookie if one is available). The template seed route must be gone before launch; a 200 or 403 means content can still be wiped.
-4. `curl -s -o /dev/null -w "%{http_code}" https://<domain>/api/cron/expire-holds` prints `401`. The same request with `Authorization: Bearer` and the production `CRON_SECRET` prints `200`. Do not echo the secret. Skip this item when the project has no cron, and write that down.
+4. For every path listed under `crons` in `vercel.json` (at least `/api/cron/expire-holds` and/or `/api/cron/retention-purge` when Step 5 requires them), `curl -s -o /dev/null -w "%{http_code}" https://<domain><path>` prints `401`. The same request with `Authorization: Bearer` and the production `CRON_SECRET` prints `200`. Do not echo the secret. Skip this item when the project has no cron, and write that down.
 5. `curl -sI https://<domain>` shows `content-security-policy` containing `frame-ancestors 'self'`, `x-content-type-options: nosniff`, `referrer-policy`, `permissions-policy`, and `strict-transport-security`. It does not show `x-frame-options: DENY`.
 6. On the production domain, edit a title in the admin and watch the live preview iframe update. Then publish and load the public URL; the new title is there.
 7. Sitemap and robots URLs that the project actually serves return 200. The website template's `postbuild` runs `next-sitemap`. If the project also has route handlers under `src/app/(frontend)/(sitemaps)/`, check those paths too.
@@ -143,7 +150,7 @@ Check the Usage page weekly for the first month. If ISR usage climbs faster than
 - [ ] A new production deployment log shows `payload migrate` before `next build`, against `<project>-prod`
 - [ ] Preview's database host is `<project>-preview`, and no preview env var points at production
 - [ ] `vercel.json` `regions` has one region, the one nearest the Turso group
-- [ ] Cron returns 401 without `CRON_SECRET` and 200 with it, or `PROJECT.md` says there is no cron
+- [ ] Each scheduled cron path returns 401 without `CRON_SECRET` and 200 with it, or `PROJECT.md` says there is no cron
 - [ ] `POST /next/seed` on the production origin returns 404
 - [ ] A form POST on the production origin with Turnstile token `XXXX.DUMMY.TOKEN.XXXX` is rejected; a real browser submit with the production widget succeeds
 - [ ] `curl -sI` on the production origin shows the headers in Step 9.5 and does not show `X-Frame-Options: DENY`
