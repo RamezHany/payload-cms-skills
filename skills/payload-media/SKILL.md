@@ -57,7 +57,7 @@ Start from the template's `src/collections/Media.ts` and apply these rules:
 2. Remove `imageSizes` and set `crop: false`. Responsive sizes come from Cloudinary transformations or the image loader in Step 5, which keeps saves fast and inside function time limits.
 3. Keep `focalPoint: true`; use `focalX` and `focalY` for `object-position` on the frontend.
 4. Restrict `mimeTypes` to what the site uses, for example `['image/*', 'application/pdf']`.
-5. Access: `read` public, `create`/`update`/`delete` for authenticated users with an editor role (`payload-auth-rbac`).
+5. Access: `read` public, `create`/`update`/`delete` for admin and editor roles (`payload-auth-rbac`). `hasRole` checks the exact role, so `hasRole('editor')` alone refuses the admin who owns the site.
 6. `folders: true` helps editors organize large libraries.
 7. Revalidation: a new upload revalidates nothing, because no published page references it yet. An edit to an existing file revalidates only the published documents that reference it through known fields (for example `heroImage`, `meta.image`). Never revalidate the layout or a site-wide tag from a media hook: a production site that did so spent most of its Vercel ISR write allowance on uploads. Use the `revalidateMediaReferences` hook from the `payload-performance` skill.
 
@@ -69,15 +69,20 @@ import type { CollectionConfig } from 'payload'
 
 import { hasRole } from '@/access/hasRole'
 
+import { revalidateMediaReferences } from '@/collections/Media/hooks/revalidateMediaReferences'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   fields: [{ name: 'alt', type: 'text', required: true, localized: true }],
   // Top-level keys
   access: {
     read: () => true,
-    create: hasRole('editor'),
-    update: hasRole('editor'),
-    delete: hasRole('editor'),
+    create: hasRole('admin', 'editor'),
+    update: hasRole('admin', 'editor'),
+    delete: hasRole('admin', 'editor'),
+  },
+  hooks: {
+    afterChange: [revalidateMediaReferences],
   },
   folders: true,
   // `upload` keys (no `imageSizes`: responsive sizes come from the CDN / loader in Step 5)
