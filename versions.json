@@ -46,6 +46,10 @@
     "payload-v4": {
       "package": "payload",
       "note": "Payload 4 is in beta. When the latest dist-tag reaches 4.x, open a migration issue before changing any skill."
+    },
+    "graphql-peer": {
+      "package": "graphql",
+      "note": "graphql follows the peerDependencies range of the pinned payload (3.94.2 requires ^16.8.1). Do not move it past that range while payload stays on 3.x."
     }
   }
 }
