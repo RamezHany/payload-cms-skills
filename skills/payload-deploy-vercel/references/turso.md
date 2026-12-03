@@ -35,7 +35,20 @@ If a group already exists, use it when its location is acceptable. If it is on t
 
 Do not pass `--read-only` on the server token. Payload writes. Do not pass `--expiration` unless the client will rotate the token on a calendar. An expired token takes the site down. The default does not expire. Record that fact in `PROJECT.md` (the fact, not the token). Invalidating tokens is `turso db tokens invalidate <database-name>` (listed in the Turso CLI index). Run it only when the client asks to rotate, and update the Vercel variable in the same session.
 
-The token is printed once. Put it in the Vercel environment and, for local production-like checks, in the gitignored `.env`. Then clear the shell scrollback if the terminal is shared.
+The token is printed once. Put the **production** token only in the Vercel Production environment. Do **not** put the production `DATABASE_URL` or `DATABASE_AUTH_TOKEN` in the project's gitignored `.env` that `pnpm dev` loads. Development push mode would apply the local schema to production and corrupt migration history (`payload-bootstrap` rule 4).
+
+For a local production-like check, use a disposable copy with its own token, then destroy the copy:
+
+```bash
+turso db create <project>-prod-check-<YYYYMMDD> --from-db <project>-prod --group <project>
+turso db tokens create <project>-prod-check-<YYYYMMDD>
+# Export DATABASE_URL and DATABASE_AUTH_TOKEN only in that shell (or a file that pnpm dev does not load).
+turso db destroy <project>-prod-check-<YYYYMMDD>
+```
+
+If a production connection is required locally for a read-only inspect, create a read-only token (`turso db tokens create <project>-prod --read-only`) and keep it in a separate env file that `pnpm dev` does not load. Do not use a full-access production token on a developer laptop for routine work.
+
+Optional startup guard in `src/payload.config.ts` (or the Next.js instrumentation file): if `NODE_ENV === 'development'` and `DATABASE_URL` contains the production host recorded in `PROJECT.md`, throw before the adapter connects.
 
 ## Region pairing
 
