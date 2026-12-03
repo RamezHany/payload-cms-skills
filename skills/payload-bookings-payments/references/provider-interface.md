@@ -88,7 +88,7 @@ export function getProvider(name: PaymentProviderName): PaymentProvider {
 }
 ```
 
-Imports stay at the top of the module.
+Imports stay at the top of the module. Every provider module must be safe to import with none of its credentials set: no module-level client construction and no module-level key checks. Only a call to `createCheckout` or `verifyWebhook` may throw for a missing key. Static imports are safe under that rule, and a site that enables one gateway never loads another gateway's secrets.
 
 ## Constant-time compare
 
