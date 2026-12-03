@@ -33,7 +33,7 @@ Access matrix:
 | `header`, `footer`, `site-settings`, `consent-settings` | update | update | read | read header, footer, site-settings only; none on consent-settings | read |
 | `booking-settings` | update | none | read | none | read (through server code) |
 
-Add `mcp-agent` only when `payload-mcp` is enabled. The role limits collection access for a leaked API key; the drafts-only rule comes from the MCP hook in that skill, not from this role. Never give the key owner `admin`.
+Add `mcp-agent` only when `payload-mcp` is enabled. Create a dedicated user with that role for each MCP key owner. The role limits what the MCP handler can do as that owner; the drafts-only rule comes from the MCP hook in that skill. Never give the key owner `admin`, and never demote the site admin to `mcp-agent` to satisfy the key form. The API-keys collection must let an admin set the `user` field (`payload-mcp` setup reference).
 
 `services` has drafts (`versions.drafts`), so its public column is `read published`: `authenticatedOrPublished` filters on `_status`. Keep drafts on; that field is what lets the helper separate published from draft documents. Widening public read to `anyone` would expose drafts to anonymous visitors; it is not a fix for a read error. A "cannot be queried" error on `_status` means drafts were removed from that collection while `authenticatedOrPublished` still expects the field. Restore drafts or use an access rule that does not filter on `_status`.
 

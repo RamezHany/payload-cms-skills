@@ -76,9 +76,9 @@ Do not attach this hook to a collection that has no drafts. `draft: true` there 
 
 The generated collection slug is `payload-mcp-api-keys`. The plugin hides it from the admin until `overrideApiKeyCollection` sets access. Restrict that access with `hasRole('admin')` from the `payload-auth-rbac` skill.
 
-1. An admin creates one key per client (one for Cursor, another for Claude). Do not share a key between people.
-2. On that key, allow find, create, and update only for the collections in Step 1. Leave delete off. Leave every custom tool off.
-3. Give the key's `user` the optional non-admin `mcp-agent` role defined in `payload-auth-rbac` (Step 1 roles and access matrix). Its collection grants are limited to the Step 1 collections; do not invent a new role or fall back to `admin`. On MCP tool calls the plugin runs as that owner with `overrideAccess: false`. On the rest of the REST API, `useAPIKey` authenticates the key as the **key document** (`user.collection === 'payload-mcp-api-keys'`), not as the owner. Shared access helpers from `payload-auth-rbac` must reject that principal (`user.collection !== 'users'`), or a leaked key can match user ids and pass `Boolean(user)` writes. Step 2 still keeps each MCP write a draft.
+1. Create (or reuse) a dedicated staff user with role `mcp-agent` from `payload-auth-rbac`. Do not use an admin account as the key owner, and do not change an admin's own role to `mcp-agent`.
+2. An admin creates one key per client (one for Cursor, another for Claude). Do not share a key between people. With the setup reference override, set the key's `user` field to that `mcp-agent` user (the plugin otherwise locks the field to the creating admin).
+3. On that key, allow find, create, and update only for the collections in Step 1. Leave delete off. Leave every custom tool off. The owner's collection grants are limited to those collections; do not invent a new role or fall back to `admin`. On MCP tool calls the plugin runs as that owner with `overrideAccess: false`. On the rest of the REST API, `useAPIKey` authenticates the key as the **key document** (`user.collection === 'payload-mcp-api-keys'`), not as the owner. Shared access helpers from `payload-auth-rbac` must reject that principal (`user.collection !== 'users'`), or a leaked key can match user ids and pass `Boolean(user)` writes. Step 2 still keeps each MCP write a draft.
 4. Copy the key into the AI client's **user-level** config (or a VS Code password input). It does not go in the website repo, a tracked `.vscode/mcp.json` with a literal Bearer value, `.env` of the site, or a screenshot. See [references/clients.md](references/clients.md).
 
 Requests without `Authorization: Bearer <key>` are rejected. Production `serverURL` is `https` (the `payload-auth-rbac` skill). Clients must use that `https` origin. An `http://` production URL would send the bearer token in clear text. `http://127.0.0.1:3000` is fine for local development.
@@ -119,7 +119,10 @@ PAYLOAD_MCP_ENABLED=
 
 ## Done when
 
+- [ ] The key document's `user` is a `users` row with `role: 'mcp-agent'`, not an admin
+- [ ] Saving a key whose owner is not `mcp-agent` fails
 - [ ] `tools/list` with a restricted key returns find, create, and update for the allowed collections, and no delete tool, no users, and no leads
+- [ ] Changing that agent's grants (or comparing with an admin-owned key) shows the role boundary is active; `tools/list` does not widen when an unrelated admin's role changes
 - [ ] A create through MCP has `_status` `draft` and does not show on the public page
 - [ ] A delete call is refused (tool missing, or 403 from the hook)
 - [ ] `curl -H "Authorization: payload-mcp-api-keys API-Key <key>" "$SITE/api/users/1"` returns 403
