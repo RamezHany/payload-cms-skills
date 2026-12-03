@@ -32,7 +32,7 @@ Access matrix:
 | `header`, `footer`, `site-settings`, `consent-settings` | update | update | read | read |
 | `booking-settings` | update | none | read | read (through server code) |
 
-`services` has drafts (`versions.drafts`), so its public column is `read published`: `authenticatedOrPublished` filters on `_status`. Keep drafts on; do not widen public read to `anyone`, or every anonymous read fails with a "cannot be queried" error and the public services page is empty.
+`services` has drafts (`versions.drafts`), so its public column is `read published`: `authenticatedOrPublished` filters on `_status`. Keep drafts on; that field is what lets the helper separate published from draft documents. Widening public read to `anyone` would expose drafts to anonymous visitors; it is not a fix for a read error. A "cannot be queried" error on `_status` means drafts were removed from that collection while `authenticatedOrPublished` still expects the field. Restore drafts or use an access rule that does not filter on `_status`.
 
 ## Step 2: Access helpers
 
