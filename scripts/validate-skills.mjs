@@ -21,6 +21,7 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE
 
 const INLINE_PATH_PATTERN = /`((?:references|assets)\/[A-Za-z0-9._/-]+)`/g
 const OS_COMMAND_PATTERN = /\bcurl\.exe\b|\bNUL\b/
+const WINDOWS_ALTERNATIVE_PATTERN = /\bOn Windows\b/i
 const knownSkillPaths = new Set()
 
 const errors = []
@@ -187,6 +188,7 @@ function checkOsSpecificCommands() {
     const rel = toPosix(file)
     if (!TEXT_EXTENSIONS.has(extname(file)) || rel.startsWith('scripts/')) continue
     readText(file).split('\n').forEach((line, index) => {
+      if (WINDOWS_ALTERNATIVE_PATTERN.test(line)) return
       if (OS_COMMAND_PATTERN.test(line)) {
         warnings.push(`${rel}:${index + 1}: OS-specific command; prefer curl and /dev/null with a Windows alternative`)
       }
