@@ -62,7 +62,7 @@ A script is allowed only when a skill ships it in `assets/` or `scripts/` and te
 ## 5. Secrets and data
 
 1. Never print, echo, log, or commit secret values. Refer to variables by name.
-2. Keep secrets in the gitignored env file (`.env` from the Payload template) for development and in the hosting dashboard for production. Keep `.env.example` updated with names and placeholder values only.
+2. Keep secrets in the gitignored env file (`.env` from the Payload template) for development and in the hosting dashboard for production. Keep `.env.example` updated with names and placeholder values only. MCP API keys are secrets: put them only in the editor's user-level MCP config or a password input. Never commit a workspace `.vscode/mcp.json` (or other client config under the project) that contains a real Bearer token or API key. The Payload template does not ignore `.vscode/`.
 3. Never run `payload migrate:fresh`, `migrate:reset`, `migrate:down`, or drop tables against any database except a local development file.
 4. Never delete media, users, or submissions to "clean up" test data in a shared database.
 5. Never paste real customer data into code, tests, or seed files.
@@ -79,7 +79,7 @@ A script is allowed only when a skill ships it in `assets/` or `scripts/` and te
 ## 7. Git
 
 1. Work on a feature branch. Never commit or push to `main` or `master`.
-2. Commit after each completed step with a message that names the step.
+2. Commit after each completed step with a message that names the step. Before `git add`, exclude MCP client configs that hold keys (`.vscode/mcp.json` with a literal Bearer value, and any other project-local MCP config with a key).
 3. Never force push, rewrite published history, or commit `.env*` files other than `.env.example`.
 
 ## 8. Verification and honesty
