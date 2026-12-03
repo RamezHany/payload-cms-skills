@@ -129,7 +129,7 @@ Slug `payment-events`. Group `Leads & Bookings`. `admin.hidden` unless `user.rol
 | Field | Type | Notes |
 | --- | --- | --- |
 | provider | select, required | Provider union |
-| providerEventId | text, required, indexed | Idempotency key. Store it as `${provider}:${providerEventId}`, or put a compound unique index on `provider` + `providerEventId`. A bare event id is not unique across gateways (Fawry `requestId`, PayPal `capture:{id}`, Tap `${id}:${status}`). See each provider reference |
+| providerEventId | text, required, unique, index | Idempotency key. Store it as `${event.provider}:${event.providerEventId}` and set `unique: true` so a replay raises the unique violation that dedupe depends on. A normal index alone lets a duplicate row through and repeats side effects. If you keep a bare event id, add a compound unique index on `provider` + `providerEventId` instead; do not rely on a plain index. Bare ids are not unique across gateways (Fawry `requestId`, PayPal `capture:{id}`, Tap `${id}:${status}`). See each provider reference |
 | booking | relationship `bookings` | |
 | outcome | select, required | `received`, `confirmed`, `needs_refund`, `ignored`, `amount_mismatch` |
 | amountMinor | number | From the verified event, after conversion to minor units |
