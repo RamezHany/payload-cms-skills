@@ -26,7 +26,7 @@ Keep the token structure intact per project; swap only the brand palette (`--bra
 
 `admin.theme` is `'all'` by default (each user chooses). `custom.scss` defines every token under `:root`, `[data-theme='light']`, `html[data-theme='light']`, `[data-theme='dark']`, and `html[data-theme='dark']`. Change all 21 `--theme-elevation-*` steps together for each theme; partial overrides produce unreadable contrast. Verify text contrast of at least 4.5:1 on nav, buttons, and cards in both themes.
 
-The scale: `--theme-elevation-0` outer cards, `-50` inset sub-cards/chips/zebra rows, `-100` table headers/hover, `-150` 1px borders, `-200` interactive borders, `-250`/`-300` muted, `-400`/`-500` secondary text, `-800`/`-1000` high-emphasis ink. Sidebar tokens (`--sidebar-bg`, `--sidebar-border`, `--sidebar-text`, `--sidebar-text-muted`, `--sidebar-hover-bg`, `--sidebar-active-bg`, `--sidebar-active-color`, `--sidebar-card-bg`) drive the rail.
+The scale: `--theme-elevation-0` outer cards, `-50` inset sub-cards/chips/zebra rows, `-100` table headers/hover, `-150` 1px borders, `-200` interactive borders, `-250`/`-300` muted, `-400`/`-500` secondary text, `-800`/`-1000` high-emphasis ink. Both theme blocks define all 21 steps from `0` to `1000` in increments of `50`; the steps these assets do not use are still paired, so stock Payload components that use them keep the same palette. Sidebar tokens (`--sidebar-bg`, `--sidebar-border`, `--sidebar-text`, `--sidebar-text-muted`, `--sidebar-hover-bg`, `--sidebar-active-bg`, `--sidebar-active-color`, `--sidebar-card-bg`) drive the rail.
 
 ## Collapsible sidebar
 
@@ -98,7 +98,7 @@ Payload 3 wraps its own styles in the `payload-default` cascade layer, so unlaye
 ## Done when
 
 - [ ] Logo on login, icon in nav, favicon and title suffix set
-- [ ] `custom.scss` sets the full Light/Dark token set, brand font, radius, login wrap, `.table`, buttons, and collapsible sidebar BEM styles without `!important`
+- [ ] `custom.scss` sets the full Light/Dark token set, with all 21 `--theme-elevation-*` steps from `0` to `1000` in both theme blocks, plus the brand font, radius, login wrap, `.table`, buttons, and collapsible sidebar BEM styles without `!important`
 - [ ] `AdminSidebar.tsx` / `AdminSidebarClient.tsx` are registered as `admin.components.Nav` and `pnpm generate:importmap` passes
 - [ ] Dashboard KPI/section/sub-card/chip patterns are registered as `admin.components.views.dashboard.Component`
 - [ ] Every admin screen (login, dashboard, list, edit, live preview, account) is readable in Light and Dark with contrast of at least 4.5:1
