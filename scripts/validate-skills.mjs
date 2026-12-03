@@ -225,10 +225,42 @@ const skillDirs = readdirSync(SKILLS_DIR)
 const skillNames = new Set(skillDirs.map((dir) => dir.split(/[\\/]/).pop()))
 const results = skillDirs.map((dir) => checkSkill(dir, skillNames)).filter(Boolean)
 
+function checkPinnedInstallCommands() {
+  // Capture payload / @payloadcms/* install specs, including placeholders that contain spaces.
+  const pkgSpec =
+    /(payload|@payloadcms\/[a-z0-9-]+)(@(?:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|3|latest|<[^>]+>))?/g
+  for (const file of walk(join(ROOT, 'skills'))) {
+    if (extname(file) !== '.md') continue
+    const rel = toPosix(file)
+    readText(file).split('\n').forEach((line, index) => {
+      const stripped = line.replace(/`/g, '')
+      if (!/\b(?:pnpm|npm|yarn)\s+add\b/.test(stripped)) return
+      const addTail = stripped.split(/\b(?:pnpm|npm|yarn)\s+add\s+/)[1]
+      if (!addTail) return
+      for (const match of addTail.matchAll(pkgSpec)) {
+        const name = match[1]
+        const version = match[2]
+        if (!version) {
+          errors.push(
+            `${rel}:${index + 1}: ${name} must be pinned as ${name}@<version> from versions.json`,
+          )
+          continue
+        }
+        if (version === '@3' || version === '@latest') {
+          errors.push(
+            `${rel}:${index + 1}: install must use exact versions from versions.json (not ${version}) for ${name}`,
+          )
+        }
+      }
+    })
+  }
+}
+
 checkEnglishOnly()
 checkRootLinks()
 checkOsSpecificCommands()
 checkProjectPack()
+checkPinnedInstallCommands()
 
 console.log('Skill                              Lines  ~Tokens')
 for (const { name, lines, tokens } of results) {
