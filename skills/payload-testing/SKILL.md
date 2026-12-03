@@ -94,7 +94,7 @@ Run this after the functional checks above pass. It is the last step of a build.
 | 8 | Cookie consent | The banner is wired (vanilla-cookieconsent), Consent Mode v2 defaults are all `denied` before any choice, no analytics/marketing request fires before consent, and the footer button reopens preferences | `payload-legal-trust` |
 | 9 | GDPR badge | The setting exists on site-settings; the badge renders only when enabled with a non-empty label (default off) | `payload-legal-trust`, `payload-seo-geo` |
 | 10 | Crunchbase + Trustpilot | The project's Crunchbase and Trustpilot profile URLs are recorded in site-settings and emitted in the Organization `sameAs` (and linked in the footer if the design has a profiles row). Ask the user for the URLs at setup — never invent or guess a profile URL; if the project has no profile on one of them, record that and mark the item N/A with the reason | `payload-seo-geo` |
-| 11 | Footer signature | The signature renders in the footer with the current site-settings values (the default credit, or the user's replacement) and the logo icon | `payload-seo-geo`, `payload-legal-trust` |
+| 11 | Footer signature | The signature renders in the footer with the current site-settings values (the default credit, or the user's replacement); the icon appears only when `developerLogo` is set, otherwise the credit text and link render with no icon | `payload-seo-geo`, `payload-legal-trust` |
 
 Fixes follow the owning skill's spec exactly. If a fix needs a value only the user has (a policy sentence, a Crunchbase URL, a data region), stop and ask for that value — do not invent it, and do not mark the item present. Reference this checklist from delivery/verification notes in `PROJECT.md`.
 
