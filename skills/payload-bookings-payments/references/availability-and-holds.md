@@ -156,8 +156,8 @@ The limit runs before Turnstile, as in the `payload-forms-crm` lead action, so a
 
 If create throws, `find` by `slotKey`. When no row exists, return 500 and stop. When a row exists:
 
-1. If it is `pending_payment` and `holdExpiresAt` is in the past, compare-and-set it to `expired` with `slotKey: expired:${id}` and `where` including that id, `status === pending_payment`, and `holdExpiresAt < now`. Store that update's result in a distinct variable, for example `freed`; never reuse the `find` result here.
-2. If the compare-and-set in step 1 returned one document (`freed.docs.length === 1`), retry the create once. In every other case return 409. Do not retry again. A confirmed occupant never frees a row, so it returns a clean 409.
+1. If it is `pending_payment` and `holdExpiresAt` is in the past, compare-and-set it to `expired` with `slotKey: expired:${id}` through atomic `payload.db.updateOne` (`options: { atomic: true }`) and a `where` including that id, `status === pending_payment`, and `holdExpiresAt < now`. Store that result in a distinct variable, for example `freed`; never reuse the `find` result here.
+2. If the compare-and-set in step 1 returned a document (`freed` is not `null`), retry the create once. In every other case return 409. Do not retry again. A confirmed occupant never frees a row, so it returns a clean 409.
 
 The hold-guard verification checks are in the `Done when` list of the skill, not here.
 
@@ -182,7 +182,7 @@ When a verified paid event arrives and the booking is not `pending_payment` with
 2. If status is `expired`, or `pending_payment` with `holdExpiresAt` in the past: search for another booking on the same resource and `startsAt` that is `confirmed`, or `pending_payment` with a future `holdExpiresAt`.
 3. When none exists, compare-and-set this booking from `expired` or `pending_payment` to `confirmed` and set `slotKey` back to `` `${resource}:${startsAt ISO}` ``.
 4. If that update throws a unique violation or matches zero documents, compare-and-set to `needs_refund` and email admins once.
-5. Calendar and customer email run only when the confirming update changed one document.
+5. Calendar and customer email run only when the confirming atomic update returns a document.
 
 ## Return page
 
@@ -254,7 +254,7 @@ export async function expireStaleHolds(): Promise<number> {
 
   let expired = 0
   for (const booking of stale.docs) {
-    const updated = await payload.update({
+    const updated = await payload.db.updateOne({
       collection: 'bookings',
       where: {
         and: [
@@ -264,10 +264,9 @@ export async function expireStaleHolds(): Promise<number> {
         ],
       },
       data: { status: 'expired', slotKey: `expired:${booking.id}` },
-      depth: 0,
-      context: { disableRevalidate: true },
+      options: { atomic: true },
     })
-    if (updated.docs.length === 1) expired += 1
+    if (updated) expired += 1
   }
   return expired
 }

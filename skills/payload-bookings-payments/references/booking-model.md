@@ -234,10 +234,10 @@ Stripe, checked against the Supported currencies page on 2026-11-20: amounts are
 
 ## Compare-and-set
 
-`payload.update` with `where` returns `{ docs, errors }` (Payload 3 Local API, update many). Success is `docs.length === 1` and an empty `errors` array.
+Do **not** use Local API `payload.update({ where })` for compare-and-set. That path finds matching ids first and then updates each id; two concurrent writers can both see one match. Use the database adapter's atomic `updateOne` instead (Payload 3.94.2 `@payloadcms/db-sqlite` / drizzle `updateOne` with `options.atomic: true`). It runs one `UPDATE … WHERE … RETURNING` on the main table. Success is a returned document; no match returns `null`.
 
 ```ts
-const updated = await payload.update({
+const updated = await payload.db.updateOne({
   collection: 'bookings',
   where: {
     and: [
@@ -246,9 +246,11 @@ const updated = await payload.update({
     ],
   },
   data: { status: 'confirmed', providerRef: event.providerRef },
-  depth: 0,
+  options: { atomic: true },
 })
 ```
+
+Only write scalar fields that live on the `bookings` table (`status`, `slotKey`, `providerRef`, `holdExpiresAt`, and similar). Atomic updates reject relationship, array, and other join-backed fields. This call skips collection hooks and access control; run it only from trusted server code (webhook, hold route, cron). Treat a non-null `updated` as "this writer won"; run calendar and email only then.
 
 A unique-index failure throws. Catch it, then `find` the conflicting row. Do not wrap these calls in `payload.db.beginTransaction`. If libSQL returns a transaction error, retry that single call with `disableTransaction: true` and record it in `PROJECT.md`.
 

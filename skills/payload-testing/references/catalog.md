@@ -133,3 +133,14 @@ Skip with a reason when the project has no bookings. Otherwise call the provider
 4. The booking `status` is `confirmed`. `payment-events` filtered by the stored `providerEventId` has `totalDocs` of 1. The stored value is prefixed with the provider name, for example `stripe:evt_...`, as Idempotency step 1 of the `payload-bookings-payments` provider interface requires. A filter on the bare gateway id (`evt_...`) returns 0 rows. The second response is 200.
 
 A unique-constraint throw on the second insert is acceptable only if the route catches it, returns 200, and leaves a single row. The spec asserts that outcome.
+
+## Booking compare-and-set concurrency
+
+`tests/int/booking-cas.int.spec.ts`
+
+Skip with a reason when the project has no bookings. Otherwise prove the atomic compare-and-set in `payload-bookings-payments` references/booking-model.md.
+
+1. Create a `pending_payment` booking through the Local API (same required fields as the webhook idempotency fixture).
+2. When PayPal is enabled: build two different accepted confirmations for that booking (capture response path with `providerEventId` `capture:{captureId}`, and a `PAYMENT.CAPTURE.COMPLETED` webhook with a different event `id`), stub verify/`after` as in the webhook idempotency section, and `POST` both to the route in `Promise.all`. Assert the booking ends `confirmed`, exactly one fulfillment side effect ran (one email send and one calendar create; count mock calls), and two `payment-events` rows are allowed.
+3. Create another `pending_payment` booking whose `holdExpiresAt` is in the past. In `Promise.all`, run `expireStaleHolds` (or the project's equivalent) and one accepted paid webhook for that booking. Assert the final `status` is `confirmed` (the paid writer wins, or the expire writer wins only when the confirm did not; never `expired` after a successful confirm). Prefer asserting: if a `payment-events` row for that paid event exists with a confirming outcome, `status` must be `confirmed`.
+4. Do not use Local API `payload.update({ where })` inside the project under test for these transitions; the skill requires `payload.db.updateOne` with `options: { atomic: true }`.

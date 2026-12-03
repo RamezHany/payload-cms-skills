@@ -10,7 +10,7 @@ metadata:
 
 One consultant calendar, paid online before the slot is confirmed. The browser return URL never confirms a booking. A verified webhook does, through a compare-and-set on `pending_payment`.
 
-Do not add `transactionOptions` to `@payloadcms/db-sqlite`. libSQL has no safe concurrent transactions. Uniqueness is a unique index. Confirmation is `payload.update` with a `where` on the expected status. Money is integer minor units. Never log secrets, raw webhook bodies, or card data.
+Do not add `transactionOptions` to `@payloadcms/db-sqlite`. libSQL has no safe concurrent transactions. Uniqueness is a unique index. Confirmation is an atomic `payload.db.updateOne` with `options: { atomic: true }` and a `where` on the expected status (see `booking-model.md`). Do not use Local API `payload.update({ where })` for that check. Money is integer minor units. Never log secrets, raw webhook bodies, or card data.
 
 ## Step 1: Choose gateways
 
@@ -62,7 +62,7 @@ Webhook route: `src/app/api/webhooks/<provider>/route.ts`.
 2. Verify the signature. Compare with `timingSafeEqual`. A failed check returns 401 and writes nothing.
 3. A `failed` or `expired` event returns 200 and writes nothing. A `refunded` event is stored, then compare-and-sets `confirmed` to `refunded`. A `paid` event is stored in `payment-events`. A duplicate `providerEventId` returns 200 with no side effects, except the recovery case in the provider reference.
 4. Require the provider, amount, and currency to match the booking. A booking whose `provider` differs from the event's `provider`, or an amount/currency mismatch, moves the booking to `needs_refund` and does not confirm it.
-5. Compare-and-set `pending_payment` to `confirmed`. Schedule calendar and email only when that update changed one document.
+5. Compare-and-set `pending_payment` to `confirmed` with atomic `payload.db.updateOne`. Schedule calendar and email only when that call returns a document (not `null`).
 6. A payment for an expired hold confirms only if the slot is still free. Otherwise set `needs_refund` and email admins once.
 7. `after()` from `next/server` runs the side effects so the handler can return 200 first.
 
@@ -172,7 +172,7 @@ Stop and write the question under `## Questions` in `PROJECT.md` when any of the
 | Two bookings for one slot | `slotKey` not unique, or the retry freed a live hold | Hold reference |
 | Webhook 401 for a real payment | Field order, amount formatting, or raw body re-serialized | That provider's reference |
 | Booking stays `pending_payment` after payment | Return URL was trusted, or the webhook is not the server notification | Status poll and webhook route |
-| Second email or second Meet link | Side effects ran when compare-and-set changed 0 documents | Provider reference |
+| Second email or second Meet link | Side effects ran when the atomic compare-and-set returned `null`, or Local API `payload.update({ where })` was used instead | `booking-model.md` Compare-and-set |
 | Slot still blocked after the hold | Query treats `holdExpiresAt` in the past as busy | Availability reference |
 | Cron deploy fails on Hobby | Schedule runs more than once per day | Daily expression only |
 | Stripe session create rejected | `expires_at` under 30 minutes or over 24 hours | Stripe reference |
@@ -187,6 +187,7 @@ Stop and write the question under `## Questions` in `PROJECT.md` when any of the
 - [ ] The raw client IP is never stored or logged; only the salted hash is kept
 - [ ] Two browsers posting the same slot: one hold, one 409, and one `bookings` row with that `slotKey`
 - [ ] Replaying one verified webhook confirms once: one `payment-events` row, one confirmation email, one calendar event
+- [ ] Compare-and-set uses `payload.db.updateOne` with `options: { atomic: true }`; `tests/int/booking-cas.int.spec.ts` passes when bookings are enabled
 - [ ] A tampered signature returns 401 or 400 and does not change `bookings` or `payment-events`
 - [ ] After `holdExpiresAt`, that slot is offered again before the cron runs
 - [ ] The return page reaches `confirmed` only after the webhook, not from gateway query parameters
