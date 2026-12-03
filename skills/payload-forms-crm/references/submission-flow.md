@@ -118,7 +118,7 @@ The count uses `overrideAccess: true` because collection read is closed to the p
 
 `clientIp` reads `x-vercel-forwarded-for` first, then `x-real-ip`, and uses the first `x-forwarded-for` entry only as a fallback for a deployment behind a trusted proxy. A CDN or self-hosted proxy in front of Vercel can overwrite `x-forwarded-for`, so the first entry is not a trustworthy client address on its own.
 
-The limiter counts created `leads` rows, so run it before `verifyTurnstile`. Otherwise a rejected submission never increments the count and a flood costs one outbound `siteverify` request each. The server action calls `isRateLimited` right after `ipHash` is computed and before any `siteverify` request.
+The limiter counts only created `leads` rows, so a rejected submission never increments the count. Run `isRateLimited` right after `ipHash` is computed and before `verifyTurnstile` only so a client already at the limit gets 429 without an outbound `siteverify` request. It does not bound failed-token attempts: each of them still costs one `siteverify` call, and Cloudflare-side Turnstile protection is the only bound on those attempts. Do not claim this limiter stops a flood of invalid tokens, and do not create a placeholder `leads` row just to increment the count.
 
 ## Server action
 
