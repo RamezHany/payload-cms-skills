@@ -117,8 +117,8 @@ const bookingRequestSchema = z.object({
 `locales` comes from `src/i18n/locales.ts`. Ignore any amount, currency, or price in the body.
 
 1. Read the client IP with `clientIp` and hash it with `hashIp`. If either returns null, return 503 `{ error: 'unavailable' }`.
-2. Verify the token with `verifyTurnstile(turnstileToken, ip)`. On failure return 400 `{ error: 'verification_failed' }` with a translated message. Do not create a booking or a checkout session.
-3. Apply a per-IP rate limit: count bookings with the same salted hash created inside a short window through the Local API (`overrideAccess: true`). When the count reaches the limit, return 429 `{ error: 'rate_limited' }` with a translated error, and do not create a booking or a checkout session.
+2. Apply a per-IP rate limit: count bookings with the same salted hash created inside a short window through the Local API (`overrideAccess: true`). When the count reaches the limit, return 429 `{ error: 'rate_limited' }` with a translated error, and do not create a booking or a checkout session.
+3. Verify the token with `verifyTurnstile(turnstileToken, ip)`. On failure return 400 `{ error: 'verification_failed' }` with a translated message. Do not create a booking or a checkout session.
 4. Require the `Idempotency-Key` header. Look up a booking with `payload.find({ collection: 'bookings', where: { idempotencyKey: { equals: key } }, depth: 0 })` (Local API, `overrideAccess: true`). When one exists, return its stored `redirectUrl` instead of creating a second hold or gateway session. Reject a missing key with 400. The `idempotencyKey` field must exist and be unique, or this query fails and the replay creates a second booking.
 5. Re-run the slot check for `startsAt`. If it is not available, return 409 `{ error: 'slot_taken' }`.
 6. Require `provider` to be in `enabledProviders`.
@@ -128,6 +128,8 @@ const bookingRequestSchema = z.object({
 10. Compute one expiry before the create, not inside the provider: `const holdMs = Math.min(Math.max(holdMinutes, 31), 24 * 60) * 60 * 1000` and `const expiresAt = Math.floor((Date.now() + holdMs) / 1000)`. The floor is 31 minutes, one above Stripe's 30-minute minimum, so create and network latency cannot push `expires_at` under the limit. Store `holdExpiresAt` as `new Date(expiresAt * 1000).toISOString()` — the same instant.
 11. `payload.create` the booking with `status: 'pending_payment'`, `ipHash`, and `idempotencyKey` from the header. Those fields are defined in `booking-model.md`.
 12. Call `createCheckout` and pass that same instant (the created booking carries `holdExpiresAt`; providers must derive `expires_at` from it, never from a fresh `Date.now()`). Save `providerRef` and `redirectUrl` on the booking, then return `{ redirectUrl }`. A replay reads that saved URL from step 4.
+
+The limit runs before Turnstile, as in the `payload-forms-crm` lead action, so a client that is already at the limit gets 429 without a `siteverify` call. The limiter counts bookings created with that hash in the window. A rejected Turnstile attempt creates no booking and does not increase the count. Do not create a placeholder booking just to increment it.
 
 If create throws, `find` by `slotKey`. When no row exists, return 500 and stop. When a row exists:
 
