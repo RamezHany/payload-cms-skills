@@ -79,7 +79,7 @@ The generated collection slug is `payload-mcp-api-keys`. The plugin hides it fro
 1. An admin creates one key per client (one for Cursor, another for Claude). Do not share a key between people.
 2. On that key, allow find, create, and update only for the collections in Step 1. Leave delete off. Leave every custom tool off.
 3. Give the key's `user` the optional non-admin `mcp-agent` role defined in `payload-auth-rbac` (Step 1 roles and access matrix). Its collection grants are limited to the Step 1 collections; do not invent a new role or fall back to `admin`. On MCP tool calls the plugin runs as that owner with `overrideAccess: false`. On the rest of the REST API, `useAPIKey` authenticates the key as the **key document** (`user.collection === 'payload-mcp-api-keys'`), not as the owner. Shared access helpers from `payload-auth-rbac` must reject that principal (`user.collection !== 'users'`), or a leaked key can match user ids and pass `Boolean(user)` writes. Step 2 still keeps each MCP write a draft.
-4. Copy the key into the AI client's local config. It does not go in the website repo, `.env` of the site, or a screenshot.
+4. Copy the key into the AI client's **user-level** config (or a VS Code password input). It does not go in the website repo, a tracked `.vscode/mcp.json` with a literal Bearer value, `.env` of the site, or a screenshot. See [references/clients.md](references/clients.md).
 
 Requests without `Authorization: Bearer <key>` are rejected. Production `serverURL` is `https` (the `payload-auth-rbac` skill). Clients must use that `https` origin. An `http://` production URL would send the bearer token in clear text. `http://127.0.0.1:3000` is fine for local development.
 
@@ -126,4 +126,6 @@ PAYLOAD_MCP_ENABLED=
 - [ ] `curl -X PATCH -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"title":"x"}' "$SITE/api/services/<id>"` returns 403
 - [ ] Setting `PAYLOAD_MCP_ENABLED` to empty and restarting makes `POST /api/mcp` 404
 - [ ] The key is not in the website repository
-- [ ] Loading `.vscode/mcp.json` in VS Code shows the Payload MCP server
+- [ ] `git ls-files | grep -i mcp.json` lists no file that contains a real key or a `Bearer ` / `API-Key` literal
+- [ ] `git log -p -S 'Bearer ' --all` and `git log -p -S 'API-Key' --all` find no MCP key in history after this step
+- [ ] The Payload MCP server connects from user-level config, or from a workspace `.vscode/mcp.json` that only references `${input:payload-mcp-key}`
