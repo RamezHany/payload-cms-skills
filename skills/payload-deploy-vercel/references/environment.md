@@ -80,6 +80,6 @@ export function resolveServerURL(): string {
 }
 ```
 
-Import `resolveServerURL` in `src/payload.config.ts` and pass it to `serverURL`, and pass `[serverURL]` to both `cors` and `csrf`. On Production, `NEXT_PUBLIC_SERVER_URL` is set, so the custom domain wins over `VERCEL_PROJECT_PRODUCTION_URL`. On Preview it is unset, so the deployment hostname is used. On a laptop, the localhost value in `.env` is used. The `payload-seo-geo` metadata reference and `payload-integrations` Turnstile check use the same helper.
+Import `resolveServerURL` in `src/payload.config.ts` and pass it to `serverURL`, and pass `[serverURL]` to both `cors` and `csrf`. On Production, `NEXT_PUBLIC_SERVER_URL` is set, so the custom domain wins over `VERCEL_PROJECT_PRODUCTION_URL`. On Preview it is unset, so the deployment hostname is used. On a laptop, the localhost value in `.env` is used. The `payload-seo-geo` robots, JSON-LD and metadata references, the `payload-integrations` Turnstile check, the `payload-bookings-payments` checkout return URL, and the `payload-media` Mux origin use the same helper.
 
 Client components do not read this function. They use `window.location.origin`, as the `payload-live-preview` skill requires. A client component that reads `NEXT_PUBLIC_SERVER_URL` on a preview deployment gets an empty string and must fall back to the window origin.

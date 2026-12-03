@@ -42,6 +42,7 @@ import type { MetadataRoute } from 'next'
 
 import { getSiteSettings } from '@/globals/SiteSettings/getSiteSettings'
 import { defaultLocale } from '@/i18n/locales'
+import { resolveServerURL } from '@/utilities/getURL'
 
 type AiCrawlerPolicy = 'allow-all' | 'allow-answer-block-training' | 'block-all'
 
@@ -74,8 +75,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const settings = await getSiteSettings(defaultLocale).catch(() => null)
   const raw = settings?.aiCrawlerPolicy
   const policy = isPolicy(raw) ? raw : 'allow-all'
-  const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL
-  if (!siteUrl) throw new Error('NEXT_PUBLIC_SERVER_URL is required to build sitemap URLs')
+  const siteUrl = resolveServerURL()
   const sitemapPaths = ['/pages-sitemap.xml', '/posts-sitemap.xml']
   // Push '/legal-pages-sitemap.xml' and '/services-sitemap.xml' when those routes exist.
 
@@ -86,6 +86,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
 }
 ```
 
-List a sitemap URL only when that route exists. Do not filter the built URLs by scheme: `new URL(path, siteUrl)` keeps every sitemap line, and a missing `NEXT_PUBLIC_SERVER_URL` throws a clear error instead of silently shipping robots.txt with no sitemaps. `getSiteSettings` is cached with `global_site-settings`, so a policy change refreshes robots.txt without a path-wide layout revalidation.
+List a sitemap URL only when that route exists. Do not filter the built URLs by scheme: `new URL(path, siteUrl)` keeps every sitemap line. `resolveServerURL` is the shared helper from `payload-deploy-vercel`; it returns the canonical host on Production from `NEXT_PUBLIC_SERVER_URL`, the Vercel preview URL on Preview, and `http://localhost:3000` locally. Do not read `NEXT_PUBLIC_SERVER_URL` directly here: on Preview it is unset, and a static robots route that throws breaks the build. `getSiteSettings` is cached with `global_site-settings`, so a policy change refreshes robots.txt without a path-wide layout revalidation.
 
 RFC 9309 uses the most specific user-agent group and does not merge it with `*`. That is why an allow group repeats `Disallow: /admin`.

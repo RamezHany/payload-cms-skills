@@ -19,6 +19,8 @@ The plugin adds a `mux-video` collection. Editors upload from the admin; the bro
 ```ts
 import { muxVideoPlugin } from '@oversightstudio/mux-video'
 
+import { resolveServerURL } from '@/utilities/getURL'
+
 muxVideoPlugin({
   enabled: true,
   initSettings: {
@@ -27,10 +29,12 @@ muxVideoPlugin({
     webhookSecret: process.env.MUX_WEBHOOK_SIGNING_SECRET || '',
   },
   uploadSettings: {
-    cors_origin: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
+    cors_origin: resolveServerURL(),
   },
 }),
 ```
+
+`resolveServerURL` is the shared helper from `payload-deploy-vercel`. It returns the canonical host on Production, the preview host on Preview, and `http://localhost:3000` locally. Do not build `cors_origin` from `NEXT_PUBLIC_SERVER_URL` directly: on Preview that variable is unset, so uploads would be sent with the wrong origin.
 
 4. Link videos from other collections with a relationship field: `{ name: 'video', type: 'relationship', relationTo: 'mux-video' }`.
 5. Webhooks cannot reach `localhost`. For local testing, upload on a deployed environment or use a tunnel; otherwise assets stay in "preparing".
