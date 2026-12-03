@@ -30,6 +30,8 @@ The scale: `--theme-elevation-0` outer cards, `-50` inset sub-cards/chips/zebra 
 
 ## Collapsible sidebar
 
+Install the translations package at the same version as `payload` (from `versions.json`), if `payload-localization` has not already added it: `pnpm add @payloadcms/translations@<payload version>`. `AdminSidebar.tsx` imports `getTranslation` from it.
+
 Register `AdminSidebar.tsx` as `admin.components.Nav` and run `pnpm generate:importmap`. The Server Component filters `collections` and `globals` with `visibleEntities`, `admin.hidden({ user })`, and `permissions`, then calls `groupNavItems(entities, permissions, i18n)` from `@payloadcms/ui/shared` (`EntityType.collection`, `EntityType.global`) with `i18n` from the server props. It maps each returned `NavGroupType` to the Client Component's shape: `label` goes through `getTranslation` from `@payloadcms/translations`, and each `entity` becomes `{ label: getTranslation(entity.label, i18n), href: '/admin/<entity.type>/<entity.slug>' }`. It prepends a fixed Dashboard item (`/admin`) and passes serialized `groups`, `dashboardItem`, and `user` to the Client Component. This respects Payload RBAC: never render a link the user cannot open.
 
 The Client Component:
