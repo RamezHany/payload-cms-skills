@@ -64,6 +64,25 @@ formBuilderPlugin({
           ? { ...field, access: { read: hasRoleField('admin', 'editor') } }
           : field,
       ),
+    hooks: {
+      beforeValidate: [
+        ({ data }) => {
+          const emails = data?.emails
+          if (!Array.isArray(emails)) return data
+          for (const row of emails) {
+            for (const key of ['emailTo', 'cc', 'bcc', 'emailFrom'] as const) {
+              const value = row?.[key]
+              if (typeof value === 'string' && value.includes('{{')) {
+                throw new Error(
+                  `${key} must be a fixed address; submission tokens are not allowed in recipient or from fields`,
+                )
+              }
+            }
+          }
+          return data
+        },
+      ],
+    },
   },
   formSubmissionOverrides: {
     access: {
@@ -80,7 +99,7 @@ The collection-level `read: () => true` lets the public page render every form. 
 
 `payment` stays off. Payments belong to the `payload-bookings-payments` skill. `upload` stays off because submissions post through a server action, whose 1 MB body limit is the binding one for this path (the `payload-media` skill); the 4.5 MB serverless-function limit applies only to route handlers. The plugin's default `create` on `form-submissions` is public. The override closes it. The page posts through a server action that repeats the honeypot, Turnstile, and rate-limit checks, then `payload.create` with `overrideAccess: true`. A builder form's Turnstile widget renders `options.action: 'form_submit'`, so that server action calls `verifyTurnstile(token, ip, 'form_submit')` with the matching expected action. Do not reuse the lead form's `lead_submit` action here, and do not drop the action check.
 
-The plugin's own email uses the adapter from the `payload-integrations` skill. `defaultToEmail` is the fallback recipient. Dynamic tokens in the admin email body are `{{field_name}}`, `{{*}}`, and `{{*:table}}`.
+The plugin's own email uses the adapter from the `payload-integrations` skill. `defaultToEmail` is the fallback recipient. Dynamic tokens (`{{field_name}}`, `{{*}}`, `{{*:table}}`) are allowed only in the email **body** and in `replyTo`. `emailTo`, `cc`, `bcc`, and `emailFrom` must be fixed addresses. The plugin substitutes tokens in those recipient fields too, so `emailTo: {{email}}` turns a public form into an open relay from the site's domain. The `beforeValidate` hook above rejects `{{` in those four fields. For a visitor autoresponder, send a fixed template from a server action with its own rate limit; do not echo free-text submission fields into outbound mail.
 
 Do not rename `form-submissions` to `leads`. Keep the CRM collection from this skill. If a builder form should also enter the CRM, an `afterChange` hook on `form-submissions` creates one `leads` document. That create revalidates nothing.
 
