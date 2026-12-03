@@ -41,6 +41,8 @@ versions: {
 
 Omit `locale` when the site is not localized. Read access must allow drafts for logged-in users and published docs for everyone (`authenticatedOrPublished` in the template). Do not add `schedulePublish: true` to this shared example: scheduled publishing needs a jobs runner, and the Vercel Hobby stack these skills target has no always-on worker. A publish date would sit pending until a runner happens to fire. Leave the option off unless the project has a verified runner; `payload-legal-trust` keeps it off legal pages for the same reason.
 
+The official website template at the pinned 3.94.2 version still sets `schedulePublish: true` in `src/collections/Posts/index.ts` and `src/collections/Pages/index.ts`. Remove that option from both files during normalization, unless `PROJECT.md` records a verified jobs runner that calls `payload.jobs.run()`. Editors otherwise see a "Schedule publish" action that never fires on Vercel Hobby, and the post stays unpublished with no error. Do not add a jobs cron or set `jobs.autoRun` for Hobby unless that runner is verified against the Hobby plan limits; the `payload-deploy-vercel` asset has only the `expire-holds` cron.
+
 ## Step 2: Preview path helper
 
 `src/utilities/generatePreviewPath.ts`:
@@ -191,6 +193,7 @@ Autosave writes a draft every 100 ms of typing, and live preview reads drafts dy
 ## Done when
 
 - [ ] Every previewable collection has `livePreview.url`, `preview`, and autosave drafts
+- [ ] No collection sets `schedulePublish` unless `PROJECT.md` records a verified jobs runner that calls `payload.jobs.run()`
 - [ ] Typing in a field updates the iframe within about a second, without a manual save
 - [ ] Switching locale in the admin switches the iframe to the same locale
 - [ ] The published page does not show unpublished draft changes
