@@ -136,6 +136,7 @@ Check the Usage page weekly for the first month. If ISR usage climbs faster than
 - The client needs cron more often than daily, or timing tighter than one hour.
 - A schema change cannot be split into expand and contract.
 - Search Console or a payment-gateway dashboard needs a login you do not have.
+- Whether every subdomain of the production apex already serves valid HTTPS before enabling HSTS `includeSubDomains`.
 
 ## Done when
 

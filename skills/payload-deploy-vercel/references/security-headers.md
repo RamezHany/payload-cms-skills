@@ -43,7 +43,16 @@ const securityHeaders = [
     value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
   },
   ...(isProduction
-    ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }]
+    ? [
+        {
+          key: 'Strict-Transport-Security',
+          // Default: host only. Add "; includeSubDomains" only after PROJECT.md records that every
+          // subdomain of this apex serves valid HTTPS. Omit preload unless the client asks.
+          value: process.env.HSTS_INCLUDE_SUBDOMAINS === 'true'
+            ? 'max-age=63072000; includeSubDomains'
+            : 'max-age=63072000',
+        },
+      ]
     : []),
 ]
 
@@ -58,7 +67,7 @@ const nextConfig: NextConfig = {
 
 Fill each `*Sources` string from the table below. A non-empty value starts with a space, for example `' https://res.cloudinary.com'`. `'unsafe-inline'` stays: the Payload admin and Next.js without a nonce setup both need it. Do not add `'unsafe-eval'` unless the browser console names it. Do not add a host that the table does not list and the console does not block.
 
-The `Permissions-Policy` value is the one in the Next.js headers docs. `X-Content-Type-Options: nosniff` is the only valid value that page documents. HSTS `max-age=63072000; includeSubDomains` is that page's example without the `preload` token. Omit `preload` unless the client asks to submit the domain to the preload list; leaving the list later is slow.
+The `Permissions-Policy` value is the one in the Next.js headers docs. `X-Content-Type-Options: nosniff` is the only valid value that page documents. Default HSTS is `max-age=63072000` on the production host only. Do not add `includeSubDomains` until the client confirms in `PROJECT.md` that every subdomain of that apex already serves valid HTTPS (intranet, mail, printers, and other HTTP tools break for two years in browsers that saw the header). Set `HSTS_INCLUDE_SUBDOMAINS=true` in the Vercel Production environment only after that confirmation. Optionally start with a short `max-age` (for example `604800`) for the first week, then raise it. Omit `preload` unless the client asks to submit the domain to the preload list; leaving the list later is slow.
 
 ## Hosts
 
