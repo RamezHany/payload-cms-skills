@@ -44,6 +44,8 @@ On db-sqlite, Drizzle often changes a column by rebuilding the table (`CREATE TA
 
 Treat a generated migration as a **table rebuild** when its SQL contains `__new_` or `PRAGMA foreign_keys`. A bare `DROP TABLE` / `DROP COLUMN` review is the wrong model: rebuild SQL always includes `DROP TABLE` as part of the rename pattern.
 
+When a field gains `localized: true`, the migration often creates `<table>_locales` and drops the old column. On Payload 3.94.2 SQLite that move does **not** copy existing values ([payloadcms/payload#16644](https://github.com/payloadcms/payload/issues/16644)). Follow `payload-localization` Step 4 item 5: insert default-locale rows from the old columns before the drop, then prove counts on a production-data copy.
+
 Before any production migration (rebuild or not):
 
 1. Create a restore point and record its name in `PROJECT.md`:
