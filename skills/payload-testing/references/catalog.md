@@ -109,7 +109,7 @@ Copy only vectors that a provider reference actually publishes. Do not invent a 
 | PayPal | That reference says there is no published numeric vector. Assert only the tamper case. | `payload-bookings-payments` references/paypal.md |
 | Stripe | Assert the tamper case through `verifyWebhook` (a header that is not a Stripe signature yields `null`). Do not hand-roll the Stripe HMAC. | `payload-bookings-payments` references/stripe.md |
 
-Run a row only for providers the project enabled. A missing digest function for Kashier or a missing concatenation function for Paymob is a failure: export the function the provider file already uses, and call that. Do not copy the algorithm into the test.
+Run a row only for providers the project enabled. Kashier and Fawry are not verified and cannot be enabled, so their rows stay inactive until a provider is verified. A missing digest function for Kashier or a missing concatenation function for Paymob is a failure: export the function the provider file already uses, and call that. Do not copy the algorithm into the test.
 
 ## Webhook idempotency
 
@@ -118,7 +118,7 @@ Run a row only for providers the project enabled. A missing digest function for 
 Skip with a reason when the project has no bookings. Otherwise call the provider route twice. Do not add a second idempotency implementation in the test.
 
 1. Create a booking with `status: 'pending_payment'` through the Local API, using the fields in `payload-bookings-payments` references/booking-model.md (`slotKey`, `holdExpiresAt`, `amountMinor`, `currency`, `publicToken`).
-2. Build one webhook request whose signature `verifyWebhook` accepts (a Kashier vector is the one with a published digest). Mock `after` from `next/server` so it does not run `fulfillBooking`; that callback sends mail and talks to Google, and it throws outside a Next.js request. The booking update itself is synchronous.
+2. Build one webhook request whose signature `verifyWebhook` accepts (use a verified provider's published vector). Mock `after` from `next/server` so it does not run `fulfillBooking`; that callback sends mail and talks to Google, and it throws outside a Next.js request. The booking update itself is synchronous.
 3. `POST` the same raw body and headers to `src/app/api/webhooks/<provider>/route.ts` twice.
 4. The booking `status` is `confirmed`. `payment-events` filtered by that `providerEventId` has `totalDocs` of 1. The second response is 200.
 

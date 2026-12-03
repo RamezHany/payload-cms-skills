@@ -42,8 +42,8 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | no | live keys when Stripe is enabled | unset | test keys |
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID` | no | live when PayPal is enabled. `PAYPAL_MODE=live` | unset | sandbox, `PAYPAL_MODE=sandbox` |
 | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_IDS` | no | live when Paymob is enabled. `PAYMOB_PUBLIC_KEY` is not a `NEXT_PUBLIC_` variable | unset | test keys |
-| `KASHIER_MERCHANT_ID`, `KASHIER_SECRET_KEY`, `KASHIER_API_KEY` | no | live, `KASHIER_MODE=live` | unset | `KASHIER_MODE=test` |
-| `FAWRY_MERCHANT_CODE`, `FAWRY_SECURE_KEY`, `FAWRY_MODE` | no | the mode string the provider file uses for `https://www.atfawry.com`. Development uses `sandbox` | unset | `sandbox` |
+| `KASHIER_MERCHANT_ID`, `KASHIER_SECRET_KEY`, `KASHIER_API_KEY` | no | not verified: do not set | unset | do not set |
+| `FAWRY_MERCHANT_CODE`, `FAWRY_SECURE_KEY`, `FAWRY_MODE` | no | not verified: do not set | unset | do not set |
 | `TAP_SECRET_KEY` | no | live when Tap is enabled | unset | test key |
 | `GOOGLE_AUTH_MODE` | no | `service-account` or `oauth` for Sheets, Drive, and Search Console | unset | local |
 | `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` | no | service-account credential. Leave empty when the mode is oauth | unset | local |

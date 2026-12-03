@@ -142,8 +142,8 @@ The hold-guard verification checks are in the `Done when` list of the skill, not
 | --- | --- |
 | Stripe | Checkout `expires_at` must be at least 30 minutes and at most 24 hours after creation (Checkout Sessions API). The route computes one `expiresAt` with a 31-minute floor: `min(max(holdMinutes, 31), 1440)` minutes. Set `holdExpiresAt` and `expires_at` to that same instant, computed before the create |
 | Paymob | The client secret expires one hour after the intention (Paymob Pixel docs). `holdMinutes` must be 60 or less |
-| Kashier | Set the session `expireAt` to `holdExpiresAt` |
-| Fawry | Card 3DS uses `holdMinutes`. Do not enable Pay at Fawry kiosk payment unless the client accepts a hold as long as the reference lifetime |
+| Kashier (not verified) | Set the session `expireAt` to `holdExpiresAt` |
+| Fawry (not verified) | Card 3DS uses `holdMinutes`. Pay at Fawry kiosk payment needs a hold as long as the reference lifetime |
 | PayPal | The approval link can outlive a short hold. Read the sandbox order for its expiry. A capture after the hold uses the late-payment path |
 | Tap | `holdMinutes` |
 

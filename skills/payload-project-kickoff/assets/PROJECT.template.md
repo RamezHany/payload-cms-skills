@@ -79,7 +79,7 @@ ISR writes baseline after launch: TBD per day (Vercel Usage page).
 
 ## Decisions
 
-Record decisions with a date, for example: `2026-01-15: Use Kashier instead of Paymob (client request).`
+Record decisions with a date, for example: `2026-01-15: Use Stripe instead of Paymob (client request).`
 
 ## Questions
 

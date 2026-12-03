@@ -1,6 +1,6 @@
 ---
 name: payload-bookings-payments
-description: Consultation booking with a server-side slot hold and online payment for Payload CMS 3 and Next.js 16. Gateways are Paymob, Kashier, Fawry, Stripe, PayPal, and Tap, plus Google Calendar with Google Meet and an ICS confirmation email. Use when adding a bookable service, checkout, payment webhook, slot availability, a booking hold, or a refund after a missed slot.
+description: Consultation booking with a server-side slot hold and online payment for Payload CMS 3 and Next.js 16. Enabled gateways are Paymob, Stripe, PayPal, and Tap; Kashier and Fawry are documented but not verified and must not be enabled. Also covers Google Calendar with Google Meet and an ICS confirmation email. Use when adding a bookable service, checkout, payment webhook, slot availability, a booking hold, or a refund after a missed slot.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -19,13 +19,13 @@ Ask before enabling a provider. Record the choice in `PROJECT.md`.
 | Gateway | Use when | Settlement the client must confirm | Test mode | Amount sent to the gateway |
 | --- | --- | --- | --- | --- |
 | Paymob | Egypt cards and wallets (EGP). Regional accounts exist for UAE, KSA, and Oman | Paymob merchant account, payout currency | Secret key prefix and integration id must both be test | Integer minor units (`amount` in cents) |
-| Kashier | Egypt cards and wallets (EGP) | Kashier merchant, payout currency | `test-api.kashier.io` plus test keys | Decimal string in the session body. The order hash coerces `20.00` to `20` |
-| Fawry | Egypt cards (EGP) through the charge API with 3DS | FawryPay merchant | `atfawry.fawrystaging.com` | Signature uses a two-decimal string. JSON `amount` matches that value |
 | Stripe | International cards. Currencies the Stripe account has enabled | Stripe account country and payout currency | `sk_test_` and a test webhook secret | Integer minor units (`unit_amount`) |
 | PayPal | Buyer PayPal balance or card, where PayPal supports the currency | PayPal business account | `api-m.sandbox.paypal.com` | Decimal string (`"10.00"`) |
 | Tap | Gulf cards (SAR, AED, QAR, KWD, BHD, OMR, and others Tap enables) | Tap merchant and payout currency | Secret key starting `sk_test_` | Major-unit decimal on the charge. The webhook hash uses a fixed number of decimals |
 
-Details, endpoints, and signature field order: [references/paymob.md](references/paymob.md), [references/kashier.md](references/kashier.md), [references/fawry.md](references/fawry.md), [references/stripe.md](references/stripe.md), [references/paypal.md](references/paypal.md), [references/tap.md](references/tap.md).
+Kashier and Fawry are **not verified** and are not selectable: [references/kashier.md](references/kashier.md) has no published field for the create-session order hash, and [references/fawry.md](references/fawry.md) has no confirmed charge signature order or amount format. They are absent from `PAYMENT_PROVIDERS` and from the provider resolver. Do not enable them, add their env variables, or ship their checkout. Stop and ask if the client requires either one; add the provider back only after its signature is confirmed and a vector is published.
+
+Details, endpoints, and signature field order: [references/paymob.md](references/paymob.md), [references/stripe.md](references/stripe.md), [references/paypal.md](references/paypal.md), [references/tap.md](references/tap.md).
 
 Enable only providers the client has credentials for. One default provider on the form is enough; extra providers are a select list fed by `booking-settings.enabledProviders`.
 
@@ -127,13 +127,6 @@ PAYMOB_HMAC_SECRET=
 PAYMOB_INTEGRATION_IDS=
 PAYMOB_API_BASE=
 PAYMOB_CHECKOUT_BASE=
-KASHIER_MERCHANT_ID=
-KASHIER_SECRET_KEY=
-KASHIER_API_KEY=
-KASHIER_MODE=test
-FAWRY_MERCHANT_CODE=
-FAWRY_SECURE_KEY=
-FAWRY_MODE=sandbox
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 PAYPAL_CLIENT_ID=
@@ -157,6 +150,8 @@ GOOGLE_CALENDAR_OWNER_EMAIL=
 GOOGLE_CALENDAR_ID=
 ```
 
+Kashier and Fawry variables are deliberately absent: those providers are not verified. Do not add their variables until a provider is verified and enabled.
+
 `PAYMOB_INTEGRATION_IDS` is a comma-separated list of integration ids whose mode matches the secret key. `GOOGLE_AUTH_MODE` is `service-account` or `oauth` for Sheets, Drive, and Search Console. `GOOGLE_CALENDAR_AUTH_MODE` is the same pair of values and is independent: a site can use a service account for the sheet and OAuth for a personal calendar, or the other way around. Fill only the credential pair for the mode you chose. Calendar override variables stay empty when calendar uses the same account as Sheets. `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY` are the same names as in the `payload-integrations` skill.
 
 ## Stop and ask
@@ -167,7 +162,6 @@ Stop and write the question under `## Questions` in `PROJECT.md` when any of the
 - Prices, duration, timezone, weekly hours, lead time, blackout dates, and hold minutes
 - API keys, webhook secrets, and sandbox versus live
 - Google account type: personal Gmail or Workspace
-- Whether a kiosk method (Pay at Fawry) is required. That flow pays hours later and needs a long hold the client must accept
 - Refund policy text (the public policy page belongs to `payload-legal-trust`)
 - A Stripe, PayPal, or Tap currency the account cannot charge
 
