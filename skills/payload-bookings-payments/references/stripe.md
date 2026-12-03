@@ -15,12 +15,18 @@ Test cards are the ones on Stripe's testing page (`https://docs.stripe.com/testi
 ```ts
 import Stripe from 'stripe'
 
-const secretKey = process.env.STRIPE_SECRET_KEY
-if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not set')
-
 // Pin the API version that matches the stripe package in versions.json so an
 // SDK bump cannot change the event shape. Verified against stripe 23.2.0.
-const stripeClient = new Stripe(secretKey, { apiVersion: '2026-11-18.endive' })
+// Build the client only when Stripe is called: a module-level `new Stripe(...)`
+// or key check would crash every route that imports the provider resolver on a
+// site that enables only Paymob, PayPal, or Tap.
+function getStripeClient(): Stripe {
+  const secretKey = process.env.STRIPE_SECRET_KEY
+  if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not set')
+  return new Stripe(secretKey, { apiVersion: '2026-11-18.endive' })
+}
+
+// Inside createCheckout, first call: const stripeClient = getStripeClient()
 
 // The route computes holdExpiresAt once (31-minute floor) and stores it on the
 // booking before payload.create. Derive expires_at from that exact instant;
@@ -48,7 +54,7 @@ const session = await stripeClient.checkout.sessions.create({
 })
 ```
 
-`providers/stripe.ts` exports the provider object as `stripe` (that name is required by `provider-interface.md`), so name the SDK instance `stripeClient`; two `stripe` identifiers in one file are TS2451. Throw at startup when `STRIPE_SECRET_KEY` is missing: `|| ''` builds a client that only fails later with an opaque 401. Pin `apiVersion` to the value matching the `stripe` version in `versions.json` so an SDK bump cannot change the event shape.
+`providers/stripe.ts` exports the provider object as `stripe` (that name is required by `provider-interface.md`), so name the SDK instance `stripeClient`; two `stripe` identifiers in one file are TS2451. Call `getStripeClient()` inside `createCheckout` and inside `verifyWebhook`, never at module level. An import-time key check would break Paymob-only, PayPal-only, and Tap-only sites because `get-provider.ts` imports every provider file. Throw only when Stripe is actually called; `|| ''` builds a client that only fails later with an opaque 401. Pin `apiVersion` to the value matching the `stripe` version in `versions.json` so an SDK bump cannot change the event shape.
 
 `expires_at` is a Unix timestamp in seconds. Stripe rejects a value under 30 minutes or over 24 hours from creation. The default when omitted is 24 hours, which is too long for a slot. The route computes one `expiresAt` before the create (floor 31 minutes), stores `holdExpiresAt` as `expiresAt * 1000`, and passes that instant to `createCheckout`; derive `expires_at` from `booking.holdExpiresAt` so both are the same instant and never call `Date.now()` inside the provider.
 
@@ -71,14 +77,14 @@ const signature = request.headers.get('stripe-signature')
 if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) return null
 
 try {
-  const event = stripeClient.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET)
+  const event = getStripeClient().webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET)
   // map event to NormalizedPaymentEvent
 } catch {
   return null
 }
 ```
 
-Catch `constructEvent` errors and return null. The shared webhook handler then responds 401. Stripe's own examples use 400 for a bad signature. Either status rejects the body and changes nothing; this skill uses 401 for every provider so the check is the same.
+`getStripeClient()` runs inside the `try`, so a missing key is treated like a bad signature and returns `null` here; it never breaks importing the resolver on other sites. Catch `constructEvent` errors and return null. The shared webhook handler then responds 401. Stripe's own examples use 400 for a bad signature. Either status rejects the body and changes nothing; this skill uses 401 for every provider so the check is the same.
 
 `providerEventId` is `event.id`.
 
