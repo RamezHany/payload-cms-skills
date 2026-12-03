@@ -17,7 +17,7 @@ Standard collections and globals for the sites these skills target. Add only wha
 | `bookings` | Appointments with payment status | No | No | `payload-bookings-payments` |
 | `payment-events` | Webhook log for idempotency | No | No | `payload-bookings-payments` |
 | `mux-video` | Videos (created by the Mux plugin) | No | No | `payload-media` |
-| `redirects`, `search`, `forms`, `form-submissions` | Created by template plugins | No | Varies | template |
+| `redirects`, `search`, `forms`, `form-submissions` | Created by template plugins; replace default write access in `payload-auth-rbac` Step 4 (and form-submission create in `payload-forms-crm`) | No | Varies | template + `payload-auth-rbac` |
 
 ## Globals
 
