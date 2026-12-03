@@ -48,6 +48,7 @@ Add the specs in [references/catalog.md](references/catalog.md):
 | `tests/int/access.int.spec.ts` | Local API with `overrideAccess: false` matches the role matrix |
 | `tests/int/payments.int.spec.ts` | Official signature vectors, plus one tampered signature |
 | `tests/int/webhooks.int.spec.ts` | The same event delivered twice confirms the booking once |
+| `tests/int/booking-cas.int.spec.ts` | Parallel PayPal confirmations fulfill once; expire vs confirm cannot leave a paid booking expired |
 
 Payment and upload specs skip only in the cases the catalog names. A skip must print why. Do not delete a spec to make CI green.
 

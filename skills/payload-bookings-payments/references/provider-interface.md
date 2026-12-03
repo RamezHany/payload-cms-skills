@@ -163,16 +163,16 @@ Reject a cross-provider match before any booking write, including `markRefunded`
 
 1. Create `payment-events` with `outcome: 'received'` and ``providerEventId: `${event.provider}:${event.providerEventId}` ``. The field is `unique: true`, so the second delivery of the same event raises the violation that step 2 handles.
 2. On a unique violation, load the existing row. If `outcome` is anything other than `received`, return 200 and stop.
-3. If `outcome` is still `received` and the booking is still `pending_payment`, continue at the compare-and-set. This covers a crash after the insert. Side effects still run only when the compare-and-set changes one document.
+3. If `outcome` is still `received` and the booking is still `pending_payment`, continue at the compare-and-set. This covers a crash after the insert. Side effects still run only when the atomic compare-and-set returns a document (not `null`).
 4. After the booking update, set the event `outcome` to `confirmed`, `needs_refund`, `amount_mismatch`, or `ignored`.
 
 A second delivery of a finished event confirms nothing and sends nothing.
 
 ### Amount mismatch and refunds
 
-A captured amount or currency that does not match the booking sets `needs_refund`. `markNeedsRefund` must also set `slotKey: expired:${id}` (id is the booking id) in the same compare-and-set, exactly as the cancellation rule in `booking-model.md` does, so the unique slot key is freed and the time can be booked again. Email admins once, through the helper defined by `payload-integrations`, when that compare-and-set changes one row. Do not call a refund API from the webhook.
+A captured amount or currency that does not match the booking sets `needs_refund`. `markNeedsRefund` must also set `slotKey: expired:${id}` (id is the booking id) in the same atomic compare-and-set, exactly as the cancellation rule in `booking-model.md` does, so the unique slot key is freed and the time can be booked again. Email admins once, through the helper defined by `payload-integrations`, when that call returns a document. Do not call a refund API from the webhook.
 
-`markRefunded` compare-and-sets `status: 'confirmed'` to `refunded` and sets `slotKey: expired:${id}` in that same update, then sets the event outcome to `confirmed` only when the update changed one document. Moving `slotKey` frees the unique index exactly as the cancellation rule in `booking-model.md` does, so the slot can be rebooked. Email admins once in that case. A refund that arrives before confirmation, or a second delivery, changes nothing else. Do not call the gateway. Each provider reference says where to read the refund call when an admin later issues one.
+`markRefunded` compare-and-sets `status: 'confirmed'` to `refunded` and sets `slotKey: expired:${id}` in that same atomic `payload.db.updateOne`, then sets the event outcome to `confirmed` only when the update returns a document. Moving `slotKey` frees the unique index exactly as the cancellation rule in `booking-model.md` does, so the slot can be rebooked. Email admins once in that case. A refund that arrives before confirmation, or a second delivery, changes nothing else. Do not call the gateway. Each provider reference says where to read the refund call when an admin later issues one.
 
 ## Checkout
 
