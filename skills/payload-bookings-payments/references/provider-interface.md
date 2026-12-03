@@ -126,17 +126,18 @@ export async function POST(request: Request) {
   const inserted = await insertPaymentEvent(payload, event)
   if (inserted === 'duplicate-done') return new Response('ok', { status: 200 })
 
-  if (event.kind === 'refunded') {
-    await markRefunded(payload, event)
-    return new Response('ok', { status: 200 })
-  }
-
   const booking = await findBooking(payload, event)
   if (!booking) return new Response('ok', { status: 200 })
 
-  // A verified event for a different gateway must not confirm this booking.
+  // A verified event for a different gateway must not change this booking,
+  // including a refund. Check this before any compare-and-set.
   if (booking.provider !== event.provider) {
     await markNeedsRefund(payload, booking.id)
+    return new Response('ok', { status: 200 })
+  }
+
+  if (event.kind === 'refunded') {
+    await markRefunded(payload, event)
     return new Response('ok', { status: 200 })
   }
 
@@ -162,11 +163,11 @@ export async function POST(request: Request) {
 
 Log the booking id, provider, `providerEventId`, and whether the compare-and-set changed a row. Do not log `rawBody`, the signature header, or the provider secret.
 
-Reject a cross-provider match before confirming: when `booking.provider !== event.provider`, the verified event belongs to a different gateway. Move that booking to `needs_refund` and return 200 without confirming it, exactly as an amount mismatch does. A Tap-signed event must not confirm a Stripe booking.
+Reject a cross-provider match before any booking write, including `markRefunded`: when `booking.provider !== event.provider`, the verified event belongs to a different gateway. Move that booking to `needs_refund` and return 200 without confirming or refunding it, exactly as an amount mismatch does. A Tap-signed event must not confirm or refund a Stripe booking.
 
 ### Idempotency
 
-1. Create `payment-events` with `outcome: 'received'` and the provider's event id.
+1. Create `payment-events` with `outcome: 'received'` and ``providerEventId: `${event.provider}:${event.providerEventId}` ``. The field is `unique: true`, so the second delivery of the same event raises the violation that step 2 handles.
 2. On a unique violation, load the existing row. If `outcome` is anything other than `received`, return 200 and stop.
 3. If `outcome` is still `received` and the booking is still `pending_payment`, continue at the compare-and-set. This covers a crash after the insert. Side effects still run only when the compare-and-set changes one document.
 4. After the booking update, set the event `outcome` to `confirmed`, `needs_refund`, `amount_mismatch`, or `ignored`.
