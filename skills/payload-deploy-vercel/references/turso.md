@@ -49,6 +49,16 @@ Hobby allows one function region, set in `vercel.json`:
 
 Write both codes in `PROJECT.md`.
 
+## Pre-migrate restore point
+
+Before `payload migrate` runs against production (including via the Vercel `ci` script), create a copy and record its name in `PROJECT.md`. This is the restore point for a bad migration, including SQLite table rebuilds that can cascade-delete child rows (migrations reference).
+
+```bash
+turso db create <project>-prod-premigrate-<YYYYMMDD> --from-db <project>-prod --group <project>
+```
+
+Do not put that database's token in the project's `.env` used by `pnpm dev`. Create a token only when you need to inspect or promote the copy. Delete premigrate copies only after the client confirms the migration.
+
 ## Point-in-time restore
 
 https://docs.turso.tech/features/point-in-time-recovery.md
