@@ -55,8 +55,8 @@ System variables Vercel provides (enable "System Environment Variables" if the p
 | `GOOGLE_CALENDAR_CLIENT_EMAIL`, `GOOGLE_CALENDAR_PRIVATE_KEY` | no | only when the calendar service account is a different key | unset | local |
 | `GOOGLE_CALENDAR_OAUTH_CLIENT_ID`, `GOOGLE_CALENDAR_OAUTH_CLIENT_SECRET`, `GOOGLE_CALENDAR_OAUTH_REFRESH_TOKEN` | no | only when the calendar OAuth user is not the Sheets user | unset | local |
 | `GOOGLE_CALENDAR_OWNER_EMAIL`, `GOOGLE_CALENDAR_ID` | no | delegation subject for service-account calendar, and the calendar id (`primary` is allowed) | unset | local |
-| `TURNSTILE_SECRET_KEY` | no | production secret | unset | a documented test secret |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | yes | production site key | production or test site key | documented test site key |
+| `TURNSTILE_SECRET_KEY` | no | production secret only (never a `1x`/`2x`/`3x` Cloudflare test secret) | unset | a documented test secret |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | yes | production site key only (never a Cloudflare test site key) | production or test site key | documented test site key |
 
 Generate random secrets with `node -e "console.log(crypto.randomBytes(32).toString('hex'))"`. `CRON_SECRET` must be valid inside an HTTP header: letters and numbers, no spaces or line breaks. The cron docs ask for at least 16 characters. A 32-byte hex string satisfies that. Use a separate random value for `LEAD_IP_HASH_SALT`; both the lead action and the booking route refuse requests when it is missing. `NEXT_PUBLIC_IMAGE_TRANSFORM_BASE` is baked into the client bundle at build time, so set it before the build when the custom image loader is enabled; leave it unset otherwise so `payload-media` keeps Next.js's own optimizer.
 
