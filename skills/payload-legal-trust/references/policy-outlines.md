@@ -73,7 +73,7 @@ export const LegalPages: CollectionConfig = {
 
 Use the same Lexical editor the `pages` collection uses. `slugField()` is the Payload 3 helper. Run `pnpm generate:types`, then type the hooks with the generated `LegalPage` type and the `revalidateOnPublish` / `revalidateOnDelete` factories.
 
-Do not enable `schedulePublish` on legal pages. It is a jobs-queue task, and Vercel Hobby has no long-running worker while Payload's `jobs.autoRun` does not run between serverless invocations (as `payload-forms-crm` Step 4 states), so a publish date would silently never fire on legal copy with an effective date. If a client requires scheduled publishing, stop and ask. The project needs a verified jobs runner that calls `payload.jobs.run()`; `payload-deploy-vercel` has no such cron, and its only cron asset expires booking holds. Do not point at a cron that does not exist.
+Do not enable `schedulePublish` on legal pages. It is a jobs-queue task, and Vercel Hobby has no long-running worker while Payload's `jobs.autoRun` does not run between serverless invocations (as `payload-forms-crm` Step 4 states), so a publish date would silently never fire on legal copy with an effective date. If a client requires scheduled publishing, stop and ask. The project needs a verified jobs runner that calls `payload.jobs.run()`; `payload-deploy-vercel` has no such cron; its cron asset schedules booking hold expiry and retention purge, not jobs. Do not point at a cron that does not exist.
 
 `src/collections/LegalPages/hooks/legalPageTargets.ts`:
 
