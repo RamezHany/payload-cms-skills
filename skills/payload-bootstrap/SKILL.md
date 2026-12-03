@@ -89,8 +89,9 @@ Other skills add their own variables to this file. Generate secrets with `node -
 
 1. `pnpm install`, then `pnpm dev`.
 2. Open `http://localhost:3000/admin` and create the first user. The `role` field and its access rules do not exist yet; the `payload-auth-rbac` skill (phase 3) adds them and assigns this user a role. Do not assume a role is set at first login.
-3. In development only, the template's dashboard "Seed your database" button creates demo content. Remove the `beforeDashboard` seed component before production.
-4. Commit: `feat: bootstrap Payload project`.
+3. In development only, the template's dashboard "Seed your database" button creates demo content. After the first local seed (or before the first deploy if you never seed), delete `src/app/(frontend)/next/seed/route.ts` and `src/endpoints/seed/`, and remove the `beforeDashboard` seed component. Commit that removal. The route only checks that some principal is logged in; it then deletes pages, posts, media, forms, form submissions, and related versions. Leaving it in production lets any authenticated role (or an API-key principal) wipe the site.
+4. If the client insists on keeping the seed route for local use, gate it: return 404 unless `process.env.NODE_ENV !== 'production'` and `user.collection === 'users' && user.role === 'admin'`. Prefer deletion.
+5. Commit: `feat: bootstrap Payload project`.
 
 The footer signature defaults are seeded in phase 4 by `payload-seo-geo`, after the `site-settings` global exists. Do not create or seed that global in bootstrap.
 
@@ -109,3 +110,4 @@ The footer signature defaults are seeded in phase 4 by `payload-seo-geo`, after 
 - [ ] Official Payload skill present in `.agents/skills/payload` or `.claude/skills/payload`
 - [ ] `pnpm generate:types` and `pnpm tsc --noEmit` pass
 - [ ] `/admin` loads, a user can log in, and creating then editing a post saves without errors
+- [ ] `src/app/(frontend)/next/seed/route.ts` and `src/endpoints/seed/` are deleted (or gated per Step 6.4), and a `POST` to `/next/seed` returns 404

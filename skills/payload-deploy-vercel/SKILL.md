@@ -115,14 +115,15 @@ Do these in order. Record each result in `PROJECT.md`. The commands use `curl` a
 
 1. The Vercel build log shows `payload migrate` and then `next build`. The migrate step connected to `<project>-prod`, not the preview database.
 2. The Preview environment's `DATABASE_URL` host is the preview database. A preview deployment's build log shows that host.
-3. `curl -s -o /dev/null -w "%{http_code}" https://<domain>/api/cron/expire-holds` prints `401`. The same request with `Authorization: Bearer` and the production `CRON_SECRET` prints `200`. Do not echo the secret. Skip this item when the project has no cron, and write that down.
-4. `curl -sI https://<domain>` shows `content-security-policy` containing `frame-ancestors 'self'`, `x-content-type-options: nosniff`, `referrer-policy`, `permissions-policy`, and `strict-transport-security`. It does not show `x-frame-options: DENY`.
-5. On the production domain, edit a title in the admin and watch the live preview iframe update. Then publish and load the public URL; the new title is there.
-6. Sitemap and robots URLs that the project actually serves return 200. The website template's `postbuild` runs `next-sitemap`. If the project also has route handlers under `src/app/(frontend)/(sitemaps)/`, check those paths too.
-7. Search Console: stop and ask for access to the property. Do not invent a verification token.
-8. The consent banner blocks analytics before the visitor accepts. That behavior is owned by `payload-legal-trust`.
-9. Open the Vercel Usage page. Record the included ISR allowance exactly as labeled (write count or 8 KB write units) and the current usage. This is the baseline. Compare it with the invalidation map from the `payload-performance` skill.
-10. Record Lighthouse mobile scores for the home page, a post, and the booking page, as that skill describes.
+3. `curl -s -o /dev/null -w "%{http_code}" -X POST https://<domain>/next/seed` prints `404` (with an admin session cookie if one is available). The template seed route must be gone before launch; a 200 or 403 means content can still be wiped.
+4. `curl -s -o /dev/null -w "%{http_code}" https://<domain>/api/cron/expire-holds` prints `401`. The same request with `Authorization: Bearer` and the production `CRON_SECRET` prints `200`. Do not echo the secret. Skip this item when the project has no cron, and write that down.
+5. `curl -sI https://<domain>` shows `content-security-policy` containing `frame-ancestors 'self'`, `x-content-type-options: nosniff`, `referrer-policy`, `permissions-policy`, and `strict-transport-security`. It does not show `x-frame-options: DENY`.
+6. On the production domain, edit a title in the admin and watch the live preview iframe update. Then publish and load the public URL; the new title is there.
+7. Sitemap and robots URLs that the project actually serves return 200. The website template's `postbuild` runs `next-sitemap`. If the project also has route handlers under `src/app/(frontend)/(sitemaps)/`, check those paths too.
+8. Search Console: stop and ask for access to the property. Do not invent a verification token.
+9. The consent banner blocks analytics before the visitor accepts. That behavior is owned by `payload-legal-trust`.
+10. Open the Vercel Usage page. Record the included ISR allowance exactly as labeled (write count or 8 KB write units) and the current usage. This is the baseline. Compare it with the invalidation map from the `payload-performance` skill.
+11. Record Lighthouse mobile scores for the home page, a post, and the booking page, as that skill describes.
 
 Check the Usage page weekly for the first month. If ISR usage climbs faster than (publishes per day times writes per save), a hook is revalidating more than its map row. Fix it before the allowance runs out. At 100% the site keeps serving the last generated HTML and new publishes stop appearing.
 
@@ -141,7 +142,8 @@ Check the Usage page weekly for the first month. If ISR usage climbs faster than
 - [ ] Preview's database host is `<project>-preview`, and no preview env var points at production
 - [ ] `vercel.json` `regions` has one region, the one nearest the Turso group
 - [ ] Cron returns 401 without `CRON_SECRET` and 200 with it, or `PROJECT.md` says there is no cron
-- [ ] `curl -sI` on the production origin shows the headers in Step 9.4 and does not show `X-Frame-Options: DENY`
+- [ ] `POST /next/seed` on the production origin returns 404
+- [ ] `curl -sI` on the production origin shows the headers in Step 9.5 and does not show `X-Frame-Options: DENY`
 - [ ] Live preview updates a title on the production domain
 - [ ] `PROJECT.md` has the Usage baseline, the invalidation map, and the Lighthouse scores
 - [ ] A fresh checkout with no `.data` folder runs the migration proof block (starting with `mkdir -p .data`), and both `payload migrate` and `payload migrate:status` succeed
