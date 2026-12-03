@@ -7,12 +7,30 @@ Plugin source checked at `@payloadcms/plugin-mcp` 3.94.0. Docs: https://payloadc
 `src/plugins/index.ts` (the `disabled` flag and the collection map are in `SKILL.md`). Add the keys-collection override:
 
 ```ts
-import type { PayloadRequest } from 'payload'
+import type { CollectionBeforeChangeHook, PayloadRequest } from 'payload'
 
-import { hasRole } from '@/access/hasRole'
+import { hasRole, hasRoleField } from '@/access/hasRole'
 import { mcpDraftOnly } from '@/hooks/mcpDraftOnly'
 
 const adminOnly = hasRole('admin')
+
+const requireMcpAgentOwner: CollectionBeforeChangeHook = async ({ data, req }) => {
+  const ownerId = typeof data?.user === 'object' && data?.user !== null ? data.user.id : data?.user
+  if (!ownerId) {
+    throw new Error('MCP API keys must select a user with the mcp-agent role')
+  }
+  const owner = await req.payload.findByID({
+    collection: 'users',
+    id: ownerId,
+    depth: 0,
+    overrideAccess: false,
+    user: req.user,
+  })
+  if (!owner || owner.role !== 'mcp-agent') {
+    throw new Error('MCP API key owner must have role mcp-agent')
+  }
+  return data
+}
 
 overrideApiKeyCollection: (collection) => {
   collection.admin = { ...collection.admin, group: 'Settings', hidden: false }
@@ -23,11 +41,27 @@ overrideApiKeyCollection: (collection) => {
     delete: adminOnly,
     unlock: adminOnly,
   }
+  collection.hooks = {
+    ...(collection.hooks || {}),
+    beforeChange: [...(collection.hooks?.beforeChange || []), requireMcpAgentOwner],
+  }
+  const userField = collection.fields?.find(
+    (field) => 'name' in field && field.name === 'user',
+  )
+  if (userField && 'access' in userField) {
+    userField.access = {
+      create: hasRoleField('admin'),
+      update: hasRoleField('admin'),
+      read: hasRoleField('admin'),
+    }
+  }
   return collection
 },
 ```
 
-`hasRole('admin')` matches the users collection from the `payload-auth-rbac` skill. The plugin registers `payload-mcp-api-keys` with `useAPIKey`, so a key authenticates against the whole REST API, not only `/api/mcp`. Tool allow-lists and the draft hook guard MCP tools only. The real boundary is collection access: give each key's `user` a dedicated non-admin `mcp-agent` role (define that role in the `payload-auth-rbac` skill) and grant it access only to the collections listed in Step 1. Requests run as that user with `overrideAccess: false`, so a leaked key cannot read or write `users`, `leads`, `bookings`, or `payment-events`.
+`hasRole('admin')` matches the users collection from the `payload-auth-rbac` skill. The plugin defaults the `user` field to the creating admin and sets field `create`/`update` to `() => false`, so without this override an admin cannot bind the key to an `mcp-agent` user. The override restores field access for admins and rejects any owner whose `role` is not `mcp-agent`.
+
+The plugin registers `payload-mcp-api-keys` with `useAPIKey`, so a key authenticates against the whole REST API, not only `/api/mcp`. Tool allow-lists and the draft hook guard MCP tools only. Inside MCP, the handler sets `req.user` to the key's owner with `overrideAccess: false`, so that owner must be a non-admin `mcp-agent` (defined in `payload-auth-rbac`) with grants limited to the collections in Step 1. On the rest of REST, the principal is the key document; shared helpers must reject `user.collection !== 'users'` (`payload-auth-rbac`).
 
 Descriptions on each collection help the model pick a tool. One sentence, factual, for example `posts`: "Published and draft articles. Creating or updating through MCP always saves a draft."
 
