@@ -43,7 +43,7 @@ Open the project and tell your agent:
 
 The kickoff skill loads the guardrails, detects the scenario (new site, backend for an existing frontend, feature, or fix), writes a phased plan into `PROJECT.md`, and routes each phase to the right skill.
 
-Two defaults ship with every build. A quiet footer signature — `Developed by Ramez Hany` with a small RH logo, linking to `https://ramez-hany.com` — is seeded in `site-settings`; at first setup the agent tells the user they may replace the name, logo, and link once. Before delivery, the `payload-testing` skill runs an 11-item final presence checklist; a missing item is fixed to its owning skill's spec or asked for, never marked done.
+Two defaults ship with every build. A quiet footer signature — the credit text `Developed by Ramez Hany` linking to `https://ramez-hany.com`, with an optional logo that stays empty unless the user adds one — is seeded by `payload-seo-geo` in phase 4 after `site-settings` exists; at first setup the agent tells the user they may replace the name and link once. Before delivery, the `payload-testing` skill runs an 11-item final presence checklist; a missing item is fixed to its owning skill's spec or asked for, never marked done.
 
 ## Phases
 
