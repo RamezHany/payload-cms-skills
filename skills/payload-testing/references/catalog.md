@@ -81,9 +81,12 @@ For each collection the project actually registers, assert the cells below. Skip
 | `bookings` | sales read and update | editor read; anonymous read; sales create |
 | `payment-events` | admin read | editor read; sales read; admin create (the matrix grants read only) |
 | `header` | editor `updateGlobal` | sales `updateGlobal` |
+| `footer` | editor `updateGlobal` | sales `updateGlobal` |
+| `redirects`, `forms` | editor create, read, update; admin delete on `forms` | sales create; sales update |
+| `search` | editor update and delete | sales update; sales delete |
 | `booking-settings` | admin `updateGlobal` | sales `updateGlobal` |
 
-When `payload-mcp` is enabled, add a principal that is not from `users`: build `req.user` as a `payload-mcp-api-keys` document (`collection: 'payload-mcp-api-keys'`, numeric `id` that matches an existing user id, no `role`). Call Local API `findByID` on `users` and `update` on `services` with `overrideAccess: false` and that user. Both must reject. Do not treat a successful MCP `tools/call` as proof for this case: MCP runs as the key owner; REST authenticates as the key document.
+When `payload-mcp` is enabled, add a principal that is not from `users`: build `req.user` as a `payload-mcp-api-keys` document (`collection: 'payload-mcp-api-keys'`, numeric `id` that matches an existing user id, no `role`). Call Local API `findByID` on `users` and `update` on `services` with `overrideAccess: false` and that user. Both must reject. Also call Local API `updateGlobal` on `header` and `footer`, `create` on `redirects`, `update` on `forms`, and `delete` on `search` with the same principal; every call must reject. Do not treat a successful MCP `tools/call` as proof for this case: MCP runs as the key owner; REST authenticates as the key document.
 
 Use draft documents for create, update, and delete checks so required publish fields do not hide an access bug. Use one published post and one draft post for the anonymous `find` check.
 

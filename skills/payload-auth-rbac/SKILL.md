@@ -32,6 +32,8 @@ Access matrix:
 | `payment-events` | read | none | none | none | none |
 | `header`, `footer`, `site-settings`, `consent-settings` | update | update | read | read header, footer, site-settings only; none on consent-settings | read |
 | `booking-settings` | update | none | read | none | read (through server code) |
+| `redirects`, `forms` | CRUD | CRUD (`forms` delete: admin only) | none | none | read |
+| `search` | read, update, delete | read, update, delete | none | none | read |
 
 Add `mcp-agent` only when `payload-mcp` is enabled. Create a dedicated user with that role for each MCP key owner. The role limits what the MCP handler can do as that owner; the drafts-only rule comes from the MCP hook in that skill. Never give the key owner `admin`, and never demote the site admin to `mcp-agent` to satisfy the key form. The API-keys collection must let an admin set the `user` field (`payload-mcp` setup reference).
 
@@ -167,10 +169,55 @@ Keep this order. Adding the access block before the backfill leaves no user able
 
 ## Step 4: Apply access to every collection
 
-1. Every collection and global declares all of `create`, `read`, `update`, `delete` explicitly. Never rely on defaults.
+1. Every collection and global declares all of `create`, `read`, `update`, `delete` explicitly. Never rely on defaults. Payload's `defaultAccess` is `Boolean(user)` ([Access Control](https://payloadcms.com/docs/access-control/overview)): any authenticated principal, including a `payload-mcp-api-keys` document on REST, passes. Setting only `read` does not close the other operations.
 2. Public forms never get `create: anyone` on a collection when a server action can create the document with the Local API. Keep `create` restricted and let the server action write after validation.
 3. Hide technical collections from the sidebar for non-admins: `admin: { hidden: ({ user }) => user?.role !== 'admin' }`.
 4. In server code that runs for a visitor or a logged-in user, pass `overrideAccess: false` and `user` to the Local API **for reads and for writes on behalf of an authenticated user**. A validated public write is the exception: a server action with no logged-in user validates the input, then calls `payload.create` with the Local API default (`overrideAccess: true`). Do not pass a visitor as `user` or force `overrideAccess: false` for that write, or a closed `create` rule rejects the lead form. This is the same rule as the Local API access section in `project-architecture`.
+
+### Template globals and plugins that still use defaults
+
+The website template and its plugins set `read` only on several live surfaces. Close the write operations with the matrix rules above. Import `hasRole` from `@/access/hasRole`.
+
+`src/Header/config.ts` and `src/Footer/config.ts` (or `src/globals/Header` / `src/globals/Footer` after `project-architecture` moves them):
+
+```ts
+access: {
+  read: () => true,
+  update: hasRole('admin', 'editor'),
+},
+```
+
+In `src/plugins/index.ts`, pass access overrides on each plugin. Spread semantics replace the whole `access` object on redirects and search, so keep `read: () => true` in the override:
+
+```ts
+redirectsPlugin({
+  collections: ['pages', 'posts'],
+  overrides: {
+    access: {
+      read: () => true,
+      create: hasRole('admin', 'editor'),
+      update: hasRole('admin', 'editor'),
+      delete: hasRole('admin', 'editor'),
+    },
+  },
+})
+
+searchPlugin({
+  collections: ['pages', 'posts'],
+  searchOverrides: {
+    access: {
+      create: () => false,
+      read: () => true,
+      update: hasRole('admin', 'editor'),
+      delete: hasRole('admin', 'editor'),
+    },
+  },
+})
+```
+
+For `forms`, set the same create/update/delete rules on `formOverrides.access` as in the `payload-forms-crm` form-builder reference (`delete: hasRole('admin')`). On the custom `leads` path that skill removes the plugin; when the plugin stays, those overrides are required here so a leaked MCP key cannot `PATCH /api/forms/<id>`.
+
+Sibling surfaces already closed by this library (do not re-open them): `users`, `media`, `services`, `leads`, `bookings`, `payment-events`, `legal-pages`, `site-settings`, `consent-settings`, and `booking-settings` declare full `hasRole` / helper access in their owning skills. Template `pages`, `posts`, and `categories` still use `authenticated` until you replace them with role rules from the matrix; after Step 2 that helper rejects the MCP key principal. `form-submissions` public create is a separate path owned by `payload-forms-crm`.
 
 ## Step 5: Request security
 
@@ -208,7 +255,8 @@ csrf: [serverURL],
 - [ ] Roles and matrix recorded in `PROJECT.md`
 - [ ] First registered user is `admin`; later users default to `editor`
 - [ ] An editor cannot change their own role (verified by trying it in the admin)
-- [ ] Every collection and global declares all access functions
+- [ ] Every collection and global declares all access functions, including `update` on `header`/`footer` and `create`/`update`/`delete` on `redirects`, `search`, and `forms`
 - [ ] `csrf`, `cors`, and `serverURL` include the production origin
 - [ ] `hasRole`, `hasRoleField`, `adminOrSelf`, `authenticated`, and `authenticatedOrPublished` all reject `user.collection !== 'users'`
 - [ ] With a `payload-mcp` API key, `GET /api/users/1` and a `PATCH` to a services document both return 403
+- [ ] With that same key, `POST /api/globals/header`, `POST /api/globals/footer`, `POST /api/redirects`, `DELETE /api/search/<id>`, and `PATCH /api/forms/<id>` all return 403
