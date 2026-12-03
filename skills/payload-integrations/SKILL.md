@@ -78,7 +78,7 @@ Sitemap submit needs a user who can manage the property. The console labels that
 
 Append with `spreadsheets.values.append`, `valueInputOption: 'RAW'`, and `insertDataOption: 'INSERT_ROWS'`. `RAW` stores the text as entered and does not parse formulas (https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueInputOption). Also prefix cells that start with `=`, `+`, `-`, `@`, tab, or carriage return with a single quote, so a later export opened in Excel cannot execute them.
 
-Put a header row in `Leads!A1` before the first submission. The append range is `Leads!A1`. Retry up to 3 times inside `after()`. On the last failure, log the lead id and the error name. Do not log the row. The visitor's request has already finished.
+Put a header row in `Leads!A1` before the first submission. The append range is `Leads!A1`. Retry up to 3 times inside `after()`. On the last failure, log the lead id and the error name. Do not log the row. The visitor's request has already finished. Sheet rows are a second copy of personal data: cover them in the `payload-forms-crm` retention and erasure runbook (manual filter or stop appending when the privacy page cannot cover Sheet retention).
 
 Column order is in the Google reference. It matches the lead document and omits `ipHash`.
 

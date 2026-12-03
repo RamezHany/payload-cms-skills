@@ -45,3 +45,5 @@ For Qatar, Bahrain, Kuwait, or Oman, ask counsel to name the statute. Do not sup
 ## What the page may say
 
 After counsel answers, the privacy page states those answers in the lawyer's words: who the controller is, the purposes, the vendors, the countries, the retention periods, and the contact. The trust center table matches that vendor list. The cookie policy matches the tools that actually load.
+
+Do not publish a retention period until `payload-forms-crm` Step 6 (retention-purge cron and erasure runbook) is in place for every category that period covers. A stated period with no job is a false statement.
