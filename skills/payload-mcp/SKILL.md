@@ -53,6 +53,8 @@ mcpPlugin({
 
 `enabled` on a collection is the ceiling. Each API key then turns operations off again. Omit `delete` or set it false. The plugin's create and update tools default `draft` to false, so a model that forgets the flag would publish. Step 2 closes that.
 
+Collection access still applies with `overrideAccess: false`. `pages`, `posts`, and `legal-pages` must include `'mcp-agent'` on create and update (and must deny delete) as in the `payload-auth-rbac` matrix; otherwise every MCP write returns 403 even when the tool is enabled.
+
 Never put `users`, `leads`, `bookings`, `payment-events`, `form-submissions`, or `payload-mcp-api-keys` in `collections` or `globals`. Media has no drafts; leave it out unless `PROJECT.md` accepts immediate file creates. Do not set `experimental`. Those tools can write source files, and the plugin already refuses them outside development.
 
 Full plugin object, including admin access to the keys collection: [references/setup.md](references/setup.md).

@@ -15,7 +15,7 @@ Default roles. Adjust in `PROJECT.md` before coding.
 | Role | Can do |
 | --- | --- |
 | `admin` | Everything, including users, settings, and technical collections |
-| `editor` | Pages, posts, legal pages, media, header, footer, SEO settings |
+| `editor` | Pages, posts, media, header, footer, SEO settings; legal pages except delete |
 | `sales` | Leads and bookings: read and update status and notes; read services |
 | `mcp-agent` | Optional. Only for the owner of a `payload-mcp` API key: find, create, and update drafts of pages, posts, and legal pages; read the header, footer, and site-settings globals. No delete, no users, leads, bookings, payments, or settings writes |
 
@@ -24,7 +24,9 @@ Access matrix:
 | Collection or global | admin | editor | sales | mcp-agent | public |
 | --- | --- | --- | --- | --- | --- |
 | `users` | CRUD | read and update self | read and update self | none | none |
-| `pages`, `posts`, `legal-pages`, `categories` | CRUD | CRUD | read | create, read, update on pages/posts/legal-pages only; none on categories | read published |
+| `pages`, `posts` | CRUD | CRUD | read | create, read, update; no delete | read published |
+| `legal-pages` | CRUD | create, read, update | read | create, read, update; no delete | read published |
+| `categories` | CRUD | CRUD | read | none | read |
 | `media` | CRUD | CRUD | read | none | read |
 | `services` | CRUD | CRUD | read | none | read published |
 | `leads` | CRUD | none | read, update | none | create (through server action only) |
@@ -174,6 +176,34 @@ Keep this order. Adding the access block before the backfill leaves no user able
 3. Hide technical collections from the sidebar for non-admins: `admin: { hidden: ({ user }) => user?.role !== 'admin' }`.
 4. In server code that runs for a visitor or a logged-in user, pass `overrideAccess: false` and `user` to the Local API **for reads and for writes on behalf of an authenticated user**. A validated public write is the exception: a server action with no logged-in user validates the input, then calls `payload.create` with the Local API default (`overrideAccess: true`). Do not pass a visitor as `user` or force `overrideAccess: false` for that write, or a closed `create` rule rejects the lead form. This is the same rule as the Local API access section in `project-architecture`.
 
+### Template `pages`, `posts`, and `categories`
+
+The website template still uses `authenticated` for create/update/delete on these three. After Step 2 that helper admits every `users` principal, so `sales` and `mcp-agent` get full write access and the access spec fails. Replace with the matrix rules. Import `authenticatedOrPublished` and `hasRole`.
+
+`src/collections/Pages/index.ts` and `src/collections/Posts/index.ts`:
+
+```ts
+access: {
+  create: hasRole('admin', 'editor', 'mcp-agent'),
+  delete: hasRole('admin', 'editor'),
+  read: authenticatedOrPublished,
+  update: hasRole('admin', 'editor', 'mcp-agent'),
+},
+```
+
+`src/collections/Categories.ts` (no drafts; public read stays open):
+
+```ts
+access: {
+  create: hasRole('admin', 'editor'),
+  delete: hasRole('admin', 'editor'),
+  read: () => true,
+  update: hasRole('admin', 'editor'),
+},
+```
+
+When `payload-mcp` is off, still include `'mcp-agent'` in the `hasRole` lists above: nobody has that role until an admin creates the key owner. `legal-pages` uses the same create/update list and `delete: hasRole('admin')` in the `payload-legal-trust` policy reference.
+
 ### Template globals and plugins that still use defaults
 
 The website template and its plugins set `read` only on several live surfaces. Close the write operations with the matrix rules above. Import `hasRole` from `@/access/hasRole`.
@@ -217,7 +247,7 @@ searchPlugin({
 
 For `forms`, set the same create/update/delete rules on `formOverrides.access` as in the `payload-forms-crm` form-builder reference (`delete: hasRole('admin')`). On the custom `leads` path that skill removes the plugin; when the plugin stays, those overrides are required here so a leaked MCP key cannot `PATCH /api/forms/<id>`.
 
-Sibling surfaces already closed by this library (do not re-open them): `users`, `media`, `services`, `leads`, `bookings`, `payment-events`, `legal-pages`, `site-settings`, `consent-settings`, and `booking-settings` declare full `hasRole` / helper access in their owning skills. Template `pages`, `posts`, and `categories` still use `authenticated` until you replace them with role rules from the matrix; after Step 2 that helper rejects the MCP key principal. `form-submissions` public create is a separate path owned by `payload-forms-crm`.
+Sibling surfaces already closed by this library (do not re-open them): `users`, `media`, `services`, `leads`, `bookings`, `payment-events`, `site-settings`, `consent-settings`, and `booking-settings` declare full `hasRole` / helper access in their owning skills. Keep `legal-pages` aligned with the snippet in `payload-legal-trust` (includes `mcp-agent` on create/update; admin-only delete). `form-submissions` create is owned by `payload-forms-crm`.
 
 ## Step 5: Request security
 
