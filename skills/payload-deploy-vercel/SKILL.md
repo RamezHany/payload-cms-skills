@@ -34,16 +34,17 @@ Follow [references/turso.md](references/turso.md).
 Follow [references/migrations.md](references/migrations.md).
 
 1. While developing, leave push on. Do not run `payload migrate` against the local dev file after push has been writing to it.
-2. Before the first deploy, and before every later deploy that changes the schema, run `pnpm payload migrate:create`, read the SQL, and commit `src/migrations`.
-3. Add this script to `package.json`:
+2. Before the first deploy, and before every later deploy that changes the schema, run `pnpm payload migrate:create`, read the SQL, and commit `src/migrations`. Treat `__new_` or `PRAGMA foreign_keys` as a SQLite table rebuild (migrations reference): child rows can vanish through `ON DELETE CASCADE`.
+3. Add this script to `package.json` for ordinary migrations:
 
 ```json
 "ci": "pnpm payload migrate && pnpm build"
 ```
 
-4. In the Vercel project, set the Build Command to `pnpm run ci`. The default `pnpm build` does not migrate, and production has push disabled, so the database stays empty.
-5. Prove the migration on an empty local file before the first production deploy (the command is in the migrations reference).
-6. Never run `migrate:fresh`, `migrate:reset`, `migrate:down`, or `migrate:refresh` against Turso. The `agent-guardrails` skill allows those only on a local file you created for that purpose.
+4. In the Vercel project, set the Build Command to `pnpm run ci`. The default `pnpm build` does not migrate, and production has push disabled, so the database stays empty. For a table-rebuild migration, gate production migrate as the migrations reference describes (restore point, copy proof, then a controlled migrate — not the first unattended rebuild build).
+5. Prove the migration on an empty local file before the first production deploy (the command is in the migrations reference). For rebuilds, also prove on a Turso copy of production data and compare child-table row counts.
+6. Before every production migration, create `turso db create <project>-prod-premigrate-<YYYYMMDD> --from-db <project>-prod` and record the name in `PROJECT.md`.
+7. Never run `migrate:fresh`, `migrate:reset`, `migrate:down`, or `migrate:refresh` against Turso. The `agent-guardrails` skill allows those only on a local file you created for that purpose.
 
 Breaking changes use expand then contract, in two deploys. A single migration that drops a column cannot be rolled back by a Vercel rollback, because rollback does not touch the database.
 
@@ -147,3 +148,5 @@ Check the Usage page weekly for the first month. If ISR usage climbs faster than
 - [ ] Live preview updates a title on the production domain
 - [ ] `PROJECT.md` has the Usage baseline, the invalidation map, and the Lighthouse scores
 - [ ] A fresh checkout with no `.data` folder runs the migration proof block (starting with `mkdir -p .data`), and both `payload migrate` and `payload migrate:status` succeed
+- [ ] Every production migration has a recorded Turso premigrate restore-point database name in `PROJECT.md`
+- [ ] If the latest migration SQL contains `__new_` or `PRAGMA foreign_keys`, a production-data copy was migrated first with matching child-table counts and a clean `PRAGMA foreign_key_check`
