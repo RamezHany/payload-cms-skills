@@ -34,13 +34,12 @@ admin: {
 versions: {
   drafts: {
     autosave: { interval: 100 }, // required for live updates while typing
-    schedulePublish: true,
   },
   maxPerDoc: 50,
 },
 ```
 
-Omit `locale` when the site is not localized. Read access must allow drafts for logged-in users and published docs for everyone (`authenticatedOrPublished` in the template).
+Omit `locale` when the site is not localized. Read access must allow drafts for logged-in users and published docs for everyone (`authenticatedOrPublished` in the template). Do not add `schedulePublish: true` to this shared example: scheduled publishing needs a jobs runner, and the Vercel Hobby stack these skills target has no always-on worker. A publish date would sit pending until a runner happens to fire. Leave the option off unless the project has a verified runner; `payload-legal-trust` keeps it off legal pages for the same reason.
 
 ## Step 2: Preview path helper
 
