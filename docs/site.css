@@ -39,3 +39,17 @@ th { font-size: 0.85rem; letter-spacing: 0.02em; }
 td:first-child { white-space: nowrap; font-weight: 700; }
 .note { color: var(--muted); }
 footer { color: var(--muted); padding-bottom: 3rem; }
+
+.page-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.85rem;
+}
+.page-action:hover { border-color: var(--accent); text-decoration: none; }
