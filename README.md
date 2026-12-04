@@ -2,6 +2,10 @@
   <img src="docs/banner.svg" alt="Payload CMS Skills — Agent Skills that make coding agents build Payload CMS 3 and Next.js websites the same way every time." width="100%">
 </p>
 
+<p align="center">
+  <a href="https://github.com/sponsors/RamezHany"><img src="https://img.shields.io/badge/Sponsor-My%20open%20source-%23EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"/></a>
+</p>
+
 # Payload CMS Skills
 
 Agent Skills that make coding agents build **Payload CMS 3 + Next.js** websites the same way every time: started from the official template, with working live preview and saves, uploads that go straight from the browser, and guardrails for unattended runs.
