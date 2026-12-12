@@ -14,6 +14,7 @@
 
 - `payload-v4`: when the `payload` package's `latest` dist-tag reaches 4.x, open a migration issue before changing any skill. The checker notices that event because `payload` is listed in `packages` and a new major sets drift.
 - `graphql-peer`: `graphql` follows the `peerDependencies` range of the pinned `payload` (3.94.2 declares `graphql: ^16.8.1`). Do not move the pin past that range while Payload stays on 3.x, even when npm `latest` is 17.
+- `local-api-access`: Payload 3 Local API operations default to `overrideAccess: true`; Payload 4 respects access control by default and requires an explicit `overrideAccess: true` to bypass. Skills always pass the flag explicitly so a migration does not silently fail closed.
 
 ## `npm run check:upstream`
 
@@ -56,4 +57,4 @@ Skills use Payload 3.x APIs until Payload 4 is stable and the migration issue is
 
 When the `latest` dist-tag of `payload` moves to 4.x, the checker marks `payload` as `major`, the report tells you to open a migration issue, and the Monday workflow opens or updates the drift issue. That issue is the gate. Leave every skill on the 3.x APIs until the migration is done.
 
-APIs that wait for that migration include `@payloadcms/transformer-sharp`, `variants`, `type: 'slug'`, `custom.css`, and `ui4` tokens. The official `payload` skill installed into a project comes from the `3.x` branch for the same reason. See [ARCHITECTURE.md](ARCHITECTURE.md).
+APIs that wait for that migration include `@payloadcms/transformer-sharp`, `variants`, `type: 'slug'`, `custom.css`, `ui4` tokens, and the Local API access default (`overrideAccess: true` on Payload 3, access-respecting on Payload 4). After migration, document the new default and keep every intentional bypass explicit; never teach "use the Local API default" as a way to write public leads or bookings. The official `payload` skill installed into a project comes from the `3.x` branch for the same reason. See [ARCHITECTURE.md](ARCHITECTURE.md).
