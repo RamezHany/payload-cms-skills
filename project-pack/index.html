@@ -256,7 +256,7 @@ ${phases()}
 
 One row per collection and global. Writes per save = paths revalidated x locales. Only a layout-rendered global may use the path cell \`layout\`. Trigger is \`publish\`, \`create\`, \`update\`, or \`any\`. Copy rows from the feature skills. Delete nothing that a feature added. The trace spec in the \`payload-testing\` skill reads this table.
 
-Locales: ${line(value('locales'))}
+Locales: ${line(value('locales'))} (keep this in sync with the Languages section; update it when locales change)
 
 | Collection or global | Trigger | Paths | Tags | Writes per save |
 | --- | --- | --- | --- | --- |

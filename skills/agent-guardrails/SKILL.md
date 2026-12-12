@@ -58,6 +58,7 @@ A script is allowed only when a skill ships it in `assets/` or `scripts/` and te
 2. Install the version recorded in `versions.json` for that package, never a major above the pinned one. The `latest` dist-tag can move to a new major (Payload 4) and break every Payload 3 snippet; do not override the pin with `pnpm view <package> version`.
 3. Do not add a package that duplicates one already installed (a second date library, a second form library, a second icon set).
 4. Never install a package with no release in the last 12 months unless a skill names it.
+5. A scaffolder pin only pins the CLI. Pass the framework pin as well: `create-payload-app ... --version <payload pin from versions.json>` sets the installed Payload version (without it the CLI uses npm `latest`), and `pnpm create next-app@<next pin> ... --no-cache-components` keeps a migration off Cache Components. The official Payload skill ref must stay on `#3.x`. Verify the generated `package.json` and config before the next phase.
 
 ## 5. Secrets and data
 

@@ -337,7 +337,7 @@ Run batch work inside a Payload endpoint or route handler so the final `applyRev
 
 ## Invalidation map
 
-Add this table to `PROJECT.md` and keep it current. Writes per save is the number of paths revalidated (each regenerates once on its next visit), counted across locales.
+Add this table to `PROJECT.md` and keep it current. Writes per save is the number of paths revalidated (each regenerates once on its next visit), counted across locales. The `Locales:` line below is an example for a bilingual project; use exactly the codes listed under `## Languages` in your own `PROJECT.md`.
 
 ```markdown
 ## Invalidation map

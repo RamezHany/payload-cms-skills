@@ -70,7 +70,7 @@ Record which accounts exist. Never write secret values here; secrets go in `.env
 
 One row per collection and global. Writes per save = paths revalidated x locales. Only a layout-rendered global may use the path cell `layout`. Trigger is `publish`, `create`, `update`, or `any`. Copy rows from the feature skills. Delete nothing that a feature added. The trace spec in the `payload-testing` skill reads this table.
 
-Locales: en, ar
+Locales: en (keep this in sync with `## Languages`; update it when locales change)
 
 | Collection or global | Trigger | Paths | Tags | Writes per save |
 | --- | --- | --- | --- | --- |
