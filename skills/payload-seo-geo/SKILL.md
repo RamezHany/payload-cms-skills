@@ -112,7 +112,7 @@ The website template already uses this variable. This skill requires it.
 
 ## Invalidation map
 
-Add these rows to `PROJECT.md` in the cell form from the `payload-testing` skill. Keep a single `Locales: en, ar` line above the table. `layout` means the global tag only. Do not call `revalidatePath` with `'layout'`.
+Add these rows to `PROJECT.md` in the cell form from the `payload-testing` skill. Keep a single `Locales:` line above the table using exactly the codes from the `## Languages` section. `layout` means the global tag only. Do not call `revalidatePath` with `'layout'`.
 
 | Collection or global | Trigger | Paths | Tags | Writes per save |
 | --- | --- | --- | --- | --- |
