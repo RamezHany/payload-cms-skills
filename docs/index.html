@@ -3,14 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Payload CMS Skills</title>
-  <meta name="description" content="Agent Skills for Payload CMS 3 and Next.js. Phases, install, and the skill index.">
+  <title>Payload CMS Skills — Agent Skills for Payload CMS 3 + Next.js</title>
+  <meta name="description" content="Agent Skills that make coding agents build Payload CMS 3 and Next.js websites the same way every time. Free, MIT-licensed, and installable with one command.">
+  <link rel="canonical" href="https://ramezhany.github.io/payload-cms-skills/">
+  <meta property="og:title" content="Payload CMS Skills — Agent Skills for Payload CMS 3 + Next.js">
+  <meta property="og:description" content="Short, ordered procedures that make coding agents build Payload CMS 3 and Next.js websites the same way every time.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ramezhany.github.io/payload-cms-skills/">
+  <meta property="og:image" content="https://ramezhany.github.io/payload-cms-skills/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Payload CMS Skills — Agent Skills for Payload CMS 3 + Next.js">
+  <meta name="twitter:description" content="Short, ordered procedures that make coding agents build Payload CMS 3 and Next.js websites the same way every time.">
+  <meta name="twitter:image" content="https://ramezhany.github.io/payload-cms-skills/og-image.png">
+  <link rel="icon" href="https://ramezhany.github.io/payload-cms-skills/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="https://ramezhany.github.io/payload-cms-skills/favicon.png">
   <link rel="stylesheet" href="site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://ramezhany.github.io/payload-cms-skills/#software",
+        "name": "Payload CMS Skills",
+        "description": "Agent Skills that make coding agents build Payload CMS 3 and Next.js websites the same way every time.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any, with Node.js 20 or later",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/RamezHany/payload-cms-skills",
+        "downloadUrl": "https://github.com/RamezHany/payload-cms-skills",
+        "author": { "@id": "https://ramez-hany.com/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://ramez-hany.com/#person",
+        "name": "Ramez Hany",
+        "url": "https://ramez-hany.com",
+        "sameAs": [
+          "https://github.com/RamezHany",
+          "https://www.linkedin.com/in/rramez-hany",
+          "https://ramez-hany.com"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://ramezhany.github.io/payload-cms-skills/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Payload CMS Skills?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A free, MIT-licensed library of 20 Agent Skills that give coding agents ordered procedures for building Payload CMS 3 and Next.js websites."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who is it for?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Developers and teams using Cursor, Claude Code, Codex, OpenCode, Gemini CLI, or another agent that reads SKILL.md files."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I install one skill?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run npx skills add RamezHany/payload-cms-skills --skill payload-live-preview from the website project."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it support Payload 4?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not yet. All skills stay on Payload 3.x until Payload 4 is stable and the migration work is done."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much does it cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The library is free and MIT-licensed."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header>
     <h1>Payload CMS Skills</h1>
-    <p>Agent Skills that make coding agents build Payload CMS 3 and Next.js websites the same way every time: the official template, live preview, direct uploads, and guardrails for unattended runs.</p>
+    <p>Payload CMS Skills is a free, MIT-licensed library of Agent Skills for developers and teams who want coding agents to build Payload CMS 3 and Next.js websites the same way every time: from the official template, with working live preview, direct browser uploads, and guardrails for unattended runs. It is for Cursor, Claude Code, Codex, OpenCode, Gemini CLI, and any agent that reads <code>SKILL.md</code> files. Maintained by <a href="https://ramez-hany.com">Ramez Hany</a>.</p>
     <nav>
       <a href="#phases">Phases</a>
       <a href="#install">Install</a>
@@ -130,6 +221,49 @@
       </tbody>
     </table>
 
+    <h2 id="faq">Frequently asked questions</h2>
+    <dl class="faq">
+      <dt>What is Payload CMS Skills?</dt>
+      <dd>A free, MIT-licensed library of 20 Agent Skills that give coding agents ordered procedures for building Payload CMS 3 and Next.js websites.</dd>
+      <dt>Who is it for?</dt>
+      <dd>Developers and teams using Cursor, Claude Code, Codex, OpenCode, Gemini CLI, or another agent that reads <code>SKILL.md</code> files.</dd>
+      <dt>How do I install one skill?</dt>
+      <dd>Run <code>npx skills add RamezHany/payload-cms-skills --skill payload-live-preview</code> from the website project.</dd>
+      <dt>Does it support Payload 4?</dt>
+      <dd>Not yet. All skills stay on Payload 3.x until Payload 4 is stable and the migration work is done.</dd>
+      <dt>How much does it cost?</dt>
+      <dd>The library is free and MIT-licensed.</dd>
+    </dl>
+
+    <h2 id="comparison">How it compares</h2>
+    <table>
+      <thead>
+        <tr><th>Approach</th><th>What you get</th><th>Trade-off</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Starting from scratch</td>
+          <td>Full freedom over every file</td>
+          <td>Agents drift from Payload conventions; live preview, drafts, and cache rules must be reinvented</td>
+        </tr>
+        <tr>
+          <td>Official Payload skill alone</td>
+          <td>The complete Payload API reference</td>
+          <td>No phased stack decisions, free-tier limits, or unattended-run guardrails</td>
+        </tr>
+        <tr>
+          <td>Other skill packs</td>
+          <td>Broad framework guidance</td>
+          <td>Not pinned to verified Payload 3 + Next.js snippets with a save-and-persist test gate</td>
+        </tr>
+        <tr>
+          <td>Payload CMS Skills</td>
+          <td>20 ordered skills, exact pins, and Done-when checks</td>
+          <td>Scoped to Payload 3 + Next.js + Turso on Vercel Hobby</td>
+        </tr>
+      </tbody>
+    </table>
+
     <h2>More</h2>
     <ul>
       <li><a href="https://github.com/RamezHany/payload-cms-skills/blob/master/docs/INSTALL.md">Install paths per agent</a></li>
@@ -140,7 +274,7 @@
     </ul>
   </main>
   <footer>
-    <p><a href="https://github.com/RamezHany/payload-cms-skills">RamezHany/payload-cms-skills</a>. MIT.</p>
+    <p><a href="https://github.com/RamezHany/payload-cms-skills">RamezHany/payload-cms-skills</a>. MIT. By <a href="https://ramez-hany.com">Ramez Hany</a>.</p>
   </footer>
 </body>
 </html>
