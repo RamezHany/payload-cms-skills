@@ -41,7 +41,7 @@ export const getPayloadClient = () => getPayload({ config: configPromise })
 
 - Pass `overrideAccess: false` and `user` for any read on behalf of a visitor or a logged-in user, and for a write on behalf of an authenticated user. The Local API skips access control by default.
 - A validated public write (no logged-in user) runs in a server action with the Local API default: the action validates the input, then calls `payload.create` after validation with `overrideAccess: true` (see `payload-forms-crm`). It owns the checks; do not pass a visitor as `user` or force `overrideAccess: false` for that write.
-- Pass `req` to nested operations inside hooks so they share the transaction.
+- Pass `req` to nested operations in hooks to preserve the request context. [SQLite transactions are off by default](https://payloadcms.com/docs/database/sqlite#transactions), so nested writes on this stack are not atomic. If a later write fails, earlier writes can persist. Make retries idempotent or reconcile partial writes.
 - Use `select` and `depth` to fetch only what the page renders.
 
 ## Client data with TanStack Query
