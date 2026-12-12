@@ -6,7 +6,7 @@ Thanks for helping. This repo is a set of instructions that agents execute liter
 
 - **English only.** Every file in the repo is written in English. CI rejects Arabic script.
 - **Verified only.** Every snippet must match the pinned versions in [versions.json](versions.json). If you used a newer version, update `versions.json` in the same pull request and say what you checked.
-- **Payload 3.x stable.** Do not add Payload 4 APIs (`@payloadcms/transformer-sharp`, `variants`, `type: 'slug'`, `custom.css`, `ui4` tokens) until v4 is stable and the migration issue is closed.
+- **Payload 3.x stable.** Do not add Payload 4 APIs (`@payloadcms/transformer-sharp`, `variants`, `type: 'slug'`, `custom.css`, `ui4` tokens, the access-respecting Local API default) until v4 is stable and the migration issue is closed. Always pass `overrideAccess` explicitly in snippets: Payload 3 defaults to `true`, Payload 4 does not.
 - **Free tier first.** Prefer services and libraries with a usable free tier. State the limit when it affects the design.
 - **No tool-specific syntax** in skill bodies. Write "run this command" and "edit this file", not tool names from one editor.
 

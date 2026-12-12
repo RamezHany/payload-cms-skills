@@ -8,7 +8,7 @@ Shared rules:
 - E2E URLs stay absolute (`http://localhost:3000/...`), matching the template. The template config has no `baseURL`.
 - Admin labels in these specs assume the English admin language. Do not run them under a different admin language.
 - Build documents with the required fields from that collection's config. Draft creates skip required-field validation; publish does not.
-- Local API checks that act as a user pass `overrideAccess: false` and that `user`. The default (`overrideAccess: true`) skips access control and proves nothing.
+- Local API checks that act as a user pass `overrideAccess: false` and that `user`. An explicit `overrideAccess: true` skips access control and proves nothing; always pass the flag rather than relying on the Payload 3 default, because Payload 4 flips it to respect access control.
 
 ## Save and persist
 
