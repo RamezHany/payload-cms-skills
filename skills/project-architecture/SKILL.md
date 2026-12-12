@@ -50,7 +50,7 @@ Rules:
 2. Collection and global folders use PascalCase (`Posts`, `SiteSettings`). Slugs are kebab-case (`site-settings`).
 3. A feature folder owns everything specific to it: `schema.ts` (Zod), `actions.ts` (server actions), `queries.ts` (TanStack Query hooks), `components/`, `server/` (server-only code).
 4. Code used by two or more features moves to `src/components`, `src/lib`, or `src/utilities`.
-5. Server-only modules start with `import 'server-only'`.
+5. A module that only the Next.js app graph imports starts with `import 'server-only'`. A module reachable from `payload.config.ts` (hooks, revalidation helpers, access, plugin overrides) must stay plain-Node safe: no `server-only` import, and `import type` for types.
 
 ## Step 2: Normalize a fresh template
 
