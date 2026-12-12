@@ -8,28 +8,53 @@ The widget package is `@marsidev/react-turnstile` 1.6.4. The component is `Turns
 
 ## Server check
 
-`src/lib/turnstile.ts`
+`src/lib/turnstile-build-checks.ts` — no `server-only` import, so plain Node can load it from `next.config.ts` or the Payload config module.
 
 ```ts
-import 'server-only'
-
-type Siteverify =
-  | { success: true; hostname?: string; action?: string }
-  | { success: false; 'error-codes'?: string[] }
-
-const TEST_SECRETS = new Set([
+export const TEST_SECRETS = new Set([
   '1x0000000000000000000000000000000AA',
   '2x0000000000000000000000000000000AA',
   '3x0000000000000000000000000000000AA',
 ])
 
-const TEST_SITE_KEYS = new Set([
+export const TEST_SITE_KEYS = new Set([
   '1x00000000000000000000AA',
   '2x00000000000000000000AB',
   '1x00000000000000000000BB',
   '2x00000000000000000000BB',
   '3x00000000000000000000FF',
 ])
+
+export function assertTurnstileKeysForBuild(): void {
+  if (process.env.VERCEL_ENV !== 'production') return
+  const secret = process.env.TURNSTILE_SECRET_KEY
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  if ((secret && TEST_SECRETS.has(secret)) || (siteKey && TEST_SITE_KEYS.has(siteKey))) {
+    throw new Error('Cloudflare Turnstile test keys must not be used when VERCEL_ENV is production')
+  }
+}
+```
+
+`next.config.ts` loads `next.config` in plain Node, so import the guard from the build-checks module only. Never import `src/lib/turnstile.ts` there.
+
+```ts
+import { assertTurnstileKeysForBuild } from './src/lib/turnstile-build-checks'
+
+assertTurnstileKeysForBuild()
+
+const nextConfig: NextConfig = {}
+export default nextConfig
+```
+
+`src/lib/turnstile.ts` — the server-only verification module. Keep `verifyTurnstile` here; it is loaded from the Next.js app graph.
+
+```ts
+import 'server-only'
+import { TEST_SECRETS } from './turnstile-build-checks'
+
+type Siteverify =
+  | { success: true; hostname?: string; action?: string }
+  | { success: false; 'error-codes'?: string[] }
 
 export async function verifyTurnstile(token: string, remoteIp: string | undefined, expectedAction = 'lead_submit'): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY
@@ -60,20 +85,11 @@ export async function verifyTurnstile(token: string, remoteIp: string | undefine
   if (result.action !== expectedAction) return false
   return true
 }
-
-export function assertTurnstileKeysForBuild(): void {
-  if (process.env.VERCEL_ENV !== 'production') return
-  const secret = process.env.TURNSTILE_SECRET_KEY
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
-  if ((secret && TEST_SECRETS.has(secret)) || (siteKey && TEST_SITE_KEYS.has(siteKey))) {
-    throw new Error('Cloudflare Turnstile test keys must not be used when VERCEL_ENV is production')
-  }
-}
 ```
 
 `secret`, `response`, and `remoteip` are the Siteverify fields. `remoteip` is optional. The token's maximum length is 2048 characters. It expires 300 seconds after it is issued. A second validation returns `timeout-or-duplicate` once the first redemption has propagated. Reset the widget after every submit so the next attempt gets a new token.
 
-Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only, and **never** on `VERCEL_ENV === 'production'`: `verifyTurnstile` returns `false` and logs one error if a test secret reaches production. Call `assertTurnstileKeysForBuild()` from `next.config.ts` (or the Payload config module evaluated at build) so a production build fails when either key is a documented test key.
+Test secrets always report hostname `example.com` and omit `action`. Skip the hostname and action checks for those three documented secrets only, and **never** on `VERCEL_ENV === 'production'`: `verifyTurnstile` returns `false` and logs one error if a test secret reaches production. Call `assertTurnstileKeysForBuild()` from `next.config.ts`, importing it only from `src/lib/turnstile-build-checks.ts`, so a production build fails when either key is a documented test key. The build-checks module must not import `server-only`: Next.js loads `next.config.ts` in plain Node without the React Server condition, and the Payload config module is also loaded outside that boundary.
 
 Production must compare `hostname` to the site host returned by `resolveServerURL`, not to a host the browser sent, and must compare `action` to the `expectedAction` the caller passed. `verifyTurnstile(token, remoteIp, expectedAction)` defaults to `lead_submit` for the lead form; a builder or booking form passes the exact `options.action` its widget renders, for example `form_submit` for the builder form and `booking_hold` for the booking form in `payload-bookings-payments`. Keep this check: removing it drops a real anti-replay control.
 
