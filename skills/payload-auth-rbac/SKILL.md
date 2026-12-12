@@ -122,7 +122,8 @@ export const Users: CollectionConfig<'users'> = {
     defaultColumns: ['name', 'email', 'role', 'updatedAt'],
   },
   access: {
-    admin: ({ req: { user } }) => Boolean(user),
+    admin: ({ req: { user } }) =>
+      Boolean(user && user.collection === 'users' && ['admin', 'editor', 'sales'].includes(user.role)),
     create: hasRole('admin'),
     read: adminOrSelf,
     update: adminOrSelf,
@@ -154,6 +155,7 @@ export const Users: CollectionConfig<'users'> = {
 }
 ```
 
+- The `admin` rule must not be `Boolean(user)`: a `payload-mcp-api-keys` principal on REST would pass it. Requiring `user.collection === 'users'` and only `admin`, `editor`, or `sales` roles keeps a leaked API-key document and an `mcp-agent` key owner out of the Admin Panel. The key owner works through MCP, not `/admin`.
 - `saveToJWT: true` puts the role in the token, so access checks do not query the database.
 - Field-level access on `role` prevents editors from promoting themselves.
 - When the Users collection is created together with this hook (a project with no users yet), the first-user registration screen bypasses collection access and the hook makes that user an admin. A project that already has users must follow "Projects that already have users" below.
@@ -287,6 +289,6 @@ csrf: [serverURL],
 - [ ] An editor cannot change their own role (verified by trying it in the admin)
 - [ ] Every collection and global declares all access functions, including `update` on `header`/`footer` and `create`/`update`/`delete` on `redirects`, `search`, and `forms`
 - [ ] `csrf`, `cors`, and `serverURL` include the production origin
-- [ ] `hasRole`, `hasRoleField`, `adminOrSelf`, `authenticated`, and `authenticatedOrPublished` all reject `user.collection !== 'users'`
+- [ ] `hasRole`, `hasRoleField`, `adminOrSelf`, `authenticated`, `authenticatedOrPublished`, and `Users.access.admin` all reject `user.collection !== 'users'`; a `payload-mcp-api-keys` principal fails the admin check while an `admin`, `editor`, or `sales` `users` principal passes
 - [ ] With a `payload-mcp` API key, `GET /api/users/1` and a `PATCH` to a services document both return 403
 - [ ] With that same key, `POST /api/globals/header`, `POST /api/globals/footer`, `POST /api/redirects`, `DELETE /api/search/<id>`, and `PATCH /api/forms/<id>` all return 403
