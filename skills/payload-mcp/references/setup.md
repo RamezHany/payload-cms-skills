@@ -67,11 +67,10 @@ Descriptions on each collection help the model pick a tool. One sentence, factua
 
 ## Draft and delete hook
 
-`src/hooks/mcpDraftOnly.ts`
+`src/hooks/mcpDraftOnly.ts`. This hook is registered in `payload.config.ts`, so it must stay plain-Node safe. Do not add `import 'server-only'` here: the Payload CLI loads hooks outside the React Server condition.
 
 ```ts
-import 'server-only'
-
+// Plain Node: loaded by payload.config.ts. No `server-only` import here.
 import { APIError, type CollectionBeforeOperationHook } from 'payload'
 
 function asDraft<T>(data: T): T {

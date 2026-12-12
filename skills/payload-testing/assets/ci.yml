@@ -49,6 +49,8 @@ jobs:
             echo "$name=$value" >> "$GITHUB_ENV"
           done
 
+      # Keep these before lint/build: they run the config in plain Node and
+      # catch a `server-only` import in any config-reachable module.
       - name: Generate Payload types
         run: pnpm generate:types
 
