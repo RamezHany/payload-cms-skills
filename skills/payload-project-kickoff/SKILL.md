@@ -88,7 +88,7 @@ Do not substitute any of these unless `PROJECT.md` records the client's approval
 
 | Concern | Choice | Skill |
 | --- | --- | --- |
-| Framework | Next.js at the version pinned in `versions.json` (App Router) + Payload 3.x at the pinned version. The scaffold command passes `--version <payload pin>` explicitly: a CLI pin alone resolves Payload from `latest`. | `payload-bootstrap` |
+| Framework | Next.js 16.5.0 at the pinned version (App Router) + Payload 3.94.2. The scaffold command passes `--version 3.94.2` explicitly: a CLI pin alone resolves Payload from `latest`. | `payload-bootstrap` |
 | Database | libSQL / Turso with `@payloadcms/db-sqlite` | `payload-bootstrap` |
 | Hosting | Vercel, Hobby limits respected | `payload-deploy-vercel` |
 | Images | Cloudinary or Cloudflare R2, direct browser upload | `payload-media` |
@@ -103,7 +103,7 @@ Do not substitute any of these unless `PROJECT.md` records the client's approval
 - Client data: TanStack Query. Never `useEffect` + `fetch` for data.
 - Forms: React Hook Form + Zod through `@hookform/resolvers/zod`. Use Zod's built-in validators (`z.email()`, `z.url()`, `z.e164()`); never hand-written regex.
 - shadcn/ui is never the base design system. The shadcn CLI may fetch one specific registry component only when `PROJECT.md` lists it.
-- Install the version recorded in `versions.json` for each package, never a major above the pinned one. Keep Payload and `@payloadcms/*` on 3.x; the `latest` dist-tag can move to 4.x and break every snippet. Do not override the pin with `pnpm view <package> version`.
+- Install the exact pin for each package from the pin table shipped with `agent-guardrails` (after a `skills` CLI install, the repository `versions.json` is not present in the project). Never install a major above the pin. Keep Payload and `@payloadcms/*` on 3.x; the `latest` dist-tag can move to 4.x and break every snippet. Do not override the pin with `pnpm view <package> version`.
 - Package manager: pnpm.
 - Full conventions: `project-architecture` skill.
 

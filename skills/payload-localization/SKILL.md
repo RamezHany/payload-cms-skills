@@ -98,7 +98,7 @@ WHERE title IS NOT NULL;
    - Use the project's `defaultLocale` code from `src/i18n/locales.ts` (not a hard-coded language the site does not use).
    - Prove the migration on a Turso copy of production data: for each localized field, the count of non-empty default-locale `_locales` values must equal the non-empty count of the old column before the drop. Then `PRAGMA foreign_key_check` must return no rows.
    - After production migrate, open a sample of existing pages and posts in the default locale and confirm the original title and meta description are still present.
-   - Remove this copy step only when the pin in `versions.json` includes an upstream fix for #16644.
+   - Remove this copy step only when the pinned Payload version includes an upstream fix for #16644.
 
 ## Step 5: Frontend routing with next-intl
 

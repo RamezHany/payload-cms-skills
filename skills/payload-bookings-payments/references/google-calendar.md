@@ -1,6 +1,6 @@
 # Google Calendar, Meet, and ICS
 
-Packages from `versions.json`: `@googleapis/calendar` and `google-auth-library`. ICS files use `ics`. All of this is server-only, in `src/lib/google.ts` and `src/features/payments/fulfill.ts`.
+Install the exact pins: `pnpm add @googleapis/calendar@20.2.0 google-auth-library@11.3.4 ics@3.12.1` (also in the pin table shipped with `agent-guardrails`). All of this is server-only, in `src/lib/google.ts` and `src/features/payments/fulfill.ts`.
 
 Ask which row applies before writing credentials. A personal Gmail account and a Workspace domain are different products.
 

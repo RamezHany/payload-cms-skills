@@ -149,7 +149,7 @@ These skills sit on top of the **official Payload skill**, which covers the full
 | Forms | React Hook Form + Zod |
 | Payments | Paymob, Stripe, PayPal, Tap (Kashier and Fawry are not verified) |
 
-Exact verified versions live in [versions.json](versions.json). A weekly workflow opens an issue when upstream versions drift.
+Exact verified versions live in [versions.json](versions.json) for contributors. A `skills` CLI install does not copy that file into your project: the same pins ship with `agent-guardrails` as `references/versions.md`, and skills that install optional packages inline their exact `package@x.y.z`. A weekly workflow opens an issue when upstream versions drift.
 
 ## Mixing models
 

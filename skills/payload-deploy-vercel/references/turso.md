@@ -1,6 +1,6 @@
 # Turso for this project
 
-Payload's SQLite adapter uses `@libsql/client` (pinned in `versions.json`). Turso Cloud hosts two engines. Create the libSQL one.
+Payload's SQLite adapter uses `@libsql/client` at the exact pin `@libsql/client@0.18.0` (also in the pin table shipped with `agent-guardrails`). Turso Cloud hosts two engines. Create the libSQL one.
 
 | Command | What it does | Source |
 | --- | --- | --- |

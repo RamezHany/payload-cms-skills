@@ -1,6 +1,6 @@
 # Google Sheets, Drive, and Search Console
 
-Packages in `versions.json`: `@googleapis/sheets` 18.1.3, `@googleapis/drive` 27.1.0, `@googleapis/searchconsole` 11.0.1, `google-auth-library` 11.3.4.
+Install the exact pins: `pnpm add @googleapis/sheets@18.1.3 @googleapis/drive@27.1.0 @googleapis/searchconsole@11.0.1 google-auth-library@11.3.4`. These numbers are also in the pin table shipped with `agent-guardrails`.
 
 ## Auth
 
