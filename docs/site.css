@@ -33,10 +33,15 @@ code, .cmd {
   padding: 0.7rem 0.85rem;
   overflow-x: auto;
 }
+.table-scroll { max-width: 100%; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--card); }
 th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 0.55rem 0.65rem; }
 th { font-size: 0.85rem; letter-spacing: 0.02em; }
 td:first-child { white-space: nowrap; font-weight: 700; }
+@media (max-width: 480px) {
+  td:first-child { white-space: normal; overflow-wrap: anywhere; }
+  th, td { padding: 0.45rem 0.4rem; }
+}
 .note { color: var(--muted); }
 footer { color: var(--muted); padding-bottom: 3rem; }
 
