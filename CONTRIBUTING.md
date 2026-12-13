@@ -69,3 +69,5 @@ The validator checks frontmatter, name and folder match, description length, lin
 ## Reporting a wrong instruction
 
 If an agent followed a skill and produced broken code, open a **Skill bug** issue with the skill name, the model, the step that failed, and the error output. These are the most valuable reports.
+
+For a defect in the Pages site, CI, scripts, issue templates, or version metadata, use **Repository or tooling report**. A maintainer applies the matching `area:` label (`pages`, `ci`, `docs`, or `release`) and one `priority:` label. Vulnerabilities still go to the private email in `SECURITY.md`, never to a public form.
