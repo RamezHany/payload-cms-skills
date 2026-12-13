@@ -33,7 +33,7 @@ Each field renders: label, optional description, input, error message. Layout fi
 1. Brand: logo, icon, accent color, nav colors, typography, radius, dashboard card content, login message.
 2. Keep: the grouped collection and global links whether the Nav is custom or stock, list tables, edit layout, document controls, and live preview split. A custom Nav may replace the stock navigation, but it must respect `visibleEntities`, `admin.hidden`, and permissions.
 3. Contrast: body text and nav links at least 4.5:1 against their backgrounds, in every enabled theme.
-4. RTL: the nav moves to the right and the layout mirrors automatically for RTL admin languages. Do not design a separate RTL layout; check that icons and the logo still work mirrored.
+4. RTL: the nav moves to the right and the layout mirrors automatically for RTL admin languages. Do not design a separate RTL layout; check that icons and the logo still work mirrored. For the mobile drawer, a closed `aside.nav` must be off-screen on the right in RTL: use `html[dir='rtl'] aside.nav { transform: translateX(100%) }` alongside the LTR `-100%` rule, and keep the open state at `translateX(0)` for both. Use logical border radii on the active indicator.
 5. Density: Payload's spacing scale is based on `--base`. Do not redesign spacing per component.
 6. States: design hover, focus-visible, active (current page), and disabled states for nav links and primary buttons only. Everything else inherits.
 
