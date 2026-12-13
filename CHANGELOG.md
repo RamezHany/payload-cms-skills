@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and version numbers follow [Semantic Versioning](https://semver.org/). This is a documentation version: it identifies the state of `master` and is recorded in `package.json`. No Git tag or GitHub Release is published for it; use the commit SHA to pin a build. See [SECURITY.md](SECURITY.md) for the support boundary.
 
 ## [1.3.1] - 2026-12-03
 
