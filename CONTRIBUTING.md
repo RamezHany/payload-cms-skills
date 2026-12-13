@@ -6,7 +6,7 @@ Thanks for helping. This repo is a set of instructions that agents execute liter
 
 - **English only.** Every file in the repo is written in English. CI rejects Arabic script.
 - **Verified only.** Every snippet must match the pinned versions in [versions.json](versions.json). If you used a newer version, update `versions.json` in the same pull request and say what you checked.
-- **Payload 3.x stable.** Do not add Payload 4 APIs (`@payloadcms/transformer-sharp`, `variants`, `type: 'slug'`, `custom.css`, `ui4` tokens) until v4 is stable and the migration issue is closed.
+- **Payload 3.x stable.** Do not add Payload 4 APIs (`@payloadcms/transformer-sharp`, `variants`, `type: 'slug'`, `custom.css`, `ui4` tokens, the access-respecting Local API default) until v4 is stable and the migration issue is closed. Always pass `overrideAccess` explicitly in snippets: Payload 3 defaults to `true`, Payload 4 does not.
 - **Free tier first.** Prefer services and libraries with a usable free tier. State the limit when it affects the design.
 - **No tool-specific syntax** in skill bodies. Write "run this command" and "edit this file", not tool names from one editor.
 
@@ -49,9 +49,14 @@ metadata:
 
 ```bash
 npm run validate
+npm test
 ```
 
-The validator checks frontmatter, name and folder match, description length, line limits, relative links, cross-skill name references, and English-only content. It needs Node.js 20 or later and has no dependencies.
+The validator checks frontmatter, name and folder match, description length, line limits, relative links, cross-skill name references, English-only content, scaffold pins, and reachable pin instructions. `npm test` runs the `node:test` suite for the validator, MCP server, and upstream checker. Both need Node.js 20 or later and have no dependencies.
+
+## Versions and support
+
+`package.json` and `CHANGELOG.md` carry a documentation version for the current state of `master`. Do not create Git tags or GitHub Releases; support covers the current `master` branch and the version in `package.json`, and a build is pinned by commit SHA. Keep `SECURITY.md` consistent with this boundary.
 
 ## Pull requests
 
@@ -64,3 +69,5 @@ The validator checks frontmatter, name and folder match, description length, lin
 ## Reporting a wrong instruction
 
 If an agent followed a skill and produced broken code, open a **Skill bug** issue with the skill name, the model, the step that failed, and the error output. These are the most valuable reports.
+
+For a defect in the Pages site, CI, scripts, issue templates, or version metadata, use **Repository or tooling report**. A maintainer applies the matching `area:` label (`pages`, `ci`, `docs`, or `release`) and one `priority:` label. Vulnerabilities still go to the private email in `SECURITY.md`, never to a public form.

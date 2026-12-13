@@ -30,7 +30,8 @@ export default defineConfig({
   resolve: {
     alias: {
       // The jsdom environment does not use the react-server export condition,
-      // so `import 'server-only'` throws. Map it to an empty module in tests.
+      // so any module that still uses `import 'server-only'` throws. Map it to
+      // an empty module in tests; config-reachable modules must not use it.
       'server-only': fileURLToPath(new URL('./tests/helpers/empty.ts', import.meta.url)),
     },
   },
@@ -45,7 +46,7 @@ export default defineConfig({
 })
 ```
 
-The `resolve.alias` for `server-only` is required: `@/utilities/revalidation` starts with `import 'server-only'` (the `payload-performance` skill's invalidation design), and Vitest's `jsdom` environment does not use the `react-server` export condition, so importing that module throws before any assertion runs. `tests/helpers/empty.ts` is the empty module the alias points at:
+Keep the `resolve.alias` for `server-only`: Vitest's `jsdom` environment does not use the `react-server` export condition, so any test that imports a genuinely app-only module (for example `src/lib/payload.ts`) throws without it. `@/utilities/revalidation` no longer uses `import 'server-only'` — it is reachable from `payload.config.ts` and must load in plain Node — so the alias is not a workaround for that module. `tests/helpers/empty.ts` is the empty module the alias points at:
 
 ```ts
 export {}

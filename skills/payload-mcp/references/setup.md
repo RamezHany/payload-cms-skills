@@ -32,6 +32,8 @@ const requireMcpAgentOwner: CollectionBeforeChangeHook = async ({ data, req }) =
   return data
 }
 
+// The plugin ships the collection visible under "MCP" with per-owner default
+// access. Keep it visible for admins; the override is about access, not hiding.
 overrideApiKeyCollection: (collection) => {
   collection.admin = { ...collection.admin, group: 'Settings', hidden: false }
   collection.access = {
@@ -67,11 +69,10 @@ Descriptions on each collection help the model pick a tool. One sentence, factua
 
 ## Draft and delete hook
 
-`src/hooks/mcpDraftOnly.ts`
+`src/hooks/mcpDraftOnly.ts`. This hook is registered in `payload.config.ts`, so it must stay plain-Node safe. Do not add `import 'server-only'` here: the Payload CLI loads hooks outside the React Server condition.
 
 ```ts
-import 'server-only'
-
+// Plain Node: loaded by payload.config.ts. No `server-only` import here.
 import { APIError, type CollectionBeforeOperationHook } from 'payload'
 
 function asDraft<T>(data: T): T {
@@ -113,7 +114,7 @@ hooks: {
 },
 ```
 
-In Payload 3.94.0 the create tool passes the model's `draft` argument through to `payload.create` and defaults it to `false`. The update tool does the same with `payload.update`. An `id` makes the Local API call `updateByIDOperation` or `deleteByIDOperation` (`collections/operations/local/update.ts` and `delete.ts`). `beforeOperation` still receives `update` and `delete`, because `operationToHookOperation` maps `updateByID` to `update` and `deleteByID` to `delete` (`collections/operations/utilities/types.ts`). The type also allows the unmapped names, and a comment in `buildBeforeOperation.ts` says v4 should stop mapping them. This hook handles `update`, `updateByID`, `delete`, and `deleteByID`. Forcing `_status` to `'draft'` stops a model from sending `_status: 'published'` in the body.
+Source checked at Payload 3.94.0: the create tool passes the model's `draft` argument through to `payload.create` and defaults it to `false`. The update tool does the same with `payload.update`. An `id` makes the Local API call `updateByIDOperation` or `deleteByIDOperation` (`collections/operations/local/update.ts` and `delete.ts`). `beforeOperation` still receives `update` and `delete`, because `operationToHookOperation` maps `updateByID` to `update` and `deleteByID` to `delete` (`collections/operations/utilities/types.ts`). The type also allows the unmapped names, and a comment in `buildBeforeOperation.ts` says v4 should stop mapping them. This hook handles `update`, `updateByID`, `delete`, and `deleteByID`. Forcing `_status` to `'draft'` stops a model from sending `_status: 'published'` in the body.
 
 Only collections with `versions.drafts` get this hook. A draft write does not revalidate. Confirm the public page is unchanged and the admin shows a draft.
 
@@ -147,4 +148,4 @@ The handler's second argument is the Payload request. The plugin passes it. Enab
 
 Prompts use `mcp.prompts` (`name`, `title`, `description`, `argsSchema`, `handler`). Resources use `mcp.resources`. Skip both unless a brief names them.
 
-Do not enable `experimental.tools`. In 3.94.0 those tools are registered only when `NODE_ENV` is `development`, and they write collection files to disk.
+Do not enable `experimental.tools`. Source checked at 3.94.0: those tools are registered only when `NODE_ENV` is `development`, and they write collection files to disk.

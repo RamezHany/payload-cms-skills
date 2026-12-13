@@ -6,7 +6,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// VALIDATE_ROOT lets the regression tests run the same checks against fixtures.
+const ROOT = process.env.VALIDATE_ROOT
+  ? resolve(process.env.VALIDATE_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SKILLS_DIR = join(ROOT, 'skills')
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 // Keep in sync with read_reference in scripts/library-mcp.mjs.
@@ -256,11 +259,70 @@ function checkPinnedInstallCommands() {
   }
 }
 
+function checkScaffoldCommands() {
+  // Pin the CLI majors, the framework versions they install, and the official
+  // skill ref. A CLI pin alone does not pin the generated Payload version.
+  const { packages } = JSON.parse(readFileSync(join(ROOT, 'versions.json'), 'utf8'))
+  const payload = packages.payload
+  const cli = packages['create-payload-app']
+  const nextCli = packages['create-next-app']
+  for (const file of walk(join(ROOT, 'skills'))) {
+    if (extname(file) !== '.md') continue
+    const rel = toPosix(file)
+    readText(file).split('\n').forEach((line, index) => {
+      const stripped = line.replace(/`/g, '')
+      const bootstrap = /\bnpx\s+create-payload-app(?:@([^\s]+)|\s+(?=--))/.exec(stripped)
+      if (bootstrap && !bootstrap[1]?.startsWith('<')) {
+        const version = bootstrap[1]
+        if (!version) errors.push(`${rel}:${index + 1}: create-payload-app must be pinned to ${cli} from versions.json`)
+        else if (version !== cli) errors.push(`${rel}:${index + 1}: create-payload-app must be pinned to ${cli} from versions.json, not ${version}`)
+        if (!stripped.includes(`--version ${payload}`)) {
+          errors.push(`${rel}:${index + 1}: create-payload-app command must pass --version ${payload}`)
+        }
+      }
+      const nextApp = /\bpnpm\s+create\s+next-app(?:@([^\s]+)|\s+(?=--))/.exec(stripped)
+      if (nextApp && !nextApp[1]?.startsWith('<')) {
+        const version = nextApp[1]
+        if (!version) errors.push(`${rel}:${index + 1}: create-next-app must be pinned to ${nextCli} from versions.json`)
+        else if (version !== nextCli) errors.push(`${rel}:${index + 1}: create-next-app must be pinned to ${nextCli} from versions.json, not ${version}`)
+      }
+      if (/\bnpx\s+degit\s+[^\s]+\/[^\s]+/.test(stripped) && !stripped.includes('#3.x')) {
+        errors.push(`${rel}:${index + 1}: npx degit must use the 3.x ref of the official Payload skill`)
+      }
+    })
+  }
+}
+
+function checkPinReachability() {
+  // A skills-CLI install copies skill folders, not the repository-root
+  // versions.json. Any install instruction that defers to that file must
+  // either inline the exact pin or point at the pin table shipped inside a
+  // skill (which the validator checks exists here).
+  const DEFERRED = /(?:at the version|version recorded|versions recorded|pinned|pin) in `versions\.json`|`versions\.json` for/i
+  const SHIPPED_TABLE = /pin table shipped with `agent-guardrails`|`((?:references|assets)\/[A-Za-z0-9._/-]+)`/g
+  for (const file of walk(join(ROOT, 'skills'))) {
+    if (extname(file) !== '.md') continue
+    const dir = dirname(file)
+    readText(file).split('\n').forEach((line, index) => {
+      if (!DEFERRED.test(line)) return
+      if (/\d+\.\d+\.\d+/.test(line)) return
+      const paths = [...line.matchAll(SHIPPED_TABLE)]
+      if (paths.some((match) => match[1] && existsSync(join(dir, match[1])))) return
+      if (/pin table shipped with `agent-guardrails`/.test(line)) return
+      errors.push(
+        `${toPosix(file)}:${index + 1}: install instruction points at versions.json, which the skills CLI does not install; inline the exact pin or point to the pin table shipped with agent-guardrails`,
+      )
+    })
+  }
+}
+
 checkEnglishOnly()
 checkRootLinks()
 checkOsSpecificCommands()
 checkProjectPack()
 checkPinnedInstallCommands()
+checkScaffoldCommands()
+checkPinReachability()
 
 console.log('Skill                              Lines  ~Tokens')
 for (const { name, lines, tokens } of results) {

@@ -17,8 +17,8 @@ Do not open a public issue for a vulnerability. Email rramezhany@gmail.com with:
 - what goes wrong and the impact
 - a suggested fix, if you have one
 
-You will get a reply within 7 days. Fixes ship as a patch release with credit unless you ask otherwise.
+You will get a reply within 7 days. Fixes land on `master` with credit in the changelog unless you ask otherwise.
 
 ## Supported versions
 
-Only the latest release on `master` is supported.
+This repository does not publish Git tags or GitHub Releases. Support covers the current `master` branch and the version recorded in `package.json`; the matching `CHANGELOG.md` entry describes what changed. To identify a build, record the commit SHA along with that version.

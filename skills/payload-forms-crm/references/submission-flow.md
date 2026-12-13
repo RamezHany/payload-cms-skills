@@ -62,7 +62,7 @@ export function normalizePhone(input: string | undefined): string | null | undef
 }
 ```
 
-`parsePhoneNumberFromString` is still exported by `libphonenumber-js` 1.13.17. `parsed.number` is E.164. `null` means the visitor typed something that is not a phone number. `undefined` means they left it blank.
+`parsePhoneNumberFromString` is still exported by `libphonenumber-js` 1.13.18. `parsed.number` is E.164. `null` means the visitor typed something that is not a phone number. `undefined` means they left it blank.
 
 Set `DEFAULT_PHONE_COUNTRY` from `PROJECT.md`. The `satisfies CountryCode` check fails the build if the code is not a real region.
 

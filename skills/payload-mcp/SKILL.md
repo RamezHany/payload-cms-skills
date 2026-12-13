@@ -49,7 +49,7 @@ mcpPlugin({
 }),
 ```
 
-`disabled` is a real option. In `@payloadcms/plugin-mcp` 3.94.0 the API keys collection is still registered, and the `/api/mcp` routes are not. Toggling the env var does not change the database schema. Do not conditionally omit the plugin; that drops the collection and breaks migrations.
+`disabled` is a real option. Source checked at `@payloadcms/plugin-mcp` 3.94.0: the API keys collection is still registered, and the `/api/mcp` routes are not. Toggling the env var does not change the database schema. Do not conditionally omit the plugin; that drops the collection and breaks migrations.
 
 `enabled` on a collection is the ceiling. Each API key then turns operations off again. Omit `delete` or set it false. The plugin's create and update tools default `draft` to false, so a model that forgets the flag would publish. Step 2 closes that.
 
@@ -68,7 +68,7 @@ When `req.payloadAPI === 'MCP'`:
 - `create` and `update` run with `draft: true` and `_status: 'draft'`.
 - `delete` throws a 403 even if a later config enables the tool.
 
-In Payload 3.94.0, `beforeOperation` does not see the internal names `updateByID` and `deleteByID`. `operationToHookOperation` maps both to `update` and `delete` before the hook runs (`packages/payload/src/collections/operations/utilities/types.ts`). Local API `update` and `delete` with an `id` still enter `updateByID` and `deleteByID`, then that mapping. The hook also rejects `updateByID` and `deleteByID` so a future Payload that stops mapping those names cannot publish or delete through MCP. Handle both spellings. Do not handle only the ByID names.
+Source checked at Payload 3.94.0: `beforeOperation` does not see the internal names `updateByID` and `deleteByID`. `operationToHookOperation` maps both to `update` and `delete` before the hook runs (`packages/payload/src/collections/operations/utilities/types.ts`). Local API `update` and `delete` with an `id` still enter `updateByID` and `deleteByID`, then that mapping. The hook also rejects `updateByID` and `deleteByID` so a future Payload that stops mapping those names cannot publish or delete through MCP. Handle both spellings. Do not handle only the ByID names.
 
 The plugin sets `req.payloadAPI` to `'MCP'`. Writes still pass through collection hooks, with `overrideAccess: false` and the key's user. A draft does not revalidate (the `payload-performance` skill). Publishing stays a human action in the admin.
 
@@ -76,7 +76,7 @@ Do not attach this hook to a collection that has no drafts. `draft: true` there 
 
 ## Step 3: Keys
 
-The generated collection slug is `payload-mcp-api-keys`. The plugin hides it from the admin until `overrideApiKeyCollection` sets access. Restrict that access with `hasRole('admin')` from the `payload-auth-rbac` skill.
+The generated collection slug is `payload-mcp-api-keys`. The pinned plugin registers it **visible** in the admin under the "MCP" group; it is not hidden by default. Its default access gives every authenticated principal `create` access to keys and restricts read/update/delete to the owner's own keys. `overrideApiKeyCollection` is therefore required to restrict all operations to admins and to bind the owner to the `mcp-agent` user. Use `hasRole('admin')` from the `payload-auth-rbac` skill.
 
 1. Create (or reuse) a dedicated staff user with role `mcp-agent` from `payload-auth-rbac`. Do not use an admin account as the key owner, and do not change an admin's own role to `mcp-agent`.
 2. An admin creates one key per client (one for Cursor, another for Claude). Do not share a key between people. With the setup reference override, set the key's `user` field to that `mcp-agent` user (the plugin otherwise locks the field to the creating admin).
@@ -121,7 +121,7 @@ PAYLOAD_MCP_ENABLED=
 
 ## Done when
 
-- [ ] The key document's `user` is a `users` row with `role: 'mcp-agent'`, not an admin
+- [ ] `payload-mcp-api-keys` is admin-only for create/read/update/delete (visible under the admin's MCP/Settings group), and the key document's `user` is a `users` row with `role: 'mcp-agent'`, not an admin
 - [ ] Saving a key whose owner is not `mcp-agent` fails
 - [ ] `tools/list` with a restricted key returns find, create, and update for the allowed collections, and no delete tool, no users, and no leads
 - [ ] Changing that agent's grants (or comparing with an admin-owned key) shows the role boundary is active; `tools/list` does not widen when an unrelated admin's role changes
@@ -132,6 +132,7 @@ PAYLOAD_MCP_ENABLED=
 - [ ] `curl -X POST -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"navItems":[]}' "$SITE/api/globals/header"` returns 403
 - [ ] `curl -X POST -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"navItems":[]}' "$SITE/api/globals/footer"` returns 403
 - [ ] `curl -X POST -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"from":"/x","to":{"type":"custom","url":"https://example.com"}}' "$SITE/api/redirects"` returns 403
+- [ ] `curl -X DELETE -H "Authorization: payload-mcp-api-keys API-Key <key>" "$SITE/api/search/<id>"` returns 403
 - [ ] `curl -X PATCH -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"title":"x"}' "$SITE/api/forms/<id>"` returns 403
 - [ ] Setting `PAYLOAD_MCP_ENABLED` to empty and restarting makes `POST /api/mcp` 404
 - [ ] The key is not in the website repository

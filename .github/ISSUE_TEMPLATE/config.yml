@@ -3,3 +3,6 @@ contact_links:
   - name: Security report
     url: https://github.com/RamezHany/payload-cms-skills/blob/master/SECURITY.md
     about: Report vulnerabilities privately by email, not in a public issue.
+  - name: Repository and tooling help
+    url: https://github.com/RamezHany/payload-cms-skills/discussions
+    about: For questions about the site, CI, or scripts, use Discussions. For a defect, use the Repository or tooling report form.

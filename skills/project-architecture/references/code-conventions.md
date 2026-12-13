@@ -39,8 +39,10 @@ import { getPayload } from 'payload'
 export const getPayloadClient = () => getPayload({ config: configPromise })
 ```
 
+`server-only` is valid here because this helper is imported only from server components and server actions. Do not add it to `src/utilities/revalidation.ts` or any other module imported by a collection/global hook: `payload.config.ts` loads those in plain Node for `generate:types`, `generate:importmap`, migrations, and Playwright seeding, where `server-only` throws. Use `import type` instead of a runtime import for types in those modules.
+
 - Pass `overrideAccess: false` and `user` for any read on behalf of a visitor or a logged-in user, and for a write on behalf of an authenticated user. The Local API skips access control by default.
-- A validated public write (no logged-in user) runs in a server action with the Local API default: the action validates the input, then calls `payload.create` after validation with `overrideAccess: true` (see `payload-forms-crm`). It owns the checks; do not pass a visitor as `user` or force `overrideAccess: false` for that write.
+- A validated public write (no logged-in user) runs in a server action: the action validates the input, then calls `payload.create` after validation with an explicit `overrideAccess: true` (see `payload-forms-crm`). It owns the checks; do not pass a visitor as `user` or force `overrideAccess: false` for that write. Always pass `overrideAccess` explicitly. Payload 3 defaults to `true`; Payload 4 flips the default to respect access control, so a bypass that relies on the default fails after a migration.
 - Pass `req` to nested operations in hooks to preserve the request context. [SQLite transactions are off by default](https://payloadcms.com/docs/database/sqlite#transactions), so nested writes on this stack are not atomic. If a later write fails, earlier writes can persist. Make retries idempotent or reconcile partial writes.
 - Use `select` and `depth` to fetch only what the page renders.
 

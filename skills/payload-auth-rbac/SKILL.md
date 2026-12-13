@@ -122,7 +122,8 @@ export const Users: CollectionConfig<'users'> = {
     defaultColumns: ['name', 'email', 'role', 'updatedAt'],
   },
   access: {
-    admin: ({ req: { user } }) => Boolean(user),
+    admin: ({ req: { user } }) =>
+      Boolean(user && user.collection === 'users' && ['admin', 'editor', 'sales'].includes(user.role)),
     create: hasRole('admin'),
     read: adminOrSelf,
     update: adminOrSelf,
@@ -154,6 +155,7 @@ export const Users: CollectionConfig<'users'> = {
 }
 ```
 
+- The `admin` rule must not be `Boolean(user)`: a `payload-mcp-api-keys` principal on REST would pass it. Requiring `user.collection === 'users'` and only `admin`, `editor`, or `sales` roles keeps a leaked API-key document and an `mcp-agent` key owner out of the Admin Panel. The key owner works through MCP, not `/admin`.
 - `saveToJWT: true` puts the role in the token, so access checks do not query the database.
 - Field-level access on `role` prevents editors from promoting themselves.
 - When the Users collection is created together with this hook (a project with no users yet), the first-user registration screen bypasses collection access and the hook makes that user an admin. A project that already has users must follow "Projects that already have users" below.
@@ -174,7 +176,7 @@ Keep this order. Adding the access block before the backfill leaves no user able
 1. Every collection and global declares all of `create`, `read`, `update`, `delete` explicitly. Never rely on defaults. Payload's `defaultAccess` is `Boolean(user)` ([Access Control](https://payloadcms.com/docs/access-control/overview)): any authenticated principal, including a `payload-mcp-api-keys` document on REST, passes. Setting only `read` does not close the other operations.
 2. Public forms never get `create: anyone` on a collection when a server action can create the document with the Local API. Keep `create` restricted and let the server action write after validation.
 3. Hide technical collections from the sidebar for non-admins: `admin: { hidden: ({ user }) => user?.role !== 'admin' }`.
-4. In server code that runs for a visitor or a logged-in user, pass `overrideAccess: false` and `user` to the Local API **for reads and for writes on behalf of an authenticated user**. A validated public write is the exception: a server action with no logged-in user validates the input, then calls `payload.create` with the Local API default (`overrideAccess: true`). Do not pass a visitor as `user` or force `overrideAccess: false` for that write, or a closed `create` rule rejects the lead form. This is the same rule as the Local API access section in `project-architecture`.
+4. In server code that runs for a visitor or a logged-in user, pass `overrideAccess: false` and `user` to the Local API **for reads and for writes on behalf of an authenticated user**. A validated public write is the exception: a server action with no logged-in user validates the input, then calls `payload.create` with an explicit `overrideAccess: true`. Do not pass a visitor as `user` or force `overrideAccess: false` for that write, or a closed `create` rule rejects the lead form. Always pass `overrideAccess` explicitly: Payload 3 defaults to `true`, but Payload 4 flips the default to respect access control, so relying on it would silently fail after a migration. This is the same rule as the Local API access section in `project-architecture`.
 
 ### Template `pages`, `posts`, and `categories`
 
@@ -287,6 +289,6 @@ csrf: [serverURL],
 - [ ] An editor cannot change their own role (verified by trying it in the admin)
 - [ ] Every collection and global declares all access functions, including `update` on `header`/`footer` and `create`/`update`/`delete` on `redirects`, `search`, and `forms`
 - [ ] `csrf`, `cors`, and `serverURL` include the production origin
-- [ ] `hasRole`, `hasRoleField`, `adminOrSelf`, `authenticated`, and `authenticatedOrPublished` all reject `user.collection !== 'users'`
+- [ ] `hasRole`, `hasRoleField`, `adminOrSelf`, `authenticated`, `authenticatedOrPublished`, and `Users.access.admin` all reject `user.collection !== 'users'`; a `payload-mcp-api-keys` principal fails the admin check while an `admin`, `editor`, or `sales` `users` principal passes
 - [ ] With a `payload-mcp` API key, `GET /api/users/1` and a `PATCH` to a services document both return 403
 - [ ] With that same key, `POST /api/globals/header`, `POST /api/globals/footer`, `POST /api/redirects`, `DELETE /api/search/<id>`, and `PATCH /api/forms/<id>` all return 403

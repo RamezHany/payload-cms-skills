@@ -9,6 +9,8 @@
 
 # Payload CMS Skills
 
+**What it is and who it's for:** Payload CMS Skills is a free, MIT-licensed library of 20 Agent Skills for developers and teams who use Cursor, Claude Code, Codex, OpenCode, Gemini CLI, or another agent that reads `SKILL.md` files to build Payload CMS 3 and Next.js websites. Created by [Ramez Hany](https://ramez-hany.com).
+
 Agent Skills that make coding agents build **Payload CMS 3 + Next.js** websites the same way every time: started from the official template, with working live preview and saves, uploads that go straight from the browser, and guardrails for unattended runs.
 
 The skills follow the open [Agent Skills](https://agentskills.io) format. They work in Cursor, Claude Code, Codex, OpenCode, Gemini CLI, and any other agent that reads `SKILL.md` files, regardless of which model runs them.
@@ -25,6 +27,37 @@ Generic agents building Payload sites tend to:
 - loop for hours in unattended mode, rerun the same failing command, and write throwaway scripts that wander the machine
 
 Each skill here is a short, ordered procedure with explicit file paths, verified snippets, decision tables, and a "Done when" checklist. Agents load only the skills a task needs, which keeps token use low.
+
+## Frequently asked questions
+
+**What is Payload CMS Skills?**
+
+A free, MIT-licensed library of 20 Agent Skills that give coding agents ordered procedures for building Payload CMS 3 and Next.js websites.
+
+**Who is it for?**
+
+Developers and teams using Cursor, Claude Code, Codex, OpenCode, Gemini CLI, or another agent that reads `SKILL.md` files.
+
+**How do I install one skill?**
+
+Run `npx skills add RamezHany/payload-cms-skills --skill payload-live-preview` from the website project.
+
+**Does it support Payload 4?**
+
+Not yet. All skills stay on Payload 3.x until Payload 4 is stable and the migration work is done.
+
+**How much does it cost?**
+
+The library is free and MIT-licensed.
+
+## How it compares
+
+| Approach | What you get | Trade-off |
+| --- | --- | --- |
+| Starting from scratch | Full freedom over every file | Agents drift from Payload conventions; live preview, drafts, and cache rules must be reinvented |
+| Official Payload skill alone | The complete Payload API reference | No phased stack decisions, free-tier limits, or unattended-run guardrails |
+| Other skill packs | Broad framework guidance | Not pinned to verified Payload 3 + Next.js snippets with a save-and-persist test gate |
+| Payload CMS Skills | 20 ordered skills, exact pins, and Done-when checks | Scoped to Payload 3 + Next.js + Turso on Vercel Hobby |
 
 ## Install
 
@@ -116,7 +149,7 @@ These skills sit on top of the **official Payload skill**, which covers the full
 | Forms | React Hook Form + Zod |
 | Payments | Paymob, Stripe, PayPal, Tap (Kashier and Fawry are not verified) |
 
-Exact verified versions live in [versions.json](versions.json). A weekly workflow opens an issue when upstream versions drift.
+Exact verified versions live in [versions.json](versions.json) for contributors. A `skills` CLI install does not copy that file into your project: the same pins ship with `agent-guardrails` as `references/versions.md`, and skills that install optional packages inline their exact `package@x.y.z`. A weekly workflow opens an issue when upstream versions drift.
 
 ## Mixing models
 

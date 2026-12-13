@@ -61,11 +61,10 @@ export const getRecentPosts = (locale: AppLocale) =>
 
 ## Shared helper
 
-`src/utilities/revalidation.ts`:
+`src/utilities/revalidation.ts`. This module is imported by collection and global hooks that `payload.config.ts` loads, so it runs in plain Node during `payload generate:types`, `payload generate:importmap`, migrations, and seeding. Do **not** start it with `import 'server-only'`: that package throws outside the React Server condition. Use `import type` for type-only imports and leave a comment stating why the file is plain-Node safe.
 
 ```ts
-import 'server-only'
-
+// Plain Node: imported from payload.config.ts through hooks. No `server-only` import here.
 import { revalidatePath, revalidateTag } from 'next/cache'
 import type { Payload } from 'payload'
 
@@ -337,7 +336,7 @@ Run batch work inside a Payload endpoint or route handler so the final `applyRev
 
 ## Invalidation map
 
-Add this table to `PROJECT.md` and keep it current. Writes per save is the number of paths revalidated (each regenerates once on its next visit), counted across locales.
+Add this table to `PROJECT.md` and keep it current. Writes per save is the number of paths revalidated (each regenerates once on its next visit), counted across locales. The `Locales:` line below is an example for a bilingual project; use exactly the codes listed under `## Languages` in your own `PROJECT.md`.
 
 ```markdown
 ## Invalidation map

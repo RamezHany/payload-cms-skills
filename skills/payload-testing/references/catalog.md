@@ -8,7 +8,7 @@ Shared rules:
 - E2E URLs stay absolute (`http://localhost:3000/...`), matching the template. The template config has no `baseURL`.
 - Admin labels in these specs assume the English admin language. Do not run them under a different admin language.
 - Build documents with the required fields from that collection's config. Draft creates skip required-field validation; publish does not.
-- Local API checks that act as a user pass `overrideAccess: false` and that `user`. The default (`overrideAccess: true`) skips access control and proves nothing.
+- Local API checks that act as a user pass `overrideAccess: false` and that `user`. An explicit `overrideAccess: true` skips access control and proves nothing; always pass the flag rather than relying on the Payload 3 default, because Payload 4 flips it to respect access control.
 
 ## Save and persist
 
@@ -91,7 +91,7 @@ For each collection the project actually registers, assert the cells below. Skip
 
 When `payload-mcp` is enabled, create a `users` row with `role: 'mcp-agent'` (after the admin/editor/sales fixtures). With `overrideAccess: false` and that user, assert create and update succeed on `pages`, `posts`, and `legal-pages`; delete on those three is denied; create on `categories` and `leads` is denied; `leads` read is denied.
 
-Also add a principal that is not from `users`: build `req.user` as a `payload-mcp-api-keys` document (`collection: 'payload-mcp-api-keys'`, numeric `id` that matches an existing user id, no `role`). Call Local API `findByID` on `users` and `update` on `services` with `overrideAccess: false` and that user. Both must reject. Also call Local API `updateGlobal` on `header` and `footer`, `create` on `redirects`, `update` on `forms`, and `delete` on `search` with the same principal; every call must reject. Do not treat a successful MCP `tools/call` as proof for this case: MCP runs as the key owner; REST authenticates as the key document.
+Also add a principal that is not from `users`: build `req.user` as a `payload-mcp-api-keys` document (`collection: 'payload-mcp-api-keys'`, numeric `id` that matches an existing user id, no `role`). Call Local API `findByID` on `users` and `update` on `services` with `overrideAccess: false` and that user. Both must reject. Also call Local API `updateGlobal` on `header` and `footer`, `create` on `redirects`, `update` on `forms`, and `delete` on `search` with the same principal; every call must reject. Evaluate `Users.access.admin` with that principal (`{ req: { user: keyPrincipal } }`) and assert it returns `false`; the same call with an `admin`, `editor`, or `sales` `users` principal returns `true`. Do not treat a successful MCP `tools/call` as proof for this case: MCP runs as the key owner; REST authenticates as the key document.
 
 Use draft documents for create, update, and delete checks so required publish fields do not hide an access bug. Use one published post and one draft post for the anonymous `find` check.
 

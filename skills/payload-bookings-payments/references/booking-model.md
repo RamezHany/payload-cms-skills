@@ -101,7 +101,7 @@ Add the three hold fields with this shape:
 },
 ```
 
-The hold route writes these with `getPayloadClient()` and the default `overrideAccess: true`, so field access does not block server writes. A `where` on `idempotencyKey` or `ipHash` needs the field to exist in the schema; otherwise Payload fails the query, and a create silently drops the value.
+The hold route writes these with `getPayloadClient()` and an explicit `overrideAccess: true`, so field access does not block server writes. A `where` on `idempotencyKey` or `ipHash` needs the field to exist in the schema; otherwise Payload fails the query, and a create silently drops the value.
 
 `GET /api/bookings/status?token=` authenticates with `publicToken` alone, so keep it secret. Never send it to a gateway or to Google, including in the return URL: gateways store that URL in dashboards and logs. Use `providerReference` for Stripe `client_reference_id`, PayPal `custom_id`/`invoice_id`, Paymob `special_reference`, Tap `reference.transaction`, and the Google conference `requestId`. Kashier and Fawry are not verified and cannot be enabled; their field names are recorded in their reference files for a future verification only. In the generated project, `publicToken` appears only in the hold route's cookie setter and the status handler, never in a URL handed to a gateway.
 
@@ -116,11 +116,11 @@ access: {
 },
 ```
 
-Field `update` access is `hasRoleField('admin')` on `status`, `amountMinor`, `currency`, `provider`, `providerRef`, `publicToken`, `providerReference`, `slotKey`, `holdExpiresAt`, `startsAt`, `endsAt`, `calendarEventId`, and `meetUrl`. `ipHash`, `idempotencyKey`, and `redirectUrl` use `hasRoleField('admin')` for read and `() => false` for update; the hold route writes them with the default `overrideAccess: true`. Sales can change `notes` in the admin and cannot mark a booking paid. Cancellation is an admin action in this skill: set `status` to `cancelled` and move `slotKey` to `expired:${id}` in the same update so the unique key is free. Do not refund inside that update.
+Field `update` access is `hasRoleField('admin')` on `status`, `amountMinor`, `currency`, `provider`, `providerRef`, `publicToken`, `providerReference`, `slotKey`, `holdExpiresAt`, `startsAt`, `endsAt`, `calendarEventId`, and `meetUrl`. `ipHash`, `idempotencyKey`, and `redirectUrl` use `hasRoleField('admin')` for read and `() => false` for update; the hold route writes them with an explicit `overrideAccess: true`. Sales can change `notes` in the admin and cannot mark a booking paid. Cancellation is an admin action in this skill: set `status` to `cancelled` and move `slotKey` to `expired:${id}` in the same update so the unique key is free. Do not refund inside that update.
 
 Do not add an `afterChange` revalidation hook. This collection regenerates no routes.
 
-Server writes use `getPayloadClient()` and the default `overrideAccess: true`. Pass `depth: 0` on the hold and webhook writes.
+Server writes use `getPayloadClient()` and an explicit `overrideAccess: true`. Pass `depth: 0` on the hold and webhook writes.
 
 ## payment-events
 
@@ -234,7 +234,7 @@ Stripe, checked against the Supported currencies page on 2026-11-20: amounts are
 
 ## Compare-and-set
 
-Do **not** use Local API `payload.update({ where })` for compare-and-set. That path finds matching ids first and then updates each id; two concurrent writers can both see one match. Use the database adapter's atomic `updateOne` instead (Payload 3.94.2 `@payloadcms/db-sqlite` / drizzle `updateOne` with `options.atomic: true`). It runs one `UPDATE … WHERE … RETURNING` on the main table. Success is a returned document; no match returns `null`.
+Do **not** use Local API `payload.update({ where })` for compare-and-set. That path finds matching ids first and then updates each id; two concurrent writers can both see one match. Use the database adapter's atomic `updateOne` instead (the pinned `@payloadcms/db-sqlite` / drizzle `updateOne` with `options.atomic: true`). It runs one `UPDATE … WHERE … RETURNING` on the main table. Success is a returned document; no match returns `null`.
 
 ```ts
 const updated = await payload.db.updateOne({

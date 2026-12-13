@@ -20,7 +20,7 @@ jobs:
           node-version: 22
       - id: report
         run: node scripts/check-upstream.mjs
-      - name: Open or update the drift issue
+      - name: Open or update the major/minor drift issue
         if: steps.report.outputs.drift == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,4 +35,21 @@ jobs:
             gh issue comment "$existing" --body-file upstream-report.md
           else
             gh issue create --title "$title" --body-file upstream-report.md
+          fi
+
+      - name: Track patch drift and failed lookups
+        if: steps.report.outputs.drift != 'true' && (steps.report.outputs.patches == 'true' || steps.report.outputs.errors == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream patch drift: review pins and failed lookups"
+          # One lower-priority issue is kept current instead of a weekly comment.
+          # Patch releases and failed lookups never trigger the P1 drift gate.
+          { echo '<!-- weekly-upstream-patch-report -->'; cat upstream-report.md; } > patch-report.md
+          existing=$(gh issue list --state all --search "\"$title\" in:title" --json number --jq 'sort_by(.number) | last | .number // empty')
+          if [ -n "$existing" ]; then
+            gh issue reopen "$existing" >/dev/null 2>&1 || true
+            gh issue edit "$existing" --body-file patch-report.md
+          else
+            gh issue create --title "$title" --body-file patch-report.md
           fi

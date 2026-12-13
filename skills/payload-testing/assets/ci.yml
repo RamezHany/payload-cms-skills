@@ -27,11 +27,11 @@ jobs:
       DATABASE_URL: file:./.data/ci.db
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -49,6 +49,8 @@ jobs:
             echo "$name=$value" >> "$GITHUB_ENV"
           done
 
+      # Keep these before lint/build: they run the config in plain Node and
+      # catch a `server-only` import in any config-reachable module.
       - name: Generate Payload types
         run: pnpm generate:types
 
@@ -72,7 +74,7 @@ jobs:
 
       - name: Upload test report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |

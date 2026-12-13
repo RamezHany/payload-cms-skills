@@ -1,0 +1,52 @@
+name: Repository or tooling report
+description: A defect in the Pages site, CI workflows, scripts, issue/PR tooling, or release metadata.
+title: "Tooling: <area> - <short summary>"
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Pick the one area that best fits the report.
+      options:
+        - pages
+        - CI
+        - scripts
+        - release
+        - docs
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL or workflow run
+      description: Pages URL, workflow run link, script name, or file path.
+      placeholder: https://ramezhany.github.io/payload-cms-skills/
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact command, viewport, or workflow event when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: input
+    id: viewport
+    attributes:
+      label: Browser and viewport
+      description: Required for Pages layout or accessibility reports; otherwise write "not applicable".
+      placeholder: Chromium 128, 360x640
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Error output, HTTP status, or a description of what happened.
+    validations:
+      required: true

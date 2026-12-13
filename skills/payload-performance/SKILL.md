@@ -71,7 +71,7 @@ Most latency on Vercel + Turso comes from the distance between the function and 
 2. Heavy client libraries (3D, maps, rich animation timelines, charts) load with `next/dynamic` inside a client component, and only when visible or on interaction.
 3. Import specific modules, never whole libraries (`import { motion } from 'motion/react'`, not a full bundle).
 4. One library per job: one animation library, one icon set, one date library.
-5. Never ship the Payload Local API, `payload-types` runtime values, or server SDKs (`stripe`, `googleapis`) to the client. Server-only modules start with `import 'server-only'`.
+5. Never ship the Payload Local API, `payload-types` runtime values, or server SDKs (`stripe`, `googleapis`) to the client. Start a module with `import 'server-only'` only when the Next.js app graph is its only importer. Any module reachable from `payload.config.ts` — including revalidation helpers and hooks — must stay plain-Node safe: use `import type` for types and no `server-only` import, or `generate:types`, `generate:importmap`, migrations, and seeding fail in CI.
 
 ## Step 6: CSS and fonts
 
@@ -111,5 +111,6 @@ Most latency on Vercel + Turso comes from the distance between the function and 
 - [ ] No single-argument `revalidateTag` calls remain (search the codebase for `revalidateTag(`)
 - [ ] Function region matches the Turso region
 - [ ] Lighthouse mobile Performance is 90 or higher on the home page and a post page
+- [ ] No module reachable from `payload.config.ts` contains `import 'server-only'`; `pnpm generate:types` and `pnpm generate:importmap` run from a clean checkout before `pnpm build`
 - [ ] No server-only package appears in client bundles
 - [ ] With a fresh browser profile and no consent choice, the network log shows no request to `googletagmanager.com` or `google-analytics.com` (skip only when `PROJECT.md` records no consent requirement)

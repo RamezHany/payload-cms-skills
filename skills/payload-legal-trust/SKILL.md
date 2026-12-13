@@ -46,7 +46,7 @@ Prefill a row only for a provider `PROJECT.md` enables. Open the privacy or DPA 
 
 ## Step 4: Cookie consent
 
-`vanilla-cookieconsent` 3.3.0. Client component `src/components/ConsentBanner.tsx`, mounted once in `src/app/(frontend)/[locale]/layout.tsx`. Categories: `necessary` (read-only), `analytics`, `marketing`. Copy and the Consent Mode wiring: [references/consent.md](references/consent.md).
+`vanilla-cookieconsent` 3.3.1. Client component `src/components/ConsentBanner.tsx`, mounted once in `src/app/(frontend)/[locale]/layout.tsx`. Categories: `necessary` (read-only), `analytics`, `marketing`. Copy and the Consent Mode wiring: [references/consent.md](references/consent.md).
 
 Texts come from the `consent-settings` global, localized. That global renders in the layout, so its hook expires `global_consent-settings` with the justification comment in the reference.
 
@@ -76,7 +76,7 @@ The footer's bottom row also carries one quiet signature line next to the copyri
 
 ## Invalidation map
 
-Use the `PROJECT.md` cell form from the `payload-testing` skill, under the single line `Locales: en, ar`. `/llms.txt` is included because the `payload-seo-geo` skill lists published legal pages there. Add `/llms-full.txt` only when that route exists. The legal-pages fixture slug is `trace-legal`.
+Use the `PROJECT.md` cell form from the `payload-testing` skill, under a single `Locales:` line that lists only the codes from `## Languages`. `/llms.txt` is included because the `payload-seo-geo` skill lists published legal pages there. Add `/llms-full.txt` only when that route exists. The legal-pages fixture slug is `trace-legal`.
 
 | Collection or global | Trigger | Paths | Tags | Writes per save |
 | --- | --- | --- | --- | --- |

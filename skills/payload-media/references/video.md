@@ -119,10 +119,11 @@ export function YouTubeVideo({ url, title }: { url: string; title: string }) {
 }
 ```
 
-Vimeo: render the poster image with a play button; on click, replace it with `<iframe src="https://player.vimeo.com/video/<id>?autoplay=1&dnt=1" allow="autoplay; fullscreen; picture-in-picture" />`. Get the poster from Vimeo's oEmbed endpoint on the server (`https://vimeo.com/api/oembed.json?url=<video url>`) and cache it with the page.
+Vimeo: render the poster image with a play button; on click, replace it with `<iframe src="https://player.vimeo.com/video/<id>?autoplay=1&dnt=1" title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />`. `title` is the video's title, the same prop the YouTube path passes to `LiteYouTubeEmbed`. Get the poster from Vimeo's oEmbed endpoint on the server (`https://vimeo.com/api/oembed.json?url=<video url>`) and cache it with the page.
 
 ## Rules
 
 - Never autoplay with sound. Autoplaying background loops must be `muted`, `playsInline`, `loop`, and paused when `prefers-reduced-motion` is set.
 - Always set an aspect ratio so the layout does not shift when the player loads.
 - Captions: Mux supports auto-generated captions; enable them for accessibility when the plan allows.
+- Every player iframe needs a non-empty `title` that names the video (WCAG H64; axe `frame-title`). The YouTube and Vimeo paths both pass `title`, and the Mux player sets its accessible name from the same prop.

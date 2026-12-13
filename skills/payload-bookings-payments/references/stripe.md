@@ -1,6 +1,6 @@
 # Stripe
 
-Sources checked: [Create a Checkout Session](https://docs.stripe.com/api/checkout/sessions/create), [Supported currencies](https://docs.stripe.com/currencies), and [webhook signature verification](https://docs.stripe.com/webhooks). Package `stripe` at the version in `versions.json`. Server-only. Never import it from a client component.
+Sources checked: [Create a Checkout Session](https://docs.stripe.com/api/checkout/sessions/create), [Supported currencies](https://docs.stripe.com/currencies), and [webhook signature verification](https://docs.stripe.com/webhooks). Package `stripe` at the exact pin `stripe@23.3.0` (also in the pin table shipped with `agent-guardrails`). Server-only. Never import it from a client component.
 
 ## Credentials
 
@@ -16,7 +16,7 @@ Test cards are the ones on Stripe's testing page (`https://docs.stripe.com/testi
 import Stripe from 'stripe'
 
 // Pin the API version that matches the stripe package in versions.json so an
-// SDK bump cannot change the event shape. Verified against stripe 23.2.0.
+// SDK bump cannot change the event shape. Verified against stripe 23.3.0.
 // Build the client only when Stripe is called: a module-level `new Stripe(...)`
 // or key check would crash every route that imports the provider resolver on a
 // site that enables only Paymob, PayPal, or Tap.
@@ -54,7 +54,7 @@ const session = await stripeClient.checkout.sessions.create({
 })
 ```
 
-`providers/stripe.ts` exports the provider object as `stripe` (that name is required by `provider-interface.md`), so name the SDK instance `stripeClient`; two `stripe` identifiers in one file are TS2451. Call `getStripeClient()` inside `createCheckout` and inside `verifyWebhook`, never at module level. An import-time key check would break Paymob-only, PayPal-only, and Tap-only sites because `get-provider.ts` imports every provider file. Throw only when Stripe is actually called; `|| ''` builds a client that only fails later with an opaque 401. Pin `apiVersion` to the value matching the `stripe` version in `versions.json` so an SDK bump cannot change the event shape.
+`providers/stripe.ts` exports the provider object as `stripe` (that name is required by `provider-interface.md`), so name the SDK instance `stripeClient`; two `stripe` identifiers in one file are TS2451. Call `getStripeClient()` inside `createCheckout` and inside `verifyWebhook`, never at module level. An import-time key check would break Paymob-only, PayPal-only, and Tap-only sites because `get-provider.ts` imports every provider file. Throw only when Stripe is actually called; `|| ''` builds a client that only fails later with an opaque 401. Pin `apiVersion` to the value matching the exact `stripe` pin (23.3.0) so an SDK bump cannot change the event shape.
 
 `expires_at` is a Unix timestamp in seconds. Stripe rejects a value under 30 minutes or over 24 hours from creation. The default when omitted is 24 hours, which is too long for a slot. The route computes one `expiresAt` before the create (floor 31 minutes), stores `holdExpiresAt` as `expiresAt * 1000`, and passes that instant to `createCheckout`; derive `expires_at` from `booking.holdExpiresAt` so both are the same instant and never call `Date.now()` inside the provider.
 

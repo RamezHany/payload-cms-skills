@@ -90,7 +90,7 @@ Source: https://developers.google.com/workspace/drive/api/guides/about-shareddri
 
 ## Step 5: Search Console
 
-Install `@googleapis/searchconsole` at the version in `versions.json`. The client is `searchconsole({ version: 'v1', auth })`.
+Install `pnpm add @googleapis/searchconsole@11.1.0` (exact pin, also in the pin table shipped with `agent-guardrails`). The client is `searchconsole({ version: 'v1', auth })`.
 
 Query with `searchanalytics.query` (`siteUrl`, `requestBody.startDate`, `endDate`, `dimensions`, `rowLimit`). Submit with `sitemaps.submit` (`siteUrl`, `feedpath`). `siteUrl` is the property exactly as Search Console shows it (`https://example.com/` or `sc-domain:example.com`). Dates are `YYYY-MM-DD` in Pacific Time. Data lags by a few days. A widget reads the top 10 queries for the last 28 days and nothing else.
 
@@ -98,7 +98,9 @@ Call this from a server component. Do not ship the Google client to the browser.
 
 ## Step 6: Turnstile
 
-Install `@marsidev/react-turnstile` (pinned in `versions.json`). The widget prop is `siteKey`. Pass `options.action` of `lead_submit` for the lead form (letters, digits, underscore); other forms use their own action, for example `booking_hold` in `payload-bookings-payments`, and the server passes that same value as `expectedAction`. Verify on the server with `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` and JSON `{ secret, response, remoteip }`. Tokens last 300 seconds and are single-use. Check `hostname` and `action` in production. Test keys omit `action` and return hostname `example.com`, so skip those two checks when the secret is a documented test secret and `VERCEL_ENV` is not `production`. Call `assertTurnstileKeysForBuild()` from the turnstile reference during the production build.
+Install with `pnpm add @marsidev/react-turnstile@1.7.0` (exact pin, also in the pin table shipped with `agent-guardrails`).
+
+The widget prop is `siteKey`. Pass `options.action` of `lead_submit` for the lead form (letters, digits, underscore); other forms use their own action, for example `booking_hold` in `payload-bookings-payments`, and the server passes that same value as `expectedAction`. Verify on the server with `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` and JSON `{ secret, response, remoteip }`. Tokens last 300 seconds and are single-use. Check `hostname` and `action` in production. Test keys omit `action` and return hostname `example.com`, so skip those two checks when the secret is a documented test secret and `VERCEL_ENV` is not `production`. Call `assertTurnstileKeysForBuild()` from `src/lib/turnstile-build-checks.ts` during the production build, importing it into `next.config.ts` from that module only. That module has no `server-only` import; `next.config.ts` runs in plain Node, so importing the server-only `src/lib/turnstile.ts` there breaks the build.
 
 Local keys, from https://developers.cloudflare.com/turnstile/troubleshooting/testing/ :
 

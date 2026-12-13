@@ -107,7 +107,7 @@ Canonical tree for a localized site with a blog, booking, and payments. Remove f
 │   │   ├── getURL.ts
 │   │   ├── generatePreviewPath.ts
 │   │   ├── getCachedDocument.ts
-│   │   └── revalidation.ts        tags, localized paths, applyRevalidation (server-only)
+│   │   └── revalidation.ts        tags, localized paths, applyRevalidation (plain Node: imported by config hooks)
 │   ├── payload.config.ts
 │   ├── payload-types.ts           generated; never edit
 │   └── proxy.ts

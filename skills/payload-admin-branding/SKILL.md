@@ -24,7 +24,9 @@ Keep the token structure intact per project; swap only the brand palette (`--bra
 
 ## Theme token system (Light & Dark parity)
 
-`admin.theme` is `'all'` by default (each user chooses). `custom.scss` defines every token under `:root`, `[data-theme='light']`, `html[data-theme='light']`, `[data-theme='dark']`, and `html[data-theme='dark']`. Change all 21 `--theme-elevation-*` steps together for each theme; partial overrides produce unreadable contrast. Verify text contrast of at least 4.5:1 on nav, buttons, and cards in both themes.
+`admin.theme` is `'all'` by default (each user chooses). `custom.scss` defines every token under `:root`, `[data-theme='light']`, `html[data-theme='light']`, `[data-theme='dark']`, and `html[data-theme='dark']`. Change all 21 `--theme-elevation-*` steps together for each theme; partial overrides produce unreadable contrast. Verify text contrast of at least 4.5:1 on nav, buttons, and cards in both themes. The shipped light `--sidebar-text-muted` and the matching `--theme-elevation-300` are `#526f7f` (5.33:1 on the white sidebar, 5.07:1 on the card); do not darken them back to `#5c7f8e`, which fails 4.5:1. Keep dark-theme values as shipped.
+
+The mobile drawer at 1024px or less is anchored with `inset-inline-start` and hidden with a direction-aware transform: `translateX(-100%)` in LTR and `translateX(100%)` in RTL. A single physical `translateX(-100%)` leaves an RTL drawer visible over the content. Use logical border radii on the active indicator so the rounded edge follows the text direction.
 
 The scale: `--theme-elevation-0` outer cards, `-50` inset sub-cards/chips/zebra rows, `-100` table headers/hover, `-150` 1px borders, `-200` interactive borders, `-250`/`-300` muted, `-400`/`-500` secondary text, `-800`/`-1000` high-emphasis ink. Both theme blocks define all 21 steps from `0` to `1000` in increments of `50`; the steps these assets do not use are still paired, so stock Payload components that use them keep the same palette. Sidebar tokens (`--sidebar-bg`, `--sidebar-border`, `--sidebar-text`, `--sidebar-text-muted`, `--sidebar-hover-bg`, `--sidebar-active-bg`, `--sidebar-active-color`, `--sidebar-card-bg`) drive the rail.
 
@@ -84,7 +86,7 @@ The default modern UI uses tiers 1 to 3. Do not replace list or edit views unles
 
 1. Put `logo.svg` and `icon.svg` in `public/brand/`; create `Logo.tsx` / `Icon.tsx` Server Components (plain `<img>` with `width`, `height`, `alt`); register under `admin.components.graphics` and `admin.meta`; run `pnpm generate:importmap`.
 2. Copy `assets/custom.scss` to `src/app/(payload)/custom.scss`; replace the `--brand-*` palette at the top with `PROJECT.md` values; keep the full elevation scale for both themes.
-3. Copy `assets/AdminSidebar.tsx` and `assets/AdminSidebarClient.tsx` into `src/components/admin/`; register the server file as `admin.components.Nav`; add `lucide-react@1.86.0` (the pin in `versions.json`); run `pnpm generate:importmap`.
+3. Copy `assets/AdminSidebar.tsx` and `assets/AdminSidebarClient.tsx` into `src/components/admin/`; register the server file as `admin.components.Nav`; add `lucide-react@1.91.0` (the pin in `versions.json`); run `pnpm generate:importmap`.
 4. Copy the dashboard patterns from `assets/DashboardCards.tsx`; register the dashboard component as `admin.components.views.dashboard.Component`; run `pnpm generate:importmap`.
 5. Group collections with `admin.group` (`Content`, `Leads & Bookings`, `Media`, `Settings`), hide technical collections from non-admins with `admin.hidden: ({ user }) => user?.role !== 'admin'`, and order collections in `buildConfig` by editor frequency.
 6. Self-host the brand font (`woff2` in `public/fonts/`, `@font-face` in `custom.scss`, `--font-body` with a system fallback). Include an Arabic-glyph font for Arabic admin users.
@@ -103,6 +105,6 @@ Payload 3 wraps its own styles in the `payload-default` cascade layer, so unlaye
 - [ ] `custom.scss` sets the full Light/Dark token set, with all 21 `--theme-elevation-*` steps from `0` to `1000` in both theme blocks, plus the brand font, radius, login wrap, `.table`, buttons, and collapsible sidebar BEM styles without `!important`
 - [ ] `AdminSidebar.tsx` / `AdminSidebarClient.tsx` are registered as `admin.components.Nav`, `pnpm generate:importmap` passes, and `pnpm tsc --noEmit` passes with no sidebar prop or label errors
 - [ ] Dashboard KPI/section/sub-card/chip patterns are registered as `admin.components.views.dashboard.Component`
-- [ ] Every admin screen (login, dashboard, list, edit, live preview, account) is readable in Light and Dark with contrast of at least 4.5:1
-- [ ] Desktop grid collapse (at least 1025px) works with the state persisted; on a viewport at most 1024px, Payload's hamburger opens the drawer, a nav link closes it, and a route change closes it
+- [ ] Every admin screen (login, dashboard, list, edit, live preview, account) is readable in Light and Dark with contrast of at least 4.5:1, including the group titles, inactive nav labels and icons, role labels, and logout link on the sidebar, card, and hover surfaces
+- [ ] Desktop grid collapse (at least 1025px) works with the state persisted; on a viewport at most 1024px, Payload's hamburger opens the drawer, a nav link closes it, and a route change closes it. With Arabic admin language (RTL), the closed drawer is fully off-screen on the right and opens from the right; no content is obscured in either direction
 - [ ] No list or edit view is replaced unless `PROJECT.md` requires it

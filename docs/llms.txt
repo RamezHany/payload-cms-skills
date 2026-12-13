@@ -1,0 +1,10 @@
+# Payload CMS Skills
+
+> Free, MIT-licensed Agent Skills that make coding agents build Payload CMS 3 and Next.js websites the same way every time. Maintained by Ramez Hany.
+
+This is a library of 20 short, ordered procedures for coding agents that read `SKILL.md` files. It covers the phased build of a Payload CMS 3 + Next.js site on a free-tier-first stack: official template bootstrap, roles, localization, live preview, direct browser uploads, SEO, forms, bookings, MCP, caching, tests, and Vercel deployment. Every snippet is verified against the exact package pins in `versions.json`; skills stay on Payload 3.x until Payload 4 is stable. Install the whole library or one skill with the `skills` CLI. Start with `payload-project-kickoff`, which reads the brief from `PROJECT.md` and routes each phase to the right skill.
+
+- [Install paths per agent](https://ramezhany.github.io/payload-cms-skills/INSTALL.md)
+- [Skill index and phases](https://ramezhany.github.io/payload-cms-skills/)
+- [Repository and source](https://github.com/RamezHany/payload-cms-skills)
+- [Author: Ramez Hany](https://ramez-hany.com)
