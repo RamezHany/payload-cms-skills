@@ -55,7 +55,7 @@ Follow [references/storage-r2-s3.md](references/storage-r2-s3.md). It includes t
 
 Start from the template's `src/collections/Media.ts` and apply these rules:
 
-1. `alt` is a required, localized text field. Editors must describe every image.
+1. `alt` is a localized text field that is **not** required. Add `admin.description: 'Leave empty for decorative images.'`. Payload's `required` validator rejects an empty string, so a required `alt` makes the decorative rule impossible. A non-decorative image with no alt is still an authoring error: the frontend emits `alt=""` only for decorative images, and a reviewer must check that informative images have a description.
 2. Remove `imageSizes` and set `crop: false`. Responsive sizes come from Cloudinary transformations or the image loader in Step 5, which keeps saves fast and inside function time limits.
 3. Keep `focalPoint: true`; use `focalX` and `focalY` for `object-position` on the frontend.
 4. Restrict `mimeTypes` to what the site uses, for example `['image/*', 'application/pdf']`.
@@ -75,7 +75,14 @@ import { revalidateMediaReferences } from '@/collections/Media/hooks/revalidateM
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  fields: [{ name: 'alt', type: 'text', required: true, localized: true }],
+  fields: [
+    {
+      name: 'alt',
+      type: 'text',
+      localized: true,
+      admin: { description: 'Leave empty for decorative images.' },
+    },
+  ],
   // Top-level keys
   access: {
     read: () => true,
@@ -156,7 +163,7 @@ Rules:
 
 1. The largest above-the-fold image gets `preload` (Next.js 16 deprecated `priority` in its favor). Every other image lazy-loads (the default).
 2. Always pass `sizes`, for example `sizes="(min-width: 1024px) 50vw, 100vw"`.
-3. Use the `alt` field from the media document. Decorative images get `alt=""`.
+3. Use the `alt` field from the media document. When `alt` is empty, emit `alt=""` so the image is skipped by screen readers. Never substitute the filename or the media title as alt text. An informative image with an empty `alt` is a content defect, not a decorative one.
 
 ## Step 6: Video
 
@@ -199,6 +206,8 @@ R2 variables are listed in the R2 reference.
 - [ ] The media document reloads with its URL after a page refresh
 - [ ] Uploading a new file produces no `revalidate` log line
 - [ ] Frontend images use `next/image` with `sizes` and the configured loader
+- [ ] A decorative image saves with an empty `alt` and renders `alt=""`; an informative image without alt text is caught in review
+- [ ] Every video iframe has a non-empty `title` matching the video (including the Vimeo facade)
 - [ ] Video plays through the chosen provider without loading the player before interaction
 - [ ] A fresh `Media.ts` with these rules passes `pnpm generate:types`; the crop tool is gone and a `.zip` upload is rejected by `mimeTypes`
 - [ ] Uploading a Display-P3 JPEG confirms the ICC profile is dropped by the browser step (`exiftool -icc_profile:all` before and after), matching the documented limits
