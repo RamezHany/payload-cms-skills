@@ -132,6 +132,7 @@ PAYLOAD_MCP_ENABLED=
 - [ ] `curl -X POST -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"navItems":[]}' "$SITE/api/globals/header"` returns 403
 - [ ] `curl -X POST -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"navItems":[]}' "$SITE/api/globals/footer"` returns 403
 - [ ] `curl -X POST -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"from":"/x","to":{"type":"custom","url":"https://example.com"}}' "$SITE/api/redirects"` returns 403
+- [ ] `curl -X DELETE -H "Authorization: payload-mcp-api-keys API-Key <key>" "$SITE/api/search/<id>"` returns 403
 - [ ] `curl -X PATCH -H "Authorization: payload-mcp-api-keys API-Key <key>" -H "Content-Type: application/json" -d '{"title":"x"}' "$SITE/api/forms/<id>"` returns 403
 - [ ] Setting `PAYLOAD_MCP_ENABLED` to empty and restarting makes `POST /api/mcp` 404
 - [ ] The key is not in the website repository
