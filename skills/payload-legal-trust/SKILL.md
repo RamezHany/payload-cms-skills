@@ -46,7 +46,7 @@ Prefill a row only for a provider `PROJECT.md` enables. Open the privacy or DPA 
 
 ## Step 4: Cookie consent
 
-`vanilla-cookieconsent` 3.3.0. Client component `src/components/ConsentBanner.tsx`, mounted once in `src/app/(frontend)/[locale]/layout.tsx`. Categories: `necessary` (read-only), `analytics`, `marketing`. Copy and the Consent Mode wiring: [references/consent.md](references/consent.md).
+`vanilla-cookieconsent` 3.3.1. Client component `src/components/ConsentBanner.tsx`, mounted once in `src/app/(frontend)/[locale]/layout.tsx`. Categories: `necessary` (read-only), `analytics`, `marketing`. Copy and the Consent Mode wiring: [references/consent.md](references/consent.md).
 
 Texts come from the `consent-settings` global, localized. That global renders in the layout, so its hook expires `global_consent-settings` with the justification comment in the reference.
 

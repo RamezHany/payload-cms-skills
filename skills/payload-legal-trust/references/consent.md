@@ -1,6 +1,6 @@
 # Cookie consent
 
-Library: `vanilla-cookieconsent` 3.3.0 (already pinned). API checked against the project docs on 2026-11-20:
+Library: `vanilla-cookieconsent` 3.3.1 (already pinned). API checked against the project docs on 2026-11-20:
 
 - Configuration, including `mode`, `revision`, `respectGpc`, `categories`, `language.rtl`: [configuration reference](https://cookieconsent.orestbida.com/reference/configuration-reference.html)
 - `revision` `0` disables re-prompting; any other number asks again when it changes: [revision management](https://cookieconsent.orestbida.com/advanced/revision-management.html)
@@ -8,7 +8,7 @@ Library: `vanilla-cookieconsent` 3.3.0 (already pinned). API checked against the
 - Consent Mode example (`onFirstConsent`, `onConsent`, `onChange`, defaults denied): [Google consent mode](https://cookieconsent.orestbida.com/advanced/google-consent-mode.html)
 - The four v2 signals: [Set up consent mode](https://developers.google.com/tag-platform/security/guides/consent)
 
-Stylesheet path `vanilla-cookieconsent/dist/cookieconsent.css` is the file published in 3.3.0.
+Stylesheet path `vanilla-cookieconsent/dist/cookieconsent.css` is the file published in 3.3.1.
 
 ## consent-settings
 

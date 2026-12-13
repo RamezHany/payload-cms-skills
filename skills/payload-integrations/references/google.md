@@ -1,6 +1,6 @@
 # Google Sheets, Drive, and Search Console
 
-Install the exact pins: `pnpm add @googleapis/sheets@18.1.3 @googleapis/drive@27.1.0 @googleapis/searchconsole@11.0.1 google-auth-library@11.3.4`. These numbers are also in the pin table shipped with `agent-guardrails`.
+Install the exact pins: `pnpm add @googleapis/sheets@18.3.0 @googleapis/drive@27.1.0 @googleapis/searchconsole@11.1.0 google-auth-library@11.4.0`. These numbers are also in the pin table shipped with `agent-guardrails`.
 
 ## Auth
 
@@ -111,7 +111,7 @@ export function googleAuth(
 }
 ```
 
-`JWT` takes `email`, `key`, `scopes`, and an optional `subject` (`google-auth-library` 11.3.4). `OAuth2Client` takes the client id and secret, then `setCredentials({ refresh_token })`. Do not pass `keyFile`. The key file is not on the server.
+`JWT` takes `email`, `key`, `scopes`, and an optional `subject` (`google-auth-library` 11.4.0). `OAuth2Client` takes the client id and secret, then `setCredentials({ refresh_token })`. Do not pass `keyFile`. The key file is not on the server.
 
 Sheets, Drive, and Search Console call `googleAuth(scopes)`. Calendar calls `googleAuth(scopes, { calendar: true, subject })`. `subject` is the Workspace user to impersonate. The OAuth branch ignores it. A calendar override env var is used only when that calendar account is not the Sheets account. Leave the override empty to reuse the shared credential.
 
@@ -252,7 +252,7 @@ export async function submitSitemap(feedpath: string): Promise<void> {
 }
 ```
 
-`searchanalytics.query` and `sitemaps.submit` are the method names on `@googleapis/searchconsole` 11.0.1. `requestBody`, `siteUrl`, and `feedpath` match that package's types. `rowLimit` max is 25000; this widget asks for 10. Query dates are Pacific Time on Google's side; shifting the window back three days avoids an empty "today".
+`searchanalytics.query` and `sitemaps.submit` are the method names on `@googleapis/searchconsole` 11.1.0. `requestBody`, `siteUrl`, and `feedpath` match that package's types. `rowLimit` max is 25000; this widget asks for 10. Query dates are Pacific Time on Google's side; shifting the window back three days avoids an empty "today".
 
 The query widget uses `webmasters.readonly` only. Sitemap submit uses `webmasters`. Pass only that call's scope to `googleAuth`. For `oauth`, mint a refresh token with `webmasters.readonly` by default; add `webmasters` only when sitemap submit is enabled, or mint a separate token for submit. Do not reuse a Drive-scoped client for Search Console.
 
