@@ -54,6 +54,10 @@ npm test
 
 The validator checks frontmatter, name and folder match, description length, line limits, relative links, cross-skill name references, English-only content, scaffold pins, and reachable pin instructions. `npm test` runs the `node:test` suite for the validator, MCP server, and upstream checker. Both need Node.js 20 or later and have no dependencies.
 
+## Versions and support
+
+`package.json` and `CHANGELOG.md` carry a documentation version for the current state of `master`. Do not create Git tags or GitHub Releases; support covers the current `master` branch and the version in `package.json`, and a build is pinned by commit SHA. Keep `SECURITY.md` consistent with this boundary.
+
 ## Pull requests
 
 1. Open or reuse an issue that describes the problem.
