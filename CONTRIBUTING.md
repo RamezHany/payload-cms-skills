@@ -49,9 +49,10 @@ metadata:
 
 ```bash
 npm run validate
+npm test
 ```
 
-The validator checks frontmatter, name and folder match, description length, line limits, relative links, cross-skill name references, and English-only content. It needs Node.js 20 or later and has no dependencies.
+The validator checks frontmatter, name and folder match, description length, line limits, relative links, cross-skill name references, English-only content, scaffold pins, and reachable pin instructions. `npm test` runs the `node:test` suite for the validator, MCP server, and upstream checker. Both need Node.js 20 or later and have no dependencies.
 
 ## Pull requests
 

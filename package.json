@@ -15,6 +15,7 @@
   },
   "scripts": {
     "validate": "node scripts/validate-skills.mjs",
+    "test": "node --test",
     "check:upstream": "node scripts/check-upstream.mjs",
     "mcp": "node scripts/library-mcp.mjs"
   }
