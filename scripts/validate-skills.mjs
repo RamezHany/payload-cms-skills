@@ -256,11 +256,35 @@ function checkPinnedInstallCommands() {
   }
 }
 
+function checkPinReachability() {
+  // A skills-CLI install copies skill folders, not the repository-root
+  // versions.json. Any install instruction that defers to that file must
+  // either inline the exact pin or point at the pin table shipped inside a
+  // skill (which the validator checks exists here).
+  const DEFERRED = /(?:at the version|version recorded|versions recorded|pinned|pin) in `versions\.json`|`versions\.json` for/i
+  const SHIPPED_TABLE = /pin table shipped with `agent-guardrails`|`((?:references|assets)\/[A-Za-z0-9._/-]+)`/g
+  for (const file of walk(join(ROOT, 'skills'))) {
+    if (extname(file) !== '.md') continue
+    const dir = dirname(file)
+    readText(file).split('\n').forEach((line, index) => {
+      if (!DEFERRED.test(line)) return
+      if (/\d+\.\d+\.\d+/.test(line)) return
+      const paths = [...line.matchAll(SHIPPED_TABLE)]
+      if (paths.some((match) => match[1] && existsSync(join(dir, match[1])))) return
+      if (/pin table shipped with `agent-guardrails`/.test(line)) return
+      errors.push(
+        `${toPosix(file)}:${index + 1}: install instruction points at versions.json, which the skills CLI does not install; inline the exact pin or point to the pin table shipped with agent-guardrails`,
+      )
+    })
+  }
+}
+
 checkEnglishOnly()
 checkRootLinks()
 checkOsSpecificCommands()
 checkProjectPack()
 checkPinnedInstallCommands()
+checkPinReachability()
 
 console.log('Skill                              Lines  ~Tokens')
 for (const { name, lines, tokens } of results) {

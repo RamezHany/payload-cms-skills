@@ -30,6 +30,8 @@ npx skills add RamezHany/payload-cms-skills --skill payload-live-preview
 
 A project install writes `skills-lock.json`. Commit that file if you want `npx skills update` and `npx skills check` to track the installed set.
 
+The CLI installs skill folders only. It does **not** copy this repository's root `versions.json` into the project. The exact pins ship with the `agent-guardrails` skill in its `references/versions.md`, and the skills that install optional packages inline their pins in the command. Follow those numbers; never substitute `pnpm view <package> version` or `@latest`.
+
 ## Where each tool loads skills
 
 Project paths are relative to the repository. User paths are relative to the home directory. A project install is the one to commit when the whole team should share the skills.

@@ -52,7 +52,7 @@ Run `pnpm generate:types`.
 
 Extend the lead form from the `project-architecture` skill. Full files: [references/submission-flow.md](references/submission-flow.md).
 
-1. Shared Zod schema in `src/features/leads/schema.ts`. Email uses `z.email()`. The page URL uses `z.url()`. Phone numbers go through `libphonenumber-js` (`parsePhoneNumberFromString`, then `isValid()`, store `number` which is E.164). Do not write a regex for email, URL, or phone. Install `libphonenumber-js` at the version in `versions.json`.
+1. Shared Zod schema in `src/features/leads/schema.ts`. Email uses `z.email()`. The page URL uses `z.url()`. Phone numbers go through `libphonenumber-js` (`parsePhoneNumberFromString`, then `isValid()`, store `number` which is E.164). Do not write a regex for email, URL, or phone. Install `pnpm add libphonenumber-js@1.13.17` (exact pin, also in the pin table shipped with `agent-guardrails`).
 2. `src/features/leads/actions.ts` is a server action. It re-validates with `safeParse`, rejects a filled honeypot, verifies Turnstile with `verifyTurnstile` from the `payload-integrations` skill, then counts recent leads with the same `ipHash` through the Local API.
 3. Hash the IP with SHA-256 and `LEAD_IP_HASH_SALT`. Never store or log the raw IP. If the salt or the Turnstile secret is missing, refuse the submission.
 4. Create the lead with the Local API and `overrideAccess: true` (collection create is closed). Then `after()` from `next/server` sends the notification email and appends the sheet row. A failure there is logged with the lead id only and does not change the response the visitor already received.

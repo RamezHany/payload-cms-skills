@@ -40,7 +40,7 @@ Empty-file proof is not enough for a table-rebuild migration (next section). An 
 
 ## SQLite table rebuilds (child-row loss)
 
-On db-sqlite, Drizzle often changes a column by rebuilding the table (`CREATE TABLE __new_<name>`, copy, `DROP TABLE <name>`, rename). Payload child tables (`_rels`, `_locales`, arrays, blocks, versions) use `ON DELETE CASCADE`. If foreign keys stay on during that rebuild, `DROP TABLE` on the parent deletes every child row with no error. Upstream reports: [payloadcms/payload#16644](https://github.com/payloadcms/payload/issues/16644), [drizzle-team/drizzle-orm#5782](https://github.com/drizzle-team/drizzle-orm/issues/5782). Remove this section when those are fixed in the pin in `versions.json`.
+On db-sqlite, Drizzle often changes a column by rebuilding the table (`CREATE TABLE __new_<name>`, copy, `DROP TABLE <name>`, rename). Payload child tables (`_rels`, `_locales`, arrays, blocks, versions) use `ON DELETE CASCADE`. If foreign keys stay on during that rebuild, `DROP TABLE` on the parent deletes every child row with no error. Upstream reports: [payloadcms/payload#16644](https://github.com/payloadcms/payload/issues/16644), [drizzle-team/drizzle-orm#5782](https://github.com/drizzle-team/drizzle-orm/issues/5782). Remove this section when those are fixed in the pinned Payload version.
 
 Treat a generated migration as a **table rebuild** when its SQL contains `__new_` or `PRAGMA foreign_keys`. A bare `DROP TABLE` / `DROP COLUMN` review is the wrong model: rebuild SQL always includes `DROP TABLE` as part of the rename pattern.
 
