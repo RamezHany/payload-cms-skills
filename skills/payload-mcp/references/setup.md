@@ -32,6 +32,8 @@ const requireMcpAgentOwner: CollectionBeforeChangeHook = async ({ data, req }) =
   return data
 }
 
+// The plugin ships the collection visible under "MCP" with per-owner default
+// access. Keep it visible for admins; the override is about access, not hiding.
 overrideApiKeyCollection: (collection) => {
   collection.admin = { ...collection.admin, group: 'Settings', hidden: false }
   collection.access = {

@@ -76,7 +76,7 @@ Do not attach this hook to a collection that has no drafts. `draft: true` there 
 
 ## Step 3: Keys
 
-The generated collection slug is `payload-mcp-api-keys`. The plugin hides it from the admin until `overrideApiKeyCollection` sets access. Restrict that access with `hasRole('admin')` from the `payload-auth-rbac` skill.
+The generated collection slug is `payload-mcp-api-keys`. The pinned plugin registers it **visible** in the admin under the "MCP" group; it is not hidden by default. Its default access gives every authenticated principal `create` access to keys and restricts read/update/delete to the owner's own keys. `overrideApiKeyCollection` is therefore required to restrict all operations to admins and to bind the owner to the `mcp-agent` user. Use `hasRole('admin')` from the `payload-auth-rbac` skill.
 
 1. Create (or reuse) a dedicated staff user with role `mcp-agent` from `payload-auth-rbac`. Do not use an admin account as the key owner, and do not change an admin's own role to `mcp-agent`.
 2. An admin creates one key per client (one for Cursor, another for Claude). Do not share a key between people. With the setup reference override, set the key's `user` field to that `mcp-agent` user (the plugin otherwise locks the field to the creating admin).
@@ -121,7 +121,7 @@ PAYLOAD_MCP_ENABLED=
 
 ## Done when
 
-- [ ] The key document's `user` is a `users` row with `role: 'mcp-agent'`, not an admin
+- [ ] `payload-mcp-api-keys` is admin-only for create/read/update/delete (visible under the admin's MCP/Settings group), and the key document's `user` is a `users` row with `role: 'mcp-agent'`, not an admin
 - [ ] Saving a key whose owner is not `mcp-agent` fails
 - [ ] `tools/list` with a restricted key returns find, create, and update for the allowed collections, and no delete tool, no users, and no leads
 - [ ] Changing that agent's grants (or comparing with an admin-owned key) shows the role boundary is active; `tools/list` does not widen when an unrelated admin's role changes
