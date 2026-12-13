@@ -6,7 +6,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// LIBRARY_MCP_ROOT lets the regression tests run the same server against fixtures.
+const ROOT = process.env.LIBRARY_MCP_ROOT
+  ? resolve(process.env.LIBRARY_MCP_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SKILLS_DIR = join(ROOT, 'skills')
 const SUPPORTED_PROTOCOLS = ['2025-03-26', '2024-11-05']
 const SERVER_INFO = { name: 'payload-cms-skills', version: '1.3.1' }

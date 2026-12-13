@@ -33,13 +33,15 @@ For each entry in `packages` it requests `https://registry.npmjs.org/<name>/late
 
 It writes `upstream-report.md` at the repository root and prints the same markdown. The report header includes `verifiedAt`. The table lists every package that is not `same`, including patches and failed lookups. When `payload` itself is `major`, the report adds: open a migration issue before editing skills. When any package is `major` or `minor`, the report says to re-verify the affected skills and update `versions.json`.
 
-Drift is `major` or `minor` only. Patches stay in the report and do not count as drift. A failed lookup is listed and does not count as drift on its own. If `GITHUB_OUTPUT` is set, the script appends `drift=true` or `drift=false`.
+Major and minor changes set `drift=true`; patch changes set `patches=true` and failed lookups set `errors=true`. When `GITHUB_OUTPUT` is set, the script appends all three flags. A run with no changes at all prints `No drift.`; a run with patch drift or lookup failures prints actionable checklist items instead. The Payload 4 gate still fires only on a `payload` major, and major/minor drift is unchanged.
 
 ## Weekly workflow
 
 [Upstream drift](../.github/workflows/upstream-drift.yml) runs at 06:00 UTC every Monday (`0 6 * * 1`) and on `workflow_dispatch`. The job checks out the repository, sets up Node.js 22, and runs `node scripts/check-upstream.mjs`.
 
-When `drift` is `true`, the job searches all states for the most recent issue titled `Upstream drift: re-verify pinned versions`, not just open ones. If a match exists, it reopens the issue when it was closed and comments with `upstream-report.md`; a maintainer may close the issue without bumping `versions.json`, and drift often stays unresolved for weeks, so an open-only search would create a duplicate every Monday. If no match exists, it opens an issue with that title and the report as the body. Patch-only reports and lookup failures do not open an issue. The workflow does not edit `versions.json`.
+When `drift` is `true`, the job searches all states for the most recent issue titled `Upstream drift: re-verify pinned versions`, not just open ones. If a match exists, it reopens the issue when it was closed and comments with `upstream-report.md`; a maintainer may close the issue without bumping `versions.json`, and drift often stays unresolved for weeks, so an open-only search would create a duplicate every Monday. If no match exists, it opens an issue with that title and the report as the body.
+
+When `drift` is `false` but `patches` or `errors` is `true`, the job opens or updates one lower-priority issue titled `Upstream patch drift: review pins and failed lookups`. It rewrites that issue's body with the current report and checklist rather than posting a weekly comment. The workflow does not edit `versions.json`.
 
 ## Re-verify and bump
 
