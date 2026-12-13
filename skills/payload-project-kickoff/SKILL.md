@@ -88,7 +88,7 @@ Do not substitute any of these unless `PROJECT.md` records the client's approval
 
 | Concern | Choice | Skill |
 | --- | --- | --- |
-| Framework | Next.js 16.5.0 at the pinned version (App Router) + Payload 3.94.2. The scaffold command passes `--version 3.94.2` explicitly: a CLI pin alone resolves Payload from `latest`. | `payload-bootstrap` |
+| Framework | Next.js 16.5.1 at the pinned version (App Router) + Payload 3.96.0. The scaffold command passes `--version 3.96.0` explicitly: a CLI pin alone resolves Payload from `latest`. | `payload-bootstrap` |
 | Database | libSQL / Turso with `@payloadcms/db-sqlite` | `payload-bootstrap` |
 | Hosting | Vercel, Hobby limits respected | `payload-deploy-vercel` |
 | Images | Cloudinary or Cloudflare R2, direct browser upload | `payload-media` |

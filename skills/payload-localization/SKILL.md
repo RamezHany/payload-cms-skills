@@ -85,7 +85,7 @@ Skip this step only if `PROJECT.md` says editors must edit one language while th
 2. Do not localize slugs (unless translated URLs are required), relationships, numbers, prices, dates, or status fields.
 3. Drafts skip required-field validation; publishing does not. A required localized field must be filled in each locale before that locale can be published. If the client publishes one language at a time, keep `fallback: true` and document it in `PROJECT.md`.
 4. Run `pnpm generate:types`. With SQLite, localized fields create `_locales` tables; in production this needs a migration (`payload-deploy-vercel`).
-5. **Existing site (Scenario D / fields that already hold data):** setting `localized: true` on a column that already has values moves it into `<table>_locales`. On the pinned Payload 3.94.2 SQLite path, the generated migration creates the locales table and drops the old column **without copying** the values ([payloadcms/payload#16644](https://github.com/payloadcms/payload/issues/16644)). Before you deploy that migration:
+5. **Existing site (Scenario D / fields that already hold data):** setting `localized: true` on a column that already has values moves it into `<table>_locales`. On the pinned Payload 3.x SQLite path, the generated migration creates the locales table and drops the old column **without copying** the values ([payloadcms/payload#16644](https://github.com/payloadcms/payload/issues/16644)). Before you deploy that migration:
    - Create the Turso premigrate restore point from `payload-deploy-vercel` (migrations reference).
    - Edit the generated `up` so that, for each field that became localized, it copies existing values into `_locales` for the default locale **before** dropping the old column. Example shape (adjust table and column names to match the migration):
 
@@ -102,7 +102,7 @@ WHERE title IS NOT NULL;
 
 ## Step 5: Frontend routing with next-intl
 
-Install: `pnpm add next-intl@4.16.2` (the pin in `versions.json`; never use an unpinned add). Then create the files in [references/next-intl-setup.md](references/next-intl-setup.md):
+Install: `pnpm add next-intl@4.17.2` (the pin in `versions.json`; never use an unpinned add). Then create the files in [references/next-intl-setup.md](references/next-intl-setup.md):
 
 - `src/i18n/routing.ts`, `src/i18n/request.ts`, `src/i18n/messages/<locale>.json`
 - `src/proxy.ts` (Next.js 16 uses `proxy.ts`; do not create `middleware.ts`)

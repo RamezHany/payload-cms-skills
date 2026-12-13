@@ -84,7 +84,7 @@ The default modern UI uses tiers 1 to 3. Do not replace list or edit views unles
 
 1. Put `logo.svg` and `icon.svg` in `public/brand/`; create `Logo.tsx` / `Icon.tsx` Server Components (plain `<img>` with `width`, `height`, `alt`); register under `admin.components.graphics` and `admin.meta`; run `pnpm generate:importmap`.
 2. Copy `assets/custom.scss` to `src/app/(payload)/custom.scss`; replace the `--brand-*` palette at the top with `PROJECT.md` values; keep the full elevation scale for both themes.
-3. Copy `assets/AdminSidebar.tsx` and `assets/AdminSidebarClient.tsx` into `src/components/admin/`; register the server file as `admin.components.Nav`; add `lucide-react@1.86.0` (the pin in `versions.json`); run `pnpm generate:importmap`.
+3. Copy `assets/AdminSidebar.tsx` and `assets/AdminSidebarClient.tsx` into `src/components/admin/`; register the server file as `admin.components.Nav`; add `lucide-react@1.91.0` (the pin in `versions.json`); run `pnpm generate:importmap`.
 4. Copy the dashboard patterns from `assets/DashboardCards.tsx`; register the dashboard component as `admin.components.views.dashboard.Component`; run `pnpm generate:importmap`.
 5. Group collections with `admin.group` (`Content`, `Leads & Bookings`, `Media`, `Settings`), hide technical collections from non-admins with `admin.hidden: ({ user }) => user?.role !== 'admin'`, and order collections in `buildConfig` by editor frequency.
 6. Self-host the brand font (`woff2` in `public/fonts/`, `@font-face` in `custom.scss`, `--font-body` with a system fallback). Include an Arabic-glyph font for Arabic admin users.

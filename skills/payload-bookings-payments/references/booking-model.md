@@ -234,7 +234,7 @@ Stripe, checked against the Supported currencies page on 2026-11-20: amounts are
 
 ## Compare-and-set
 
-Do **not** use Local API `payload.update({ where })` for compare-and-set. That path finds matching ids first and then updates each id; two concurrent writers can both see one match. Use the database adapter's atomic `updateOne` instead (Payload 3.94.2 `@payloadcms/db-sqlite` / drizzle `updateOne` with `options.atomic: true`). It runs one `UPDATE … WHERE … RETURNING` on the main table. Success is a returned document; no match returns `null`.
+Do **not** use Local API `payload.update({ where })` for compare-and-set. That path finds matching ids first and then updates each id; two concurrent writers can both see one match. Use the database adapter's atomic `updateOne` instead (the pinned `@payloadcms/db-sqlite` / drizzle `updateOne` with `options.atomic: true`). It runs one `UPDATE … WHERE … RETURNING` on the main table. Success is a returned document; no match returns `null`.
 
 ```ts
 const updated = await payload.db.updateOne({

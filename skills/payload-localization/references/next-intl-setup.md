@@ -1,6 +1,6 @@
 # next-intl setup for Payload projects
 
-Versions: next-intl `4.16.2` with Next.js 16, as pinned in `versions.json` and used by `payload-localization` Step 5. Install that exact pin (`pnpm add next-intl@4.16.2`). Do not replace it with `pnpm view next-intl version` or `@latest`: `latest` can move to a new major and break the routing helpers below.
+Versions: next-intl `4.17.2` with Next.js 16, as pinned in `versions.json` and used by `payload-localization` Step 5. Install that exact pin (`pnpm add next-intl@4.17.2`). Do not replace it with `pnpm view next-intl version` or `@latest`: `latest` can move to a new major and break the routing helpers below.
 
 ## 1. Move frontend routes under `[locale]`
 

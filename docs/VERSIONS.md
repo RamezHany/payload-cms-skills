@@ -13,7 +13,8 @@
 `watch` is documentation for people and agents. [scripts/check-upstream.mjs](../scripts/check-upstream.mjs) does not read it. Current entries:
 
 - `payload-v4`: when the `payload` package's `latest` dist-tag reaches 4.x, open a migration issue before changing any skill. The checker notices that event because `payload` is listed in `packages` and a new major sets drift.
-- `graphql-peer`: `graphql` follows the `peerDependencies` range of the pinned `payload` (3.94.2 declares `graphql: ^16.8.1`). Do not move the pin past that range while Payload stays on 3.x, even when npm `latest` is 17.
+- `graphql-peer`: `graphql` follows the `peerDependencies` range of the pinned `payload` (3.96.0 declares `graphql: ^16.8.1`). Do not move the pin past that range while Payload stays on 3.x, even when npm `latest` is 17.
+- `google-drive-major`: `@googleapis/drive` stays at 27.1.0. npm `latest` is 28.0.0, a major bump that has not been re-verified against the Google reference in `payload-integrations`.
 - `local-api-access`: Payload 3 Local API operations default to `overrideAccess: true`; Payload 4 respects access control by default and requires an explicit `overrideAccess: true` to bypass. Skills always pass the flag explicitly so a migration does not silently fail closed.
 
 ## `npm run check:upstream`

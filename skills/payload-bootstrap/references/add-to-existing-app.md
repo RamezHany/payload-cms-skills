@@ -7,7 +7,7 @@ Prerequisite: the app uses the App Router and every route lives under `src/app/(
 Install the exact versions from the pin table shipped with `agent-guardrails` for `payload`, every `@payloadcms/*` package, `sharp`, and `graphql`. All `@payloadcms/*` packages that ship with Payload must use the same version as `payload` (never a floating `@3` or `@latest` range). Do not resolve them with `pnpm view <package> version`, because the `latest` dist-tag can move to Payload 4 and break every Payload 3 snippet. Read the numbers from the pin table shipped with `agent-guardrails`; the command below shows the current pins:
 
 ```bash
-pnpm add payload@3.94.2 @payloadcms/next@3.94.2 @payloadcms/richtext-lexical@3.94.2 @payloadcms/db-sqlite@3.94.2 @payloadcms/ui@3.94.2 sharp@0.35.6 graphql@16.15.0
+pnpm add payload@3.96.0 @payloadcms/next@3.96.0 @payloadcms/richtext-lexical@3.96.0 @payloadcms/db-sqlite@3.96.0 @payloadcms/ui@3.96.0 sharp@0.35.6 graphql@16.15.0
 ```
 
 ## 2. Make the project ESM

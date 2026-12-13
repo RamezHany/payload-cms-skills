@@ -25,7 +25,7 @@ Start from the official template every time. It already contains working live pr
 2. From the parent folder of the new project, run:
 
 ```bash
-npx create-payload-app@3.94.2 --name <project-slug> --template website --version 3.94.2 --db sqlite --db-accept-recommended --agent cursor --use-pnpm
+npx create-payload-app@3.96.0 --name <project-slug> --template website --version 3.96.0 --db sqlite --db-accept-recommended --agent cursor --use-pnpm
 ```
 
 3. If the current folder must be the project root (it only contains `PROJECT.md` and `AGENTS.md`), use `--name app --no-git`, move everything from `app/` (including dotfiles) into the current folder, delete the empty `app/` folder, then run `git init`.
