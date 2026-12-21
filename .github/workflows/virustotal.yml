@@ -1,0 +1,72 @@
+name: VirusTotal skills scan
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  virustotal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: VirusTotal
+      url: ${{ steps.vt.outputs.url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check VirusTotal API key
+        id: check
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          if [ -z "${VT_API_KEY}" ]; then
+            echo "::notice::VT_API_KEY is not configured. Skipping the VirusTotal skills scan."
+            echo "VirusTotal scan skipped: VT_API_KEY is not configured." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Package skills
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          rm -f payload-cms-skills.zip
+          cd skills
+          zip -r -X ../payload-cms-skills.zip . \
+            -x '*.DS_Store' -x '*/.git/*' -x '*/node_modules/*'
+      - name: Upload to VirusTotal
+        id: vt
+        if: steps.check.outputs.skip == 'false'
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          set -euo pipefail
+          response="$(mktemp)"
+          status="$(curl --silent --show-error --output "$response" --write-out '%{http_code}' \
+            --request POST \
+            --header "x-apikey: ${VT_API_KEY}" \
+            --form 'file=@payload-cms-skills.zip;type=application/zip' \
+            'https://www.virustotal.com/api/v3/files')"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::VirusTotal upload failed with HTTP ${status}."
+            head -c 2000 "$response" || true
+            exit 1
+          fi
+          sha256="$(jq -r '.data.id // empty' "$response")"
+          if [ -z "$sha256" ]; then
+            echo "::error::VirusTotal response did not contain a file identifier."
+            exit 1
+          fi
+          url="https://www.virustotal.com/gui/file/${sha256}"
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## VirusTotal skills scan"
+            echo ""
+            echo "Report: [${url}](${url})"
+          } >> "$GITHUB_STEP_SUMMARY"
