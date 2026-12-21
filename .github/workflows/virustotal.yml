@@ -58,15 +58,22 @@ jobs:
             head -c 2000 "$response" || true
             exit 1
           fi
-          sha256="$(jq -r '.data.id // empty' "$response")"
+          sha256="$(sha256sum payload-cms-skills.zip | awk '{print $1}')"
           if [ -z "$sha256" ]; then
-            echo "::error::VirusTotal response did not contain a file identifier."
+            echo "::error::Could not compute the SHA-256 of payload-cms-skills.zip."
             exit 1
           fi
-          url="https://www.virustotal.com/gui/file/${sha256}"
-          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          analysis_id="$(jq -r '.data.id // empty' "$response")"
+          if [ -z "$analysis_id" ]; then
+            echo "::error::VirusTotal response did not contain an analysis identifier."
+            exit 1
+          fi
+          file_url="https://www.virustotal.com/gui/file/${sha256}/detection"
+          analysis_url="https://www.virustotal.com/gui/file-analysis/${analysis_id}/detection"
+          echo "url=${file_url}" >> "$GITHUB_OUTPUT"
           {
             echo "## VirusTotal skills scan"
             echo ""
-            echo "Report: [${url}](${url})"
+            echo "File detection: [${file_url}](${file_url})"
+            echo "Analysis: [${analysis_url}](${analysis_url})"
           } >> "$GITHUB_STEP_SUMMARY"
