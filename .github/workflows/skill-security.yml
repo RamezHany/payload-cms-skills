@@ -89,9 +89,37 @@ jobs:
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
               handle.write("\n".join(lines))
           PY
+      - name: Prepare SARIF for upload
+        if: always() && steps.scan.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("skillspector.sarif")
+          sarif = json.loads(path.read_text(encoding="utf-8"))
+          # Code scanning allows at most 20 runs per file and needs a distinct
+          # category for each run. Drop the result-free recursive summary run
+          # and give every skill run a stable category of its own.
+          runs = []
+          categories = set()
+          for index, run in enumerate(sarif.get("runs", [])):
+              skill = (run.get("properties") or {}).get("recursiveSkill")
+              if not skill:
+                  continue
+              name = skill.get("name") or f"skill-{index}"
+              category = f"skillspector/{name}"
+              if category in categories:
+                  category = f"skillspector/{name}-{index}"
+              categories.add(category)
+              run["automationDetails"] = {"id": category}
+              runs.append(run)
+          sarif["runs"] = runs
+          path.write_text(json.dumps(sarif, indent=2) + "\n", encoding="utf-8")
+          PY
       - name: Upload SARIF to code scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         continue-on-error: true
         with:
           sarif_file: skillspector.sarif
