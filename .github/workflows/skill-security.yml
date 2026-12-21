@@ -1,0 +1,100 @@
+name: Skill security scan
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Install SkillSpector
+        run: python -m pip install --upgrade skillspector
+      - name: Scan all skills
+        id: scan
+        run: |
+          status=0
+          # Exit 1 means SkillSpector reported findings; the reports are still
+          # written and the summary below records the verdict for each skill.
+          skillspector scan ./skills/ --recursive --max-skills 100 --no-llm \
+            --format json --output skillspector.json \
+            --report markdown=skillspector.md \
+            --report sarif=skillspector.sarif || status=$?
+          echo "scan_status=${status}" >> "$GITHUB_OUTPUT"
+          if [ ! -f skillspector.json ] || [ ! -f skillspector.sarif ]; then
+            echo "::error::SkillSpector did not write the JSON and SARIF reports (exit ${status})."
+            exit 1
+          fi
+      - name: Write summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          verdicts = {"SAFE": "SAFE", "CAUTION": "CAUTION", "DO_NOT_INSTALL": "DO NOT INSTALL"}
+
+          def verdict(value):
+              label = str(value or "UNKNOWN")
+              return verdicts.get(label, label.replace("_", " "))
+
+          report = json.loads(Path("skillspector.json").read_text(encoding="utf-8"))
+          lines = [
+              "## SkillSpector security scan",
+              "",
+              "Static analysis (`--no-llm`) of every skill under `skills/`.",
+              "",
+              "| Skill | Risk score | Verdict |",
+              "| --- | ---: | --- |",
+          ]
+          for entry in report.get("skills", []):
+              if not isinstance(entry, dict) or entry.get("omitted"):
+                  continue
+              name = str(entry.get("name") or entry.get("path") or "unknown").replace("|", "\\|")
+              if entry.get("error"):
+                  lines.append(f"| `{name}` | n/a | ERROR |")
+                  continue
+              risk = entry.get("risk_assessment") or {}
+              score = risk.get("score", entry.get("risk_score", "n/a"))
+              recommendation = risk.get("recommendation") or report.get("risk_recommendation")
+              lines.append(f"| `{name}` | {score} | {verdict(recommendation)} |")
+          lines += [
+              "",
+              "Scanned {}/{} skills. Aggregate verdict: **{}**.".format(
+                  report.get("skills_scanned", "?"),
+                  report.get("skill_count", "?"),
+                  verdict(report.get("risk_recommendation")),
+              ),
+              "",
+              "Full reports: `skillspector.json`, `skillspector.md`, `skillspector.sarif`.",
+              "",
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\n".join(lines))
+          PY
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
+        continue-on-error: true
+        with:
+          sarif_file: skillspector.sarif
+      - name: Fail on scanner error
+        if: steps.scan.outputs.scan_status >= 2
+        run: exit 1
