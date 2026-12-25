@@ -1,6 +1,6 @@
 ---
 name: payload-admin-branding
-description: Brand the Payload CMS 3 admin panel to match the website. Ships a modern default admin UI: collapsible custom sidebar, Light/Dark theme token system, branded login card, modern tables, and a unified clean card dashboard. Brand colors, logo assets, and collection/global slugs stay parameterized per project. Use when the client wants the admin to look like their brand, when designing or restyling the admin, or before creating any custom admin view.
+description: "Brand the Payload CMS 3 admin panel to match the website. Ships a modern default admin UI: collapsible custom sidebar, Light/Dark theme token system, branded login card, modern tables, and a unified clean card dashboard. Brand colors, logo assets, and collection/global slugs stay parameterized per project. Use when the client wants the admin to look like their brand, when designing or restyling the admin, or before creating any custom admin view."
 license: MIT
 metadata:
   version: "1.0.0"
