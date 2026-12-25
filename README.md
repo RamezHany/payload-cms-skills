@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/sponsors/RamezHany"><img src="https://img.shields.io/badge/Sponsor-My%20open%20source-%23EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"/></a>
   <a href="https://github.com/RamezHany/payload-cms-skills"><img src="https://img.shields.io/badge/Star-on%20GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Star on GitHub"/></a>
+  <a href="https://skills.sh/RamezHany/payload-cms-skills"><img src="https://skills.sh/b/RamezHany/payload-cms-skills" alt="skills.sh installs"/></a>
 </p>
 
 # Payload CMS Skills
@@ -16,6 +17,8 @@ Agent Skills that make coding agents build **Payload CMS 3 + Next.js** websites 
 The skills follow the open [Agent Skills](https://agentskills.io) format. They work in Cursor, Claude Code, Codex, OpenCode, Gemini CLI, and any other agent that reads `SKILL.md` files, regardless of which model runs them.
 
 Documentation, including the phase list, is published at <https://ramezhany.github.io/payload-cms-skills/>.
+
+<!-- skills-installs:start -->📦 **40 total installs** on [skills.sh](https://skills.sh/RamezHany/payload-cms-skills) (updated daily).<!-- skills-installs:end -->
 
 ## Why this exists
 
