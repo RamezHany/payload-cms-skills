@@ -18,7 +18,11 @@ The skills follow the open [Agent Skills](https://agentskills.io) format. They w
 
 Documentation, including the phase list, is published at <https://ramezhany.github.io/payload-cms-skills/>.
 
-<!-- skills-installs:start -->📦 **40 total installs** on [skills.sh](https://skills.sh/RamezHany/payload-cms-skills) (updated daily).<!-- skills-installs:end -->
+<!-- skills-installs:start -->
+
+📦 **40 total installs** on [skills.sh](https://skills.sh/RamezHany/payload-cms-skills) (updated daily).
+
+<!-- skills-installs:end -->
 
 ## Why this exists
 
