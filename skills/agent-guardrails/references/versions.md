@@ -6,27 +6,27 @@ Install exact `package@version` specs from this table. Never use `@latest`, a fl
 
 | Package | Version |
 | --- | --- |
-| `payload` | 3.96.0 |
-| `@payloadcms/next` | 3.96.0 |
-| `@payloadcms/db-sqlite` | 3.96.0 |
-| `@payloadcms/richtext-lexical` | 3.96.0 |
-| `@payloadcms/ui` | 3.96.0 |
-| `@payloadcms/live-preview-react` | 3.96.0 |
-| `@payloadcms/plugin-seo` | 3.96.0 |
-| `@payloadcms/plugin-form-builder` | 3.96.0 |
-| `@payloadcms/plugin-import-export` | 3.96.0 |
-| `@payloadcms/plugin-mcp` | 3.96.0 |
-| `@payloadcms/storage-s3` | 3.96.0 |
-| `@payloadcms/email-resend` | 3.96.0 |
-| `@payloadcms/email-nodemailer` | 3.96.0 |
-| `next` | 16.5.1 |
+| `payload` | 3.97.0 |
+| `@payloadcms/next` | 3.97.0 |
+| `@payloadcms/db-sqlite` | 3.97.0 |
+| `@payloadcms/richtext-lexical` | 3.97.0 |
+| `@payloadcms/ui` | 3.97.0 |
+| `@payloadcms/live-preview-react` | 3.97.0 |
+| `@payloadcms/plugin-seo` | 3.97.0 |
+| `@payloadcms/plugin-form-builder` | 3.97.0 |
+| `@payloadcms/plugin-import-export` | 3.97.0 |
+| `@payloadcms/plugin-mcp` | 3.97.0 |
+| `@payloadcms/storage-s3` | 3.97.0 |
+| `@payloadcms/email-resend` | 3.97.0 |
+| `@payloadcms/email-nodemailer` | 3.97.0 |
+| `next` | 16.5.3 |
 | `sharp` | 0.35.6 |
 | `graphql` | 16.15.0 |
-| `next-intl` | 4.17.2 |
+| `next-intl` | 4.17.5 |
 | `zod` | 4.6.7 |
-| `react-hook-form` | 7.93.0 |
-| `@hookform/resolvers` | 7.0.15 |
-| `@tanstack/react-query` | 5.108.7 |
+| `react-hook-form` | 7.94.0 |
+| `@hookform/resolvers` | 7.0.34 |
+| `@tanstack/react-query` | 5.108.11 |
 | `@libsql/client` | 0.18.0 |
 | `payload-cloudinary` | 2.4.0 |
 | `@oversightstudio/mux-video` | 1.4.1 |
@@ -35,20 +35,20 @@ Install exact `package@version` specs from this table. Never use `@latest`, a fl
 | `@googleapis/sheets` | 18.3.0 |
 | `@googleapis/drive` | 27.1.0 |
 | `@googleapis/searchconsole` | 11.1.0 |
-| `libphonenumber-js` | 1.13.18 |
-| `google-auth-library` | 11.4.0 |
+| `libphonenumber-js` | 1.13.19 |
+| `google-auth-library` | 11.4.1 |
 | `vanilla-cookieconsent` | 3.3.1 |
-| `stripe` | 23.3.0 |
-| `create-payload-app` | 3.96.0 |
-| `create-next-app` | 16.5.1 |
+| `stripe` | 23.4.0 |
+| `create-payload-app` | 3.97.0 |
+| `create-next-app` | 16.5.3 |
 | `shadcn` | 4.24.1 |
-| `lucide-react` | 1.91.0 |
+| `lucide-react` | 1.96.0 |
 | `react-aria-components` | 1.23.0 |
 | `@marsidev/react-turnstile` | 1.7.0 |
-| `ics` | 3.13.0 |
+| `ics` | 3.14.0 |
 
 ## Watch rules
 
-- `graphql` follows the `peerDependencies` range of the pinned `payload` (3.96.0 requires `^16.8.1`), so it stays at 16.x while npm `latest` is 17.
+- `graphql` follows the `peerDependencies` range of the pinned `payload` (3.97.0 requires `^16.8.1`), so it stays at 16.x while npm `latest` is 17.
 - `@googleapis/drive` stays at 27.1.0: npm `latest` 28.0.0 is a major bump that has not been re-verified against the Google reference.
 - Payload 4 is not stable. When `latest` reaches 4.x, open a migration issue before changing any skill.

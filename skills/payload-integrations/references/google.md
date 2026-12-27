@@ -1,6 +1,6 @@
 # Google Sheets, Drive, and Search Console
 
-Install the exact pins: `pnpm add @googleapis/sheets@18.3.0 @googleapis/drive@27.1.0 @googleapis/searchconsole@11.1.0 google-auth-library@11.4.0`. These numbers are also in the pin table shipped with `agent-guardrails`.
+Install the exact pins: `pnpm add @googleapis/sheets@18.3.0 @googleapis/drive@27.1.0 @googleapis/searchconsole@11.1.0 google-auth-library@11.4.1`. These numbers are also in the pin table shipped with `agent-guardrails`.
 
 ## Auth
 
@@ -111,7 +111,7 @@ export function googleAuth(
 }
 ```
 
-`JWT` takes `email`, `key`, `scopes`, and an optional `subject` (`google-auth-library` 11.4.0). `OAuth2Client` takes the client id and secret, then `setCredentials({ refresh_token })`. Do not pass `keyFile`. The key file is not on the server.
+`JWT` takes `email`, `key`, `scopes`, and an optional `subject` (`google-auth-library` 11.4.1). `OAuth2Client` takes the client id and secret, then `setCredentials({ refresh_token })`. Do not pass `keyFile`. The key file is not on the server.
 
 Sheets, Drive, and Search Console call `googleAuth(scopes)`. Calendar calls `googleAuth(scopes, { calendar: true, subject })`. `subject` is the Workspace user to impersonate. The OAuth branch ignores it. A calendar override env var is used only when that calendar account is not the Sheets account. Leave the override empty to reuse the shared credential.
 
